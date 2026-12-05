@@ -1,4 +1,4 @@
-name: Build Vidofy WebRTC Call Widget APK
+name: Build Vidofy P2P Call Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Single-Tap WebRTC Call Widget
+      - name: Inject Single-Button P2P Call Widget
         run: |
           python3 - << 'PY'
           import os
@@ -95,7 +95,7 @@ jobs:
                   android:layout_height="72dp"
                   android:layout_gravity="center"
                   android:background="@drawable/round_call_btn"
-                  android:contentDescription="Call Now"
+                  android:contentDescription="Start P2P Call"
                   android:padding="18dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_call" />
@@ -116,13 +116,17 @@ jobs:
 
           public class CallWidgetProvider extends AppWidgetProvider {
 
+              // Fixed demo room ID andar hi rakha gaya hai
+              public static final String DEMO_ROOM_ID = "vidofy-demo-room-101";
+
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
                       RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_call);
                       Intent callIntent = new Intent(ctx, CallActivity.class);
                       callIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                      callIntent.putExtra("autostart_call", true);
+                      callIntent.putExtra("room_id", DEMO_ROOM_ID);
+                      callIntent.putExtra("autostart", true);
 
                       int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -157,8 +161,8 @@ jobs:
           public class CallActivity extends AppCompatActivity {
 
               private static final int REQ_AUDIO = 301;
-              // Apna WebRTC call room / peer URL yahan set karein
-              private static final String CALL_WEB_URL = "https://live-fm.vercel.app/call?autostart=1";
+              // Fixed demo room ID — zaroorat padne par yahan change karein
+              public static final String DEMO_ROOM_ID = "vidofy-demo-room-101";
 
               private WebView webView;
               private PermissionRequest pendingWebPermission;
@@ -222,7 +226,11 @@ jobs:
               }
 
               private void loadCallPage() {
-                  webView.loadUrl(CALL_WEB_URL);
+                  String room = getIntent().getStringExtra("room_id");
+                  if (room == null || room.trim().isEmpty()) {
+                      room = DEMO_ROOM_ID;
+                  }
+                  webView.loadUrl("file:///android_asset/public/index.html?room=" + room + "&autostart=1");
               }
 
               @Override
@@ -258,7 +266,6 @@ jobs:
           for perm in [
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-              '<uses-permission android:name="android.permission.CAMERA" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />'
           ]:
@@ -297,5 +304,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-webrtc-call-widget-apk
+          name: vidofy-p2p-call-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
