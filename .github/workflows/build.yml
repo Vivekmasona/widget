@@ -172,6 +172,7 @@ jobs:
                   }
               }
 
+              @SuppressWarnings("deprecation")
               public static void startRingAndAlert(Context ctx, String callerName) {
                   CallWidgetProvider.setCallState(ctx, true, "RINGING!");
 
@@ -191,14 +192,16 @@ jobs:
                       }
                   } catch (Exception ignored) {}
 
-                  Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-                  if (vib != null) {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 500, 250, 500, 250, 500}, -1));
-                      } else {
-                          vib.vibrate(1200);
+                  try {
+                      Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+                      if (vib != null) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 500, 250, 500, 250, 500}, -1));
+                          } else {
+                              vib.vibrate(1200);
+                          }
                       }
-                  }
+                  } catch (Exception ignored) {}
 
                   NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
                   if (nm == null) return;
@@ -288,6 +291,7 @@ jobs:
               }
 
               @Override
+              @SuppressWarnings("deprecation")
               public int onStartCommand(Intent intent, int flags, int startId) {
                   Notification n = new NotificationCompat.Builder(this, CH_ID)
                           .setContentTitle(callingActive ? "Calling " + TARGET_USER : "Call Widget Ready")
@@ -307,7 +311,11 @@ jobs:
                           callingActive = false;
                           sendCallSignal(false);
                           CallRingReceiver.stopRingAndAlert(this);
-                          stopForeground(true);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                              stopForeground(STOP_FOREGROUND_REMOVE);
+                          } else {
+                              stopForeground(true);
+                          }
                           stopSelf();
                       }
                   }
@@ -393,7 +401,6 @@ jobs:
                           active ? android.R.drawable.ic_menu_close_clear_cancel : android.R.drawable.ic_menu_call
                   );
 
-                  // Bina app screen khole seedha CallRelayService trigger karega
                   Intent svcIntent = new Intent(ctx, CallRelayService.class);
                   svcIntent.setAction(CallRelayService.ACTION_TOGGLE_CALL);
 
