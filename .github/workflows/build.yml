@@ -1,4 +1,4 @@
-name: Build Vidofy P2P Call Widget APK
+name: Build Vidofy PeerJS Call Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Single-Button P2P Call Widget
+      - name: Inject PeerJS Call Widget & Call Alert Receiver
         run: |
           python3 - << 'PY'
           import os
@@ -68,39 +68,178 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_call"
-              android:minWidth="80dp"
-              android:minHeight="80dp"
-              android:resizeMode="none"
+              android:minWidth="96dp"
+              android:minHeight="96dp"
+              android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/round_call_btn.xml"), """
+          write(os.path.join(base, "res/drawable/round_call_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#16A34A" />
+              <solid android:color="#22C55E" />
               <stroke android:width="2dp" android:color="#BBF7D0" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/round_call_ringing.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#EF4444" />
+              <stroke android:width="3dp" android:color="#FEF08A" />
           </shape>
           """)
 
           write(os.path.join(base, "res/layout/widget_call.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
-              android:layout_height="match_parent">
+              android:layout_height="match_parent"
+              android:gravity="center"
+              android:orientation="vertical"
+              android:padding="6dp">
 
               <ImageButton
                   android:id="@+id/btn_call_now"
-                  android:layout_width="72dp"
-                  android:layout_height="72dp"
-                  android:layout_gravity="center"
-                  android:background="@drawable/round_call_btn"
-                  android:contentDescription="Start P2P Call"
-                  android:padding="18dp"
+                  android:layout_width="68dp"
+                  android:layout_height="68dp"
+                  android:background="@drawable/round_call_idle"
+                  android:contentDescription="Call vivek"
+                  android:padding="17dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_call" />
 
-          </FrameLayout>
+              <TextView
+                  android:id="@+id/tv_call_badge"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  android:background="#CC09090D"
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp"
+                  android:paddingTop="2dp"
+                  android:paddingBottom="2dp"
+                  android:text="VIVEK"
+                  android:textColor="#FFFFFF"
+                  android:textSize="10sp"
+                  android:textStyle="bold" />
+
+          </LinearLayout>
+          """)
+
+          write(os.path.join(pkg_dir, "CallAlertReceiver.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import androidx.core.app.NotificationCompat;
+
+          public class CallAlertReceiver extends BroadcastReceiver {
+
+              public static final String ACTION_INCOMING = "com.vidofy.widgetplay.INCOMING_CALL";
+              public static final String ACTION_CLEAR = "com.vidofy.widgetplay.CLEAR_CALL";
+              private static final String CHANNEL_ID = "vidofy_incoming_call_ch";
+              private static final int NOTIF_ID = 501;
+
+              @Override
+              public void onReceive(Context ctx, Intent intent) {
+                  if (intent == null) return;
+                  String action = intent.getAction();
+                  String caller = intent.getStringExtra("caller");
+                  if (caller == null || caller.trim().isEmpty()) {
+                      caller = "vivek";
+                  }
+
+                  if (ACTION_CLEAR.equals(action)) {
+                      PlayWidgetProvider.setIncomingAlert(ctx, false, "VIVEK");
+                      NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm != null) nm.cancel(NOTIF_ID);
+                      return;
+                  }
+
+                  if (ACTION_INCOMING.equals(action)) {
+                      PlayWidgetProvider.setIncomingAlert(ctx, true, "CALL AAYA!");
+                      showIncomingCallNotification(ctx, caller);
+                  }
+              }
+
+              private void showIncomingCallNotification(Context ctx, String caller) {
+                  NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm == null) return;
+
+                  Uri ringUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+                  if (ringUri == null) {
+                      ringUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  }
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                              CHANNEL_ID,
+                              "Incoming Call Alerts",
+                              NotificationManager.IMPORTANCE_HIGH
+                      );
+                      ch.setDescription("Alert when incoming call arrives");
+                      ch.enableVibration(true);
+                      if (ringUri != null) {
+                          ch.setSound(ringUri, null);
+                      }
+                      nm.createNotificationChannel(ch);
+                  }
+
+                  Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+                  if (vib != null) {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 400, 250, 400}, -1));
+                      } else {
+                          vib.vibrate(600);
+                      }
+                  }
+
+                  Intent openIntent = new Intent(ctx, CallActivity.class);
+                  openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  openIntent.putExtra("room", caller);
+                  openIntent.putExtra("autostart", false);
+
+                  Intent dismissIntent = new Intent(ctx, CallAlertReceiver.class);
+                  dismissIntent.setAction(ACTION_CLEAR);
+
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+
+                  PendingIntent openPi = PendingIntent.getActivity(ctx, 10, openIntent, flags);
+                  PendingIntent dismissPi = PendingIntent.getBroadcast(ctx, 11, dismissIntent, flags);
+
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
+                          .setSmallIcon(android.R.drawable.ic_menu_call)
+                          .setContentTitle("Incoming Call: " + caller)
+                          .setContentText("Tap to answer call")
+                          .setPriority(NotificationCompat.PRIORITY_MAX)
+                          .setCategory(NotificationCompat.CATEGORY_CALL)
+                          .setFullScreenIntent(openPi, true)
+                          .setContentIntent(openPi)
+                          .setAutoCancel(true)
+                          .addAction(android.R.drawable.ic_menu_call, "Answer", openPi)
+                          .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Dismiss", dismissPi);
+
+                  if (ringUri != null) {
+                      builder.setSound(ringUri);
+                  }
+
+                  nm.notify(NOTIF_ID, builder.build());
+              }
+          }
           """)
 
           write(os.path.join(pkg_dir, "CallWidgetProvider.java"), """
@@ -109,33 +248,61 @@ jobs:
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
           public class CallWidgetProvider extends AppWidgetProvider {
 
-              // Fixed demo room ID andar hi rakha gaya hai
-              public static final String DEMO_ROOM_ID = "vidofy-demo-room-101";
+              public static final String DEFAULT_ROOM = "vivek";
+              private static boolean incomingAlert = false;
+              private static String badgeLabel = "VIVEK";
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
-                      RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_call);
-                      Intent callIntent = new Intent(ctx, CallActivity.class);
-                      callIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                      callIntent.putExtra("room_id", DEMO_ROOM_ID);
-                      callIntent.putExtra("autostart", true);
-
-                      int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                          flags |= PendingIntent.FLAG_IMMUTABLE;
-                      }
-                      PendingIntent pi = PendingIntent.getActivity(ctx, id, callIntent, flags);
-                      v.setOnClickPendingIntent(R.id.btn_call_now, pi);
-                      mgr.updateAppWidget(id, v);
+                      render(ctx, mgr, id, incomingAlert, badgeLabel);
                   }
+              }
+
+              public static void setIncomingAlert(Context ctx, boolean isIncoming, String label) {
+                  incomingAlert = isIncoming;
+                  badgeLabel = (label != null && !label.isEmpty()) ? label : "VIVEK";
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, CallWidgetProvider.class));
+                  for (int id : ids) {
+                      render(ctx, mgr, id, incomingAlert, badgeLabel);
+                  }
+              }
+
+              private static void render(Context ctx, AppWidgetManager mgr, int id, boolean isIncoming, String label) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_call);
+                  v.setTextViewText(R.id.tv_call_badge, label);
+                  v.setInt(
+                          R.id.btn_call_now,
+                          "setBackgroundResource",
+                          isIncoming ? R.drawable.round_call_ringing : R.drawable.round_call_idle
+                  );
+                  v.setTextColor(
+                          R.id.tv_call_badge,
+                          isIncoming ? Color.parseColor("#FEF08A") : Color.parseColor("#FFFFFF")
+                  );
+
+                  Intent callIntent = new Intent(ctx, CallActivity.class);
+                  callIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  callIntent.putExtra("room", DEFAULT_ROOM);
+                  callIntent.putExtra("autostart", !isIncoming);
+
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+                  PendingIntent pi = PendingIntent.getActivity(ctx, id, callIntent, flags);
+                  v.setOnClickPendingIntent(R.id.btn_call_now, pi);
+                  mgr.updateAppWidget(id, v);
               }
           }
           """)
@@ -144,6 +311,8 @@ jobs:
           package com.vidofy.widgetplay;
 
           import android.Manifest;
+          import android.app.NotificationManager;
+          import android.content.Context;
           import android.content.pm.PackageManager;
           import android.os.Build;
           import android.os.Bundle;
@@ -161,19 +330,30 @@ jobs:
           public class CallActivity extends AppCompatActivity {
 
               private static final int REQ_AUDIO = 301;
-              // Fixed demo room ID — zaroorat padne par yahan change karein
-              public static final String DEMO_ROOM_ID = "vidofy-demo-room-101";
+              private static final String DEFAULT_ROOM = "vivek";
 
               private WebView webView;
               private PermissionRequest pendingWebPermission;
+              private boolean autoStartWanted = false;
+              private String targetRoom = DEFAULT_ROOM;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
+                  PlayWidgetProvider.setIncomingAlert(this, false, "VIVEK");
+                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm != null) nm.cancel(501);
+
+                  String r = getIntent().getStringExtra("room");
+                  if (r != null && !r.trim().isEmpty()) {
+                      targetRoom = r.trim();
+                  }
+                  autoStartWanted = getIntent().getBooleanExtra("autostart", false);
+
                   LinearLayout root = new LinearLayout(this);
                   root.setOrientation(LinearLayout.VERTICAL);
-                  root.setBackgroundColor(0xFF09090B);
+                  root.setBackgroundColor(0xFF000000);
 
                   webView = new WebView(this);
                   webView.setLayoutParams(new LinearLayout.LayoutParams(
@@ -208,10 +388,10 @@ jobs:
                       }
                   });
 
-                  ensureMicAndLoadCall();
+                  ensureMicAndLoad();
               }
 
-              private void ensureMicAndLoadCall() {
+              private void ensureMicAndLoad() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                           ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                                   != PackageManager.PERMISSION_GRANTED) {
@@ -221,16 +401,13 @@ jobs:
                               REQ_AUDIO
                       );
                   } else {
-                      loadCallPage();
+                      loadPeerPage();
                   }
               }
 
-              private void loadCallPage() {
-                  String room = getIntent().getStringExtra("room_id");
-                  if (room == null || room.trim().isEmpty()) {
-                      room = DEMO_ROOM_ID;
-                  }
-                  webView.loadUrl("file:///android_asset/public/index.html?room=" + room + "&autostart=1");
+              private void loadPeerPage() {
+                  String auto = autoStartWanted ? "1" : "0";
+                  webView.loadUrl("file:///android_asset/public/index.html?room=" + targetRoom + "&autostart=" + auto);
               }
 
               @Override
@@ -245,7 +422,7 @@ jobs:
                           }
                           pendingWebPermission = null;
                       }
-                      loadCallPage();
+                      loadPeerPage();
                   }
               }
 
@@ -266,8 +443,9 @@ jobs:
           for perm in [
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />'
+              '<uses-permission android:name="android.permission.VIBRATE" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />'
           ]:
               if perm not in m:
                   m = m.replace("<application", perm + "\n    <application", 1)
@@ -276,7 +454,17 @@ jobs:
                   <activity
                       android:name="com.vidofy.widgetplay.CallActivity"
                       android:exported="true"
+                      android:showWhenLocked="true"
+                      android:turnScreenOn="true"
                       android:theme="@style/Theme.AppCompat.DayNight.NoActionBar" />
+                  <receiver
+                      android:name="com.vidofy.widgetplay.CallAlertReceiver"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="com.vidofy.widgetplay.INCOMING_CALL" />
+                          <action android:name="com.vidofy.widgetplay.CLEAR_CALL" />
+                      </intent-filter>
+                  </receiver>
                   <receiver
                       android:name="com.vidofy.widgetplay.CallWidgetProvider"
                       android:exported="true">
@@ -304,5 +492,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-p2p-call-widget-apk
+          name: vidofy-peerjs-call-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
