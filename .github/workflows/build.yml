@@ -1,4 +1,4 @@
-name: Build Vidofy Always-Widget APK
+name: Build Vidofy Voice Song Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Direct Background Call Widget & Mic Permission
+      - name: Inject Voice Song Search Widget & SVN Audio Service
         run: |
           python3 - << 'PY'
           import os
@@ -64,10 +64,10 @@ jobs:
               with open(path, "w", encoding="utf-8") as f:
                   f.write(content.strip() + "\n")
 
-          write(os.path.join(base, "res/xml/call_widget_info.xml"), """
+          write(os.path.join(base, "res/xml/voice_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/widget_call"
+              android:initialLayout="@layout/widget_voice_mic"
               android:minWidth="96dp"
               android:minHeight="96dp"
               android:resizeMode="horizontal|vertical"
@@ -75,15 +75,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/round_call_idle.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#22C55E" />
-              <stroke android:width="2dp" android:color="#BBF7D0" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/round_call_calling.xml"), """
+          write(os.path.join(base, "res/drawable/round_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#2563EB" />
@@ -91,15 +83,15 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_call_ringing.xml"), """
+          write(os.path.join(base, "res/drawable/round_mic_playing.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#EF4444" />
-              <stroke android:width="3dp" android:color="#FEF08A" />
+              <solid android:color="#E11D48" />
+              <stroke android:width="2.5dp" android:color="#FDA4AF" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/layout/widget_call.xml"), """
+          write(os.path.join(base, "res/layout/widget_voice_mic.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -109,26 +101,28 @@ jobs:
               android:padding="6dp">
 
               <ImageButton
-                  android:id="@+id/btn_call_now"
+                  android:id="@+id/btn_voice_mic"
                   android:layout_width="68dp"
                   android:layout_height="68dp"
-                  android:background="@drawable/round_call_idle"
-                  android:contentDescription="Direct Call vivek"
-                  android:padding="17dp"
+                  android:background="@drawable/round_mic_idle"
+                  android:contentDescription="Speak Song Name"
+                  android:padding="16dp"
                   android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_menu_call" />
+                  android:src="@android:drawable/ic_btn_speak_now" />
 
               <TextView
-                  android:id="@+id/tv_call_badge"
+                  android:id="@+id/tv_voice_label"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:layout_marginTop="4dp"
                   android:background="#CC09090D"
+                  android:ellipsize="end"
+                  android:maxLines="1"
                   android:paddingLeft="8dp"
                   android:paddingRight="8dp"
                   android:paddingTop="2dp"
                   android:paddingBottom="2dp"
-                  android:text="VIVEK"
+                  android:text="MIC SONG"
                   android:textColor="#FFFFFF"
                   android:textSize="10sp"
                   android:textStyle="bold" />
@@ -136,7 +130,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(pkg_dir, "MicPermissionActivity.java"), """
+          write(os.path.join(pkg_dir, "VoiceSearchActivity.java"), """
           package com.vidofy.widgetplay;
 
           import android.Manifest;
@@ -145,51 +139,80 @@ jobs:
           import android.content.pm.PackageManager;
           import android.os.Build;
           import android.os.Bundle;
+          import android.speech.RecognizerIntent;
+          import java.util.ArrayList;
+          import java.util.Locale;
 
-          public class MicPermissionActivity extends Activity {
+          public class VoiceSearchActivity extends Activity {
 
-              private static final int REQ_MIC = 404;
-              private String target = "vivek";
+              private static final int REQ_MIC_PERM = 601;
+              private static final int REQ_SPEECH = 602;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  String t = getIntent().getStringExtra("target");
-                  if (t != null && !t.trim().isEmpty()) {
-                      target = t.trim();
-                  }
-
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                           checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+                      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC_PERM);
                   } else {
-                      startServiceAndFinish();
+                      launchSpeechPrompt();
                   }
               }
 
               @Override
               public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_MIC) {
-                      startServiceAndFinish();
+                  if (requestCode == REQ_MIC_PERM) {
+                      if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                          launchSpeechPrompt();
+                      } else {
+                          finish();
+                      }
                   }
               }
 
-              private void startServiceAndFinish() {
-                  Intent svc = new Intent(this, CallBackgroundService.class);
-                  svc.setAction(CallBackgroundService.ACTION_TRIGGER_CALL);
-                  svc.putExtra("target", target);
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      startForegroundService(svc);
-                  } else {
-                      startService(svc);
+              private void launchSpeechPrompt() {
+                  VoiceWidgetProvider.setWidgetState(this, "BOLIEN...", false);
+                  Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                  intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                  intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
+                  intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Song ka naam bolein...");
+                  try {
+                      startActivityForResult(intent, REQ_SPEECH);
+                  } catch (Exception e) {
+                      VoiceWidgetProvider.setWidgetState(this, "MIC SONG", false);
+                      finish();
                   }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == REQ_SPEECH && resultCode == RESULT_OK && data != null) {
+                      ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                      if (matches != null && !matches.isEmpty()) {
+                          String query = matches.get(0).trim();
+                          if (!query.isEmpty()) {
+                              Intent svc = new Intent(this, VoiceSongService.class);
+                              svc.setAction(VoiceSongService.ACTION_SEARCH_AND_PLAY);
+                              svc.putExtra("query", query);
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  startForegroundService(svc);
+                              } else {
+                                  startService(svc);
+                              }
+                              finish();
+                              return;
+                          }
+                      }
+                  }
+                  VoiceWidgetProvider.setWidgetState(this, "MIC SONG", false);
                   finish();
               }
           }
           """)
 
-          write(os.path.join(pkg_dir, "CallBackgroundService.java"), """
+          write(os.path.join(pkg_dir, "VoiceSongService.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Notification;
@@ -197,68 +220,164 @@ jobs:
           import android.app.NotificationManager;
           import android.app.Service;
           import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.media.MediaPlayer;
           import android.os.Build;
-          import android.os.Handler;
           import android.os.IBinder;
-          import android.os.Looper;
           import androidx.core.app.NotificationCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
           import java.net.HttpURLConnection;
           import java.net.URL;
+          import java.net.URLEncoder;
           import java.util.concurrent.Executors;
 
-          public class CallBackgroundService extends Service {
+          public class VoiceSongService extends Service {
 
-              public static final String ACTION_TRIGGER_CALL = "com.vidofy.widgetplay.TRIGGER_CALL";
-              private static final String CH_ID = "vidofy_call_bg_ch";
-              private static final String SIGNAL_PING_URL = "https://live-fm.vercel.app/api/playlist";
-              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+              public static final String ACTION_SEARCH_AND_PLAY = "com.vidofy.widgetplay.SEARCH_AND_PLAY";
+              private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
+              private static final String CH_ID = "vidofy_voice_song_ch";
+
+              private MediaPlayer mp;
+              private String currentTitle = "Voice Song";
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "Direct Call Signal", NotificationManager.IMPORTANCE_LOW);
+                              CH_ID, "Voice Song Player", NotificationManager.IMPORTANCE_LOW);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
+                  mp = new MediaPlayer();
+                  mp.setAudioAttributes(new AudioAttributes.Builder()
+                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                          .setUsage(AudioAttributes.USAGE_MEDIA)
+                          .build());
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle("Vidofy Widget Call")
-                          .setContentText("Sending call signal to vivek...")
-                          .setSmallIcon(android.R.drawable.ic_menu_call)
-                          .setOngoing(false)
+                          .setContentTitle(currentTitle)
+                          .setContentText("Searching on svn-vivekfy.vercel.app...")
+                          .setSmallIcon(android.R.drawable.ic_media_play)
+                          .setOngoing(true)
                           .build();
-                  startForeground(401, n);
+                  startForeground(701, n);
 
-                  String target = (intent != null && intent.getStringExtra("target") != null)
-                          ? intent.getStringExtra("target") : "vivek";
+                  if (intent != null && ACTION_SEARCH_AND_PLAY.equals(intent.getAction())) {
+                      String query = intent.getStringExtra("query");
+                      if (query != null && !query.trim().isEmpty()) {
+                          VoiceWidgetProvider.setWidgetState(this, query.trim(), false);
+                          searchAndPlay(query.trim());
+                      }
+                  }
+                  return START_STICKY;
+              }
 
-                  CallWidgetProvider.setWidgetState(this, "CALLING...", "calling");
-
+              private void searchAndPlay(String query) {
                   Executors.newSingleThreadExecutor().execute(() -> {
+                      String foundUrl = "";
+                      String foundTitle = query;
+
                       try {
-                          URL u = new URL(SIGNAL_PING_URL + "?call_to=" + target);
-                          HttpURLConnection c = (HttpURLConnection) u.openConnection();
-                          c.setConnectTimeout(5000);
-                          c.setReadTimeout(5000);
-                          c.setRequestMethod("GET");
-                          c.getResponseCode();
-                          c.disconnect();
+                          String encoded = URLEncoder.encode(query, "UTF-8");
+                          URL url = new URL(SVN_SEARCH_API + encoded);
+                          HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                          conn.setConnectTimeout(8000);
+                          conn.setReadTimeout(8000);
+                          conn.setRequestMethod("GET");
+
+                          if (conn.getResponseCode() == 200) {
+                              BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                              StringBuilder sb = new StringBuilder();
+                              String line;
+                              while ((line = br.readLine()) != null) sb.append(line);
+                              br.close();
+
+                              JSONObject root = new JSONObject(sb.toString());
+                              JSONArray results = null;
+                              if (root.has("data") && root.optJSONObject("data") != null) {
+                                  results = root.optJSONObject("data").optJSONArray("results");
+                              }
+                              if (results == null) {
+                                  results = root.optJSONArray("results");
+                              }
+
+                              if (results != null && results.length() > 0) {
+                                  JSONObject first = results.optJSONObject(0);
+                                  if (first != null) {
+                                      foundTitle = first.optString("name", first.optString("title", query));
+                                      JSONArray dl = first.optJSONArray("downloadUrl");
+                                      if (dl != null && dl.length() > 0) {
+                                          JSONObject last = dl.optJSONObject(dl.length() - 1);
+                                          if (last != null) {
+                                              foundUrl = last.optString("link", last.optString("url", ""));
+                                          }
+                                      }
+                                      if (foundUrl.isEmpty()) {
+                                          foundUrl = first.optString("url", first.optString("audio", ""));
+                                      }
+                                  }
+                              }
+                          }
+                          conn.disconnect();
                       } catch (Exception ignored) {
                       }
 
-                      mainHandler.postDelayed(() -> {
-                          CallWidgetProvider.setWidgetState(this, "VIVEK", "idle");
-                          stopForeground(true);
-                          stopSelf();
-                      }, 4000);
-                  });
+                      if (foundUrl.isEmpty()) {
+                          VoiceWidgetProvider.setWidgetState(VoiceSongService.this, "NOT FOUND", false);
+                          updateNotification("Song nahi mila: " + query);
+                          return;
+                      }
 
-                  return START_NOT_STICKY;
+                      currentTitle = foundTitle;
+                      final String audioUrl = foundUrl;
+                      final String titleToShow = foundTitle;
+
+                      try {
+                          mp.reset();
+                          mp.setDataSource(audioUrl);
+                          mp.setOnPreparedListener(player -> {
+                              player.start();
+                              VoiceWidgetProvider.setWidgetState(VoiceSongService.this, titleToShow, true);
+                              updateNotification("Playing: " + titleToShow);
+                          });
+                          mp.setOnErrorListener((player, what, extra) -> {
+                              VoiceWidgetProvider.setWidgetState(VoiceSongService.this, "PLAY ERR", false);
+                              updateNotification("Play error");
+                              return true;
+                          });
+                          mp.prepareAsync();
+                      } catch (Exception e) {
+                          VoiceWidgetProvider.setWidgetState(this, "PLAY ERR", false);
+                          updateNotification("Stream load failed");
+                      }
+                  });
+              }
+
+              private void updateNotification(String text) {
+                  Notification n = new NotificationCompat.Builder(this, CH_ID)
+                          .setContentTitle(currentTitle)
+                          .setContentText(text)
+                          .setSmallIcon(android.R.drawable.ic_media_play)
+                          .setOngoing(true)
+                          .build();
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (nm != null) nm.notify(701, n);
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (mp != null) {
+                      mp.release();
+                      mp = null;
+                  }
+                  super.onDestroy();
               }
 
               @Override
@@ -268,149 +387,58 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "CallWidgetProvider.java"), """
+          write(os.path.join(pkg_dir, "VoiceWidgetProvider.java"), """
           package com.vidofy.widgetplay;
 
-          import android.Manifest;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
-          import android.content.pm.PackageManager;
-          import android.graphics.Color;
-          import android.media.RingtoneManager;
-          import android.net.Uri;
           import android.os.Build;
-          import android.os.VibrationEffect;
-          import android.os.Vibrator;
           import android.widget.RemoteViews;
-          import androidx.core.app.NotificationCompat;
-          import androidx.core.content.ContextCompat;
 
-          public class CallWidgetProvider extends AppWidgetProvider {
+          public class VoiceWidgetProvider extends AppWidgetProvider {
 
-              public static final String ACTION_WIDGET_CALL = "com.vidofy.widgetplay.WIDGET_CALL";
-              public static final String ACTION_INCOMING_ALERT = "com.vidofy.widgetplay.INCOMING_CALL";
-              public static final String DEFAULT_TARGET = "vivek";
-              private static final String ALERT_CH = "vidofy_call_alert_ch";
-
-              private static String currentBadge = "VIVEK";
-              private static String currentMode = "idle";
+              private static String currentBadge = "MIC SONG";
+              private static boolean isPlaying = false;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
-                      render(ctx, mgr, id, currentBadge, currentMode);
+                      render(ctx, mgr, id, currentBadge, isPlaying);
                   }
               }
 
-              @Override
-              public void onReceive(Context ctx, Intent intent) {
-                  super.onReceive(ctx, intent);
-                  if (intent == null || intent.getAction() == null) return;
-
-                  if (ACTION_WIDGET_CALL.equals(intent.getAction())) {
-                      boolean hasMic = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-                              ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO)
-                                      == PackageManager.PERMISSION_GRANTED;
-
-                      if (!hasMic) {
-                          Intent permIntent = new Intent(ctx, MicPermissionActivity.class);
-                          permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          permIntent.putExtra("target", DEFAULT_TARGET);
-                          ctx.startActivity(permIntent);
-                          return;
-                      }
-
-                      Intent svc = new Intent(ctx, CallBackgroundService.class);
-                      svc.setAction(CallBackgroundService.ACTION_TRIGGER_CALL);
-                      svc.putExtra("target", DEFAULT_TARGET);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          ctx.startForegroundService(svc);
-                      } else {
-                          ctx.startService(svc);
-                      }
-                  } else if (ACTION_INCOMING_ALERT.equals(intent.getAction())) {
-                      String caller = intent.getStringExtra("caller");
-                      if (caller == null || caller.trim().isEmpty()) caller = DEFAULT_TARGET;
-                      setWidgetState(ctx, "CALL AAYA!", "ringing");
-                      showAlertNotification(ctx, caller);
-                  }
-              }
-
-              public static void setWidgetState(Context ctx, String badge, String mode) {
-                  currentBadge = (badge != null && !badge.isEmpty()) ? badge : "VIVEK";
-                  currentMode = (mode != null && !mode.isEmpty()) ? mode : "idle";
+              public static void setWidgetState(Context ctx, String badge, boolean playing) {
+                  currentBadge = (badge != null && !badge.isEmpty()) ? badge : "MIC SONG";
+                  isPlaying = playing;
                   AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, CallWidgetProvider.class));
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, VoiceWidgetProvider.class));
                   for (int id : ids) {
-                      render(ctx, mgr, id, currentBadge, currentMode);
+                      render(ctx, mgr, id, currentBadge, isPlaying);
                   }
               }
 
-              private static void showAlertNotification(Context ctx, String caller) {
-                  NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (nm == null) return;
+              private static void render(Context ctx, AppWidgetManager mgr, int id, String badge, boolean playing) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_voice_mic);
+                  v.setTextViewText(R.id.tv_voice_label, badge);
+                  v.setInt(
+                          R.id.btn_voice_mic,
+                          "setBackgroundResource",
+                          playing ? R.drawable.round_mic_playing : R.drawable.round_mic_idle
+                  );
 
-                  Uri ring = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-                  if (ring == null) ring = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  Intent i = new Intent(ctx, VoiceSearchActivity.class);
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                              ALERT_CH, "Incoming Call Alert", NotificationManager.IMPORTANCE_HIGH);
-                      ch.enableVibration(true);
-                      if (ring != null) ch.setSound(ring, null);
-                      nm.createNotificationChannel(ch);
-                  }
-
-                  Vibrator vib = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-                  if (vib != null) {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          vib.vibrate(VibrationEffect.createWaveform(new long[]{0, 350, 200, 350}, -1));
-                      } else {
-                          vib.vibrate(500);
-                      }
-                  }
-
-                  NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, ALERT_CH)
-                          .setSmallIcon(android.R.drawable.ic_menu_call)
-                          .setContentTitle("Incoming Call: " + caller)
-                          .setContentText("Widget alert active")
-                          .setPriority(NotificationCompat.PRIORITY_HIGH)
-                          .setAutoCancel(true);
-                  if (ring != null) b.setSound(ring);
-                  nm.notify(502, b.build());
-              }
-
-              private static void render(Context ctx, AppWidgetManager mgr, int id, String badge, String mode) {
-                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_call);
-                  v.setTextViewText(R.id.tv_call_badge, badge);
-
-                  int bgRes = R.drawable.round_call_idle;
-                  int txtColor = Color.parseColor("#FFFFFF");
-                  if ("calling".equals(mode)) {
-                      bgRes = R.drawable.round_call_calling;
-                      txtColor = Color.parseColor("#93C5FD");
-                  } else if ("ringing".equals(mode)) {
-                      bgRes = R.drawable.round_call_ringing;
-                      txtColor = Color.parseColor("#FEF08A");
-                  }
-
-                  v.setInt(R.id.btn_call_now, "setBackgroundResource", bgRes);
-                  v.setTextColor(R.id.tv_call_badge, txtColor);
-
-                  Intent clickIntent = new Intent(ctx, CallWidgetProvider.class);
-                  clickIntent.setAction(ACTION_WIDGET_CALL);
                   int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                       flags |= PendingIntent.FLAG_IMMUTABLE;
                   }
-                  PendingIntent pi = PendingIntent.getBroadcast(ctx, id, clickIntent, flags);
-                  v.setOnClickPendingIntent(R.id.btn_call_now, pi);
+                  PendingIntent pi = PendingIntent.getActivity(ctx, id, i, flags);
+                  v.setOnClickPendingIntent(R.id.btn_voice_mic, pi);
                   mgr.updateAppWidget(id, v);
               }
           }
@@ -425,36 +453,33 @@ jobs:
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />',
-              '<uses-permission android:name="android.permission.VIBRATE" />',
-              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />'
           ]:
               if perm not in m:
                   m = m.replace("<application", perm + "\n    <application", 1)
 
           extra_components = """
                   <activity
-                      android:name="com.vidofy.widgetplay.MicPermissionActivity"
+                      android:name="com.vidofy.widgetplay.VoiceSearchActivity"
                       android:exported="false"
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
                   <service
-                      android:name="com.vidofy.widgetplay.CallBackgroundService"
+                      android:name="com.vidofy.widgetplay.VoiceSongService"
                       android:enabled="true"
                       android:exported="false"
-                      android:foregroundServiceType="dataSync" />
+                      android:foregroundServiceType="mediaPlayback" />
                   <receiver
-                      android:name="com.vidofy.widgetplay.CallWidgetProvider"
+                      android:name="com.vidofy.widgetplay.VoiceWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                          <action android:name="com.vidofy.widgetplay.INCOMING_CALL" />
                       </intent-filter>
                       <meta-data
                           android:name="android.appwidget.provider"
-                          android:resource="@xml/call_widget_info" />
+                          android:resource="@xml/voice_widget_info" />
                   </receiver>
           """
-          if "com.vidofy.widgetplay.CallWidgetProvider" not in m:
+          if "com.vidofy.widgetplay.VoiceWidgetProvider" not in m:
               m = m.replace("</application>", extra_components + "\n    </application>", 1)
 
           with open(manifest_path, "w", encoding="utf-8") as f:
@@ -470,5 +495,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-always-widget-apk
+          name: vidofy-voice-song-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
