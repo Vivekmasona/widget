@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Round Play Widget & Live-FM API Service
+      - name: Inject Cover Background Round Play Widget & Live-FM Service
         run: |
           python3 - << 'PY'
           import os
@@ -68,26 +68,42 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_play"
-              android:minWidth="80dp"
-              android:minHeight="80dp"
-              android:resizeMode="none"
+              android:minWidth="130dp"
+              android:minHeight="130dp"
+              android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
+          """)
+
+          write(os.path.join(base, "res/drawable/widget_bg_fallback.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#121218" />
+              <corners android:radius="24dp" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/widget_scrim.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#5509090B" />
+              <corners android:radius="24dp" />
+          </shape>
           """)
 
           write(os.path.join(base, "res/drawable/round_play_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#2563EB" />
-              <stroke android:width="2dp" android:color="#93C5FD" />
+              <solid android:color="#CC2563EB" />
+              <stroke android:width="2dp" android:color="#E0FFFFFF" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/round_play_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#E11D48" />
-              <stroke android:width="2dp" android:color="#FDA4AF" />
+              <solid android:color="#CCE11D48" />
+              <stroke android:width="2dp" android:color="#FFFFFFFF" />
           </shape>
           """)
 
@@ -97,14 +113,27 @@ jobs:
               android:layout_width="match_parent"
               android:layout_height="match_parent">
 
+              <ImageView
+                  android:id="@+id/iv_bg_cover"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:contentDescription="Song Cover Background"
+                  android:scaleType="centerCrop"
+                  android:src="@drawable/widget_bg_fallback" />
+
+              <View
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="@drawable/widget_scrim" />
+
               <ImageButton
                   android:id="@+id/btn_play"
-                  android:layout_width="72dp"
-                  android:layout_height="72dp"
+                  android:layout_width="68dp"
+                  android:layout_height="68dp"
                   android:layout_gravity="center"
                   android:background="@drawable/round_play_idle"
                   android:contentDescription="Play or Pause Live FM"
-                  android:padding="18dp"
+                  android:padding="17dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
 
@@ -119,6 +148,8 @@ jobs:
           import android.app.NotificationManager;
           import android.app.Service;
           import android.content.Intent;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
@@ -127,6 +158,7 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
+          import java.io.InputStream;
           import java.io.InputStreamReader;
           import java.net.HttpURLConnection;
           import java.net.URL;
@@ -174,11 +206,11 @@ jobs:
                               if (mp != null && mp.isPlaying()) mp.pause();
                           } catch (Exception ignored) {}
                           playing = false;
-                          PlayWidgetProvider.setState(this, false);
+                          PlayWidgetProvider.setPlayingState(this, false);
                           updateNotification("Paused");
                       } else {
                           playing = true;
-                          PlayWidgetProvider.setState(this, true);
+                          PlayWidgetProvider.setPlayingState(this, true);
                           fetchAndPlayLiveTrack();
                       }
                   }
@@ -189,6 +221,7 @@ jobs:
                   Executors.newSingleThreadExecutor().execute(() -> {
                       String streamUrl = FALLBACK_URL;
                       String title = "Live FM Stream";
+                      String coverUrl = "";
                       int seekMs = 0;
 
                       try {
@@ -216,9 +249,11 @@ jobs:
                                   if (song != null) {
                                       String u = song.optString("url", "");
                                       String t = song.optString("title", "Live FM Track");
+                                      String img = song.optString("image", "");
                                       if (!u.isEmpty()) {
                                           streamUrl = u;
                                           title = t;
+                                          coverUrl = img;
                                           seekMs = Math.max(0, (int) (seekSec * 1000.0));
                                       }
                                   }
@@ -226,6 +261,13 @@ jobs:
                           }
                           conn.disconnect();
                       } catch (Exception ignored) {
+                      }
+
+                      if (!coverUrl.isEmpty()) {
+                          Bitmap bmp = downloadBitmap(coverUrl);
+                          if (bmp != null) {
+                              PlayWidgetProvider.setCoverBitmap(AudioPlayService.this, bmp);
+                          }
                       }
 
                       final String finalUrl = streamUrl;
@@ -242,22 +284,43 @@ jobs:
                               }
                               player.start();
                               playing = true;
-                              PlayWidgetProvider.setState(AudioPlayService.this, true);
+                              PlayWidgetProvider.setPlayingState(AudioPlayService.this, true);
                               updateNotification("Playing: " + finalTitle);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               playing = false;
-                              PlayWidgetProvider.setState(AudioPlayService.this, false);
+                              PlayWidgetProvider.setPlayingState(AudioPlayService.this, false);
                               updateNotification("Playback error");
                               return true;
                           });
                           mp.prepareAsync();
                       } catch (Exception e) {
                           playing = false;
-                          PlayWidgetProvider.setState(this, false);
+                          PlayWidgetProvider.setPlayingState(this, false);
                           updateNotification("Retry tap");
                       }
                   });
+              }
+
+              private Bitmap downloadBitmap(String imgUrl) {
+                  try {
+                      URL u = new URL(imgUrl);
+                      HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                      c.setConnectTimeout(6000);
+                      c.setReadTimeout(6000);
+                      c.setDoInput(true);
+                      c.connect();
+                      try (InputStream in = c.getInputStream()) {
+                          Bitmap raw = BitmapFactory.decodeStream(in);
+                          if (raw != null) {
+                              return Bitmap.createScaledBitmap(raw, 400, 400, true);
+                          }
+                      } finally {
+                          c.disconnect();
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  return null;
               }
 
               private void updateNotification(String text) {
@@ -296,17 +359,19 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Bitmap;
           import android.os.Build;
           import android.widget.RemoteViews;
 
           public class PlayWidgetProvider extends AppWidgetProvider {
               public static final String ACTION_PLAY = "com.vidofy.widgetplay.ACTION_PLAY";
               private static boolean lastPlaying = false;
+              private static Bitmap lastCover = null;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
-                      render(ctx, mgr, id, lastPlaying);
+                      render(ctx, mgr, id, lastPlaying, lastCover);
                   }
               }
 
@@ -324,17 +389,32 @@ jobs:
                   }
               }
 
-              public static void setState(Context ctx, boolean isPlaying) {
+              public static void setPlayingState(Context ctx, boolean isPlaying) {
                   lastPlaying = isPlaying;
                   AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
                   int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, PlayWidgetProvider.class));
                   for (int id : ids) {
-                      render(ctx, mgr, id, isPlaying);
+                      render(ctx, mgr, id, isPlaying, lastCover);
                   }
               }
 
-              private static void render(Context ctx, AppWidgetManager mgr, int id, boolean isPlaying) {
+              public static void setCoverBitmap(Context ctx, Bitmap cover) {
+                  lastCover = cover;
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, PlayWidgetProvider.class));
+                  for (int id : ids) {
+                      render(ctx, mgr, id, lastPlaying, lastCover);
+                  }
+              }
+
+              private static void render(Context ctx, AppWidgetManager mgr, int id, boolean isPlaying, Bitmap cover) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_play);
+                  if (cover != null) {
+                      v.setImageViewBitmap(R.id.iv_bg_cover, cover);
+                  } else {
+                      v.setImageViewResource(R.id.iv_bg_cover, R.drawable.widget_bg_fallback);
+                  }
+
                   v.setInt(
                           R.id.btn_play,
                           "setBackgroundResource",
