@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidofy Widget Play</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #09090b;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 420px;
+    }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 16px; color: #a1a1aa; font-size: 14px; line-height: 1.5; }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Vidofy Widget Play</h2>
+    <p>Home screen par <b>Vidofy Play Widget</b> add karein aur widget ke andar diye gaye <b>Play</b> button se demo audio chalayein.</p>
+    <audio id="demoPlayer" src="https://stream.zeno.fm/0r0xa792kwzuv" preload="none"></audio>
+    <button id="toggleBtn" onclick="toggleAudio()">Play / Pause Demo Audio</button>
+  </div>
+  <script>
+    const player = document.getElementById('demoPlayer');
+    const btn = document.getElementById('toggleBtn');
+    function toggleAudio() {
+      if (player.paused) {
+        player.play();
+        btn.textContent = 'Pause Demo Audio';
+      } else {
+        player.pause();
+        btn.textContent = 'Play Demo Audio';
+      }
+    }
+  </script>
+</body>
+</html>
