@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Pro Song Player Widget (No Call)
+      - name: Inject Pro Song Player Widget (40x40 Poster On Search)
         run: |
           python3 - << 'PY'
           import os
@@ -69,7 +69,7 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
               android:minWidth="280dp"
-              android:minHeight="92dp"
+              android:minHeight="88dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -79,18 +79,25 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#101017" />
-              <corners android:radius="22dp" />
+              <corners android:radius="20dp" />
               <stroke android:width="1.5dp" android:color="#27273A" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/pro_cover_bg.xml"), """
+          write(os.path.join(base, "res/drawable/default_song_poster.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1C1938" />
-              <corners android:radius="14dp" />
-              <stroke android:width="1dp" android:color="#3B3669" />
-          </shape>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1D1B3A" />
+                      <corners android:radius="10dp" />
+                      <stroke android:width="1dp" android:color="#4338CA" />
+                  </shape>
+              </item>
+              <item
+                  android:drawable="@android:drawable/ic_media_ff"
+                  android:gravity="center" />
+          </layer-list>
           """)
 
           write(os.path.join(base, "res/drawable/pro_btn_dark.xml"), """
@@ -137,13 +144,11 @@ jobs:
 
               <ImageView
                   android:id="@+id/iv_thumb"
-                  android:layout_width="54dp"
-                  android:layout_height="54dp"
-                  android:background="@drawable/pro_cover_bg"
-                  android:contentDescription="Song Cover"
-                  android:padding="4dp"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:contentDescription="Song Poster"
                   android:scaleType="centerCrop"
-                  android:src="@android:drawable/ic_media_ff" />
+                  android:src="@drawable/default_song_poster" />
 
               <LinearLayout
                   android:layout_width="0dp"
@@ -163,7 +168,7 @@ jobs:
                       android:marqueeRepeatLimit="marquee_forever"
                       android:scrollHorizontally="true"
                       android:singleLine="true"
-                      android:text="Vidofy Studio — Bol kar ya Play dabakar sunein"
+                      android:text="Vidofy Studio — Mic dabakar song bolein"
                       android:textColor="#FFFFFF"
                       android:textSize="13sp"
                       android:textStyle="bold" />
@@ -246,7 +251,7 @@ jobs:
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.PRO_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.PRO_NEXT";
 
-              private static String songTitle = "Vidofy Studio — Bol kar ya Play dabakar sunein";
+              private static String songTitle = "Vidofy Studio — Mic dabakar song bolein";
               private static String subInfo = "SVN Music • Ready";
               private static boolean playing = false;
               private static boolean micGreen = false;
@@ -308,7 +313,7 @@ jobs:
                   if (thumb != null) {
                       v.setImageViewBitmap(R.id.iv_thumb, thumb);
                   } else {
-                      v.setImageViewResource(R.id.iv_thumb, android.R.drawable.ic_media_ff);
+                      v.setImageViewResource(R.id.iv_thumb, R.drawable.default_song_poster);
                   }
 
                   v.setInt(
@@ -485,7 +490,7 @@ jobs:
                           } catch (Exception ignored) {}
                       }
                       if (currentIdx >= 0 && currentIdx < queue.size()) {
-                          loadAndPlayTrack(queue.get(currentIdx));
+                          loadAndPlayTrack(queue.get(currentIdx), false);
                       } else {
                           searchTracks("pawan singh");
                       }
@@ -498,7 +503,7 @@ jobs:
                       return;
                   }
                   currentIdx = (currentIdx + 1) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx));
+                  loadAndPlayTrack(queue.get(currentIdx), false);
               }
 
               private void playPrevTrack() {
@@ -507,7 +512,7 @@ jobs:
                       return;
                   }
                   currentIdx = (currentIdx - 1 + queue.size()) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx));
+                  loadAndPlayTrack(queue.get(currentIdx), false);
               }
 
               private void startInlineMic() {
@@ -677,16 +682,16 @@ jobs:
                       queue.clear();
                       queue.addAll(parsed);
                       currentIdx = 0;
-                      loadAndPlayTrack(queue.get(0));
+                      loadAndPlayTrack(queue.get(0), true);
                   });
               }
 
-              private void loadAndPlayTrack(TrackItem item) {
+              private void loadAndPlayTrack(TrackItem item, boolean shouldLoadPoster) {
                   currentTitle = item.title;
                   currentArtist = item.artist;
 
-                  if (!item.imageUrl.isEmpty()) {
-                      Bitmap bmp = downloadThumb(item.imageUrl);
+                  if (shouldLoadPoster && !item.imageUrl.isEmpty()) {
+                      Bitmap bmp = downloadPoster40(item.imageUrl);
                       if (bmp != null) {
                           currentThumb = bmp;
                       }
@@ -750,7 +755,7 @@ jobs:
                   });
               }
 
-              private Bitmap downloadThumb(String imgUrl) {
+              private Bitmap downloadPoster40(String imgUrl) {
                   try {
                       URL u = new URL(imgUrl);
                       HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -761,7 +766,7 @@ jobs:
                       try (InputStream in = c.getInputStream()) {
                           Bitmap raw = BitmapFactory.decodeStream(in);
                           if (raw != null) {
-                              return Bitmap.createScaledBitmap(raw, 160, 160, true);
+                              return Bitmap.createScaledBitmap(raw, 40, 40, true);
                           }
                       } finally {
                           c.disconnect();
