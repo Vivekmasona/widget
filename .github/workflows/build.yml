@@ -1,4 +1,4 @@
-name: Build Vidofy Widget APK
+name: Build Vidofy Live-FM Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Round Play Widget & Demo Audio Service
+      - name: Inject Round Play Widget & Live-FM API Service
         run: |
           python3 - << 'PY'
           import os
@@ -103,7 +103,7 @@ jobs:
                   android:layout_height="72dp"
                   android:layout_gravity="center"
                   android:background="@drawable/round_play_idle"
-                  android:contentDescription="Play or Pause"
+                  android:contentDescription="Play or Pause Live FM"
                   android:padding="18dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
@@ -124,22 +124,30 @@ jobs:
           import android.os.Build;
           import android.os.IBinder;
           import androidx.core.app.NotificationCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.util.concurrent.Executors;
 
           public class AudioPlayService extends Service {
               public static final String ACTION_TOGGLE = "com.vidofy.widgetplay.TOGGLE";
-              private static final String DEMO_URL = "https://stream.zeno.fm/0r0xa792kwzuv";
-              private static final String CH_ID = "vidofy_widget_ch";
+              private static final String PLAYLIST_API = "https://live-fm.vercel.app/api/playlist";
+              private static final String FALLBACK_URL = "https://stream.zeno.fm/0r0xa792kwzuv";
+              private static final String CH_ID = "vidofy_livefm_ch";
 
               private MediaPlayer mp;
               private boolean playing = false;
-              private boolean prepared = false;
+              private String currentTrackTitle = "Live FM";
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "Widget Audio", NotificationManager.IMPORTANCE_LOW);
+                              CH_ID, "Live FM Widget", NotificationManager.IMPORTANCE_LOW);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
@@ -153,8 +161,8 @@ jobs:
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle("Vidofy")
-                          .setContentText(playing ? "Playing Demo Audio" : "Ready")
+                          .setContentTitle(currentTrackTitle)
+                          .setContentText(playing ? "Playing via live-fm.vercel.app" : "Paused")
                           .setSmallIcon(android.R.drawable.ic_media_play)
                           .setOngoing(true)
                           .build();
@@ -162,34 +170,105 @@ jobs:
 
                   if (intent != null && ACTION_TOGGLE.equals(intent.getAction())) {
                       if (playing) {
-                          mp.pause();
+                          try {
+                              if (mp != null && mp.isPlaying()) mp.pause();
+                          } catch (Exception ignored) {}
                           playing = false;
                           PlayWidgetProvider.setState(this, false);
+                          updateNotification("Paused");
                       } else {
+                          playing = true;
                           PlayWidgetProvider.setState(this, true);
-                          try {
-                              if (prepared) {
-                                  mp.start();
-                                  playing = true;
-                                  PlayWidgetProvider.setState(this, true);
-                              } else {
-                                  mp.reset();
-                                  mp.setDataSource(DEMO_URL);
-                                  mp.setOnPreparedListener(player -> {
-                                      prepared = true;
-                                      player.start();
-                                      playing = true;
-                                      PlayWidgetProvider.setState(this, true);
-                                  });
-                                  mp.prepareAsync();
-                              }
-                          } catch (Exception e) {
-                              playing = false;
-                              PlayWidgetProvider.setState(this, false);
-                          }
+                          fetchAndPlayLiveTrack();
                       }
                   }
                   return START_STICKY;
+              }
+
+              private void fetchAndPlayLiveTrack() {
+                  Executors.newSingleThreadExecutor().execute(() -> {
+                      String streamUrl = FALLBACK_URL;
+                      String title = "Live FM Stream";
+                      int seekMs = 0;
+
+                      try {
+                          URL url = new URL(PLAYLIST_API);
+                          HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                          conn.setConnectTimeout(7000);
+                          conn.setReadTimeout(7000);
+                          conn.setRequestMethod("GET");
+
+                          if (conn.getResponseCode() == 200) {
+                              BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                              StringBuilder sb = new StringBuilder();
+                              String line;
+                              while ((line = br.readLine()) != null) sb.append(line);
+                              br.close();
+
+                              JSONObject root = new JSONObject(sb.toString());
+                              JSONArray list = root.optJSONArray("playlist");
+                              int idx = root.optInt("currentIndex", 0);
+                              double seekSec = root.optDouble("seekTime", 0.0);
+
+                              if (list != null && list.length() > 0) {
+                                  if (idx < 0 || idx >= list.length()) idx = 0;
+                                  JSONObject song = list.optJSONObject(idx);
+                                  if (song != null) {
+                                      String u = song.optString("url", "");
+                                      String t = song.optString("title", "Live FM Track");
+                                      if (!u.isEmpty()) {
+                                          streamUrl = u;
+                                          title = t;
+                                          seekMs = Math.max(0, (int) (seekSec * 1000.0));
+                                      }
+                                  }
+                              }
+                          }
+                          conn.disconnect();
+                      } catch (Exception ignored) {
+                      }
+
+                      final String finalUrl = streamUrl;
+                      final String finalTitle = title;
+                      final int finalSeekMs = seekMs;
+                      currentTrackTitle = finalTitle;
+
+                      try {
+                          mp.reset();
+                          mp.setDataSource(finalUrl);
+                          mp.setOnPreparedListener(player -> {
+                              if (finalSeekMs > 0 && finalSeekMs < player.getDuration()) {
+                                  player.seekTo(finalSeekMs);
+                              }
+                              player.start();
+                              playing = true;
+                              PlayWidgetProvider.setState(AudioPlayService.this, true);
+                              updateNotification("Playing: " + finalTitle);
+                          });
+                          mp.setOnErrorListener((player, what, extra) -> {
+                              playing = false;
+                              PlayWidgetProvider.setState(AudioPlayService.this, false);
+                              updateNotification("Playback error");
+                              return true;
+                          });
+                          mp.prepareAsync();
+                      } catch (Exception e) {
+                          playing = false;
+                          PlayWidgetProvider.setState(this, false);
+                          updateNotification("Retry tap");
+                      }
+                  });
+              }
+
+              private void updateNotification(String text) {
+                  Notification n = new NotificationCompat.Builder(this, CH_ID)
+                          .setContentTitle(currentTrackTitle)
+                          .setContentText(text)
+                          .setSmallIcon(android.R.drawable.ic_media_play)
+                          .setOngoing(true)
+                          .build();
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (nm != null) nm.notify(201, n);
               }
 
               @Override
@@ -325,5 +404,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-widget-apk
+          name: vidofy-livefm-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
