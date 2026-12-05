@@ -3,228 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vidofy P2P Call (No Server)</title>
+  <title>Real Call Flow</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      padding: 18px;
-      background: #09090b;
+      background: #000000;
       color: #ffffff;
       font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
       min-height: 100vh;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
+      padding: 20px;
     }
     .card {
       width: 100%;
-      max-width: 400px;
-      background: #14141a;
-      border: 1px solid #27272a;
-      border-radius: 22px;
-      padding: 20px;
+      max-width: 340px;
+      background: #111116;
+      border: 1px solid #23232e;
+      border-radius: 20px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
     }
-    .badge {
-      display: inline-block;
-      background: #1e293b;
-      color: #93c5fd;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      margin-bottom: 10px;
+    h2 { font-size: 18px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #2e2e3d;
+      background: #09090d;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      text-align: center;
     }
-    h2 { margin: 4px 0 10px; font-size: 20px; }
-    .status { font-size: 14px; color: #e2e8f0; margin-bottom: 14px; }
-    .row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    input:focus { border-color: #22c55e; }
+    .row { display: flex; gap: 10px; justify-content: center; }
     button {
       border: 0;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 13px;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
       font-weight: 600;
-      color: #fff;
       cursor: pointer;
+      flex: 1;
     }
-    .btn-green { background: #16a34a; }
-    .btn-blue { background: #2563eb; }
-    .btn-red { background: #dc2626; }
-    textarea {
-      width: 100%;
-      height: 82px;
-      background: #09090b;
-      color: #a7f3d0;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 11px;
-      font-family: monospace;
-      margin-bottom: 10px;
-    }
+    .btn-call { background: #22c55e; color: #052e16; }
+    .btn-accept { background: #16a34a; color: #ffffff; }
+    .btn-end { background: #ef4444; color: #ffffff; }
+    .hidden { display: none; }
+    #status { font-size: 13px; color: #9ca3af; min-height: 20px; }
   </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <div class="card">
-    <div class="badge" id="roomBadge">Demo Room: vidofy-demo-room-101</div>
-    <h2>P2P Call (No Server)</h2>
-    <div class="status" id="statusText">Ready</div>
+    <h2>Direct Call</h2>
+    <input id="roomInput" type="text" value="vivek" placeholder="Default: vivek" autocomplete="off" />
 
-    <div class="row">
-      <button class="btn-green" onclick="createOfferJson()">Create Call JSON</button>
-      <button class="btn-blue" onclick="applyRemoteJson()">Connect JSON</button>
-      <button class="btn-red" onclick="endCall()">End</button>
+    <div id="idleBox" class="row">
+      <button id="callBtn" class="btn-call">Call</button>
     </div>
 
-    <textarea id="jsonBox" placeholder='{"roomId":"vidofy-demo-room-101","sdp":...}'></textarea>
-    <audio id="remoteAudio" autoplay playsinline></audio>
+    <div id="incomingBox" class="row hidden">
+      <button id="acceptBtn" class="btn-accept">Accept</button>
+      <button id="rejectBtn" class="btn-end">Reject</button>
+    </div>
+
+    <div id="activeBox" class="row hidden">
+      <button id="endBtn" class="btn-end">End Call</button>
+    </div>
+
+    <div id="status">Listening on: vivek</div>
   </div>
 
+  <audio id="remoteAudio" autoplay playsinline></audio>
+
   <script>
-    // Fixed Demo Room ID — yahan andar hi fix rakha gaya hai
-    const FIXED_DEMO_ROOM_ID = "vidofy-demo-room-101";
+    const DEFAULT_ROOM = "vivek";
 
-    const rtcConfig = {
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
-    };
+    const roomInput = document.getElementById("roomInput");
+    const callBtn = document.getElementById("callBtn");
+    const acceptBtn = document.getElementById("acceptBtn");
+    const rejectBtn = document.getElementById("rejectBtn");
+    const endBtn = document.getElementById("endBtn");
+    const idleBox = document.getElementById("idleBox");
+    const incomingBox = document.getElementById("incomingBox");
+    const activeBox = document.getElementById("activeBox");
+    const statusEl = document.getElementById("status");
+    const remoteAudio = document.getElementById("remoteAudio");
 
-    const statusEl = document.getElementById("statusText");
-    const jsonBox = document.getElementById("jsonBox");
-    document.getElementById("roomBadge").textContent = "Demo Room: " + FIXED_DEMO_ROOM_ID;
-
-    let pc = null;
-    let localStream = null;
-    const channel = ("BroadcastChannel" in window)
-      ? new BroadcastChannel("p2p_" + FIXED_DEMO_ROOM_ID)
-      : null;
-
-    if (channel) {
-      channel.onmessage = async (ev) => {
-        if (!ev.data || ev.data.roomId !== FIXED_DEMO_ROOM_ID) return;
-        if (ev.data.type === "offer" && !pc) {
-          await handleIncomingOffer(ev.data.sdp);
-        } else if (ev.data.type === "answer" && pc && !pc.currentRemoteDescription) {
-          await pc.setRemoteDescription(new RTCSessionDescription(ev.data.sdp));
-          statusEl.textContent = "P2P Connected!";
-        }
-      };
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("room")) {
+      roomInput.value = params.get("room");
     }
 
-    async function ensureMic() {
-      if (!localStream) {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    const rtcConfig = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
       }
+    };
+
+    let listenerPeer = null;
+    let callerPeer = null;
+    let activeCall = null;
+    let pendingCall = null;
+    let localStream = null;
+    let currentState = "idle";
+
+    function getRoomName() {
+      return roomInput.value.trim() || DEFAULT_ROOM;
+    }
+
+    function targetPeerId(name) {
+      const clean = (name || DEFAULT_ROOM)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "");
+      return "vfy_" + (clean || DEFAULT_ROOM);
+    }
+
+    function setUI(state) {
+      currentState = state;
+      idleBox.classList.toggle("hidden", state !== "idle");
+      incomingBox.classList.toggle("hidden", state !== "incoming");
+      activeBox.classList.toggle("hidden", state !== "active");
+      roomInput.disabled = state !== "idle";
+    }
+
+    async function getMic() {
+      if (localStream) return localStream;
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      });
       return localStream;
     }
 
-    function setupPeer() {
-      const conn = new RTCPeerConnection(rtcConfig);
-      conn.ontrack = (event) => {
-        if (event.streams && event.streams[0]) {
-          document.getElementById("remoteAudio").srcObject = event.streams[0];
-          statusEl.textContent = "P2P Audio Connected!";
-        }
-      };
-      conn.onconnectionstatechange = () => {
-        if (conn.connectionState === "connected") {
-          statusEl.textContent = "P2P Connected — Baat ho rahi hai!";
-        } else if (conn.connectionState === "failed" || conn.connectionState === "disconnected") {
-          statusEl.textContent = "Disconnected";
-        }
-      };
-      return conn;
+    function stopStreamOnly() {
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
     }
 
-    function waitIceComplete(conn) {
-      return new Promise((resolve) => {
-        if (conn.iceGatheringState === "complete") return resolve();
-        const check = () => {
-          if (conn.iceGatheringState === "complete") {
-            conn.removeEventListener("icegatheringstatechange", check);
-            resolve();
-          }
-        };
-        conn.addEventListener("icegatheringstatechange", check);
-        setTimeout(resolve, 1500);
+    function resetCallState(msg) {
+      if (activeCall) {
+        try { activeCall.close(); } catch {}
+        activeCall = null;
+      }
+      pendingCall = null;
+      if (callerPeer) {
+        try { callerPeer.destroy(); } catch {}
+        callerPeer = null;
+      }
+      stopStreamOnly();
+      remoteAudio.srcObject = null;
+      setUI("idle");
+      statusEl.textContent = msg || `Listening on: ${getRoomName()}`;
+    }
+
+    function bindCallEvents(call) {
+      activeCall = call;
+      call.on("stream", (remoteStream) => {
+        remoteAudio.srcObject = remoteStream;
+        statusEl.textContent = `Connected (${getRoomName()}) — Baat ho rahi hai`;
+      });
+      call.on("close", () => {
+        resetCallState("Call ended");
+      });
+      call.on("error", (err) => {
+        resetCallState("Call error: " + err.message);
       });
     }
 
-    async function createOfferJson() {
-      try {
-        statusEl.textContent = "Mic open karke Offer JSON bana rahe hain...";
-        const stream = await ensureMic();
-        if (pc) pc.close();
-        pc = setupPeer();
-        stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await waitIceComplete(pc);
-
-        const payload = {
-          roomId: FIXED_DEMO_ROOM_ID,
-          type: "offer",
-          sdp: pc.localDescription
-        };
-        jsonBox.value = JSON.stringify(payload);
-        if (channel) channel.postMessage(payload);
-        statusEl.textContent = "Offer JSON ready (dusre device mein Connect JSON karein)";
-      } catch (e) {
-        statusEl.textContent = "Error: " + e.message;
+    function bindIncomingListener() {
+      if (listenerPeer) {
+        try { listenerPeer.destroy(); } catch {}
+        listenerPeer = null;
       }
-    }
 
-    async function handleIncomingOffer(offerSdp) {
-      const stream = await ensureMic();
-      if (pc) pc.close();
-      pc = setupPeer();
-      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      const roomLabel = getRoomName();
+      const id = targetPeerId(roomLabel);
+      listenerPeer = new Peer(id, rtcConfig);
 
-      await pc.setRemoteDescription(new RTCSessionDescription(offerSdp));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await waitIceComplete(pc);
-
-      const payload = {
-        roomId: FIXED_DEMO_ROOM_ID,
-        type: "answer",
-        sdp: pc.localDescription
-      };
-      jsonBox.value = JSON.stringify(payload);
-      if (channel) channel.postMessage(payload);
-      statusEl.textContent = "Answer JSON ready (caller mein Connect JSON karein)";
-    }
-
-    async function applyRemoteJson() {
-      try {
-        const raw = jsonBox.value.trim();
-        if (!raw) return;
-        const msg = JSON.parse(raw);
-        if (msg.type === "offer") {
-          await handleIncomingOffer(msg.sdp);
-        } else if (msg.type === "answer" && pc) {
-          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          statusEl.textContent = "P2P Connected — Baat ho rahi hai!";
+      listenerPeer.on("open", () => {
+        if (currentState === "idle") {
+          statusEl.textContent = `Listening on: ${roomLabel}`;
         }
-      } catch (e) {
-        statusEl.textContent = "Invalid JSON: " + e.message;
+      });
+
+      listenerPeer.on("call", (incoming) => {
+        if (currentState !== "idle") {
+          try { incoming.close(); } catch {}
+          return;
+        }
+        pendingCall = incoming;
+        setUI("incoming");
+        statusEl.textContent = `Incoming call on "${roomLabel}"...`;
+
+        incoming.on("close", () => {
+          if (currentState === "incoming" && pendingCall === incoming) {
+            resetCallState("Missed / Cancelled call");
+          }
+        });
+      });
+
+      listenerPeer.on("error", (err) => {
+        if (err.type === "unavailable-id") {
+          statusEl.textContent = `"${roomLabel}" busy/active • Calling mode ready`;
+        } else {
+          statusEl.textContent = "Listener note: " + err.type;
+        }
+      });
+    }
+
+    roomInput.addEventListener("input", () => {
+      if (currentState === "idle") {
+        bindIncomingListener();
+      }
+    });
+
+    async function triggerOutgoingCall() {
+      const roomLabel = getRoomName();
+      const destId = targetPeerId(roomLabel);
+      setUI("active");
+      statusEl.textContent = `Calling "${roomLabel}"...`;
+
+      try {
+        const stream = await getMic();
+        if (callerPeer) {
+          try { callerPeer.destroy(); } catch {}
+          callerPeer = null;
+        }
+
+        callerPeer = new Peer(undefined, rtcConfig);
+
+        callerPeer.on("open", () => {
+          const outgoing = callerPeer.call(destId, stream);
+          if (!outgoing) {
+            resetCallState("Call start nahi ho paya");
+            return;
+          }
+          bindCallEvents(outgoing);
+        });
+
+        callerPeer.on("error", (err) => {
+          if (err.type === "peer-unavailable") {
+            resetCallState(`"${roomLabel}" abhi offline hai (page open nahi hai)`);
+          } else {
+            resetCallState("Error: " + err.message);
+          }
+        });
+      } catch (err) {
+        resetCallState("Mic error: " + err.message);
       }
     }
 
-    function endCall() {
-      if (pc) {
-        pc.close();
-        pc = null;
-      }
-      jsonBox.value = "";
-      statusEl.textContent = "Call ended";
-    }
+    callBtn.onclick = triggerOutgoingCall;
 
-    const params = new URLSearchParams(window.location.search);
+    acceptBtn.onclick = async () => {
+      if (!pendingCall) return;
+      try {
+        const stream = await getMic();
+        const callToAnswer = pendingCall;
+        pendingCall = null;
+        setUI("active");
+        statusEl.textContent = "Connecting voice...";
+        callToAnswer.answer(stream);
+        bindCallEvents(callToAnswer);
+      } catch (err) {
+        resetCallState("Mic error: " + err.message);
+      }
+    };
+
+    rejectBtn.onclick = () => {
+      if (pendingCall) {
+        try { pendingCall.close(); } catch {}
+      }
+      resetCallState("Call rejected");
+    };
+
+    endBtn.onclick = () => {
+      resetCallState("Call ended");
+    };
+
+    bindIncomingListener();
+
     if (params.get("autostart") === "1") {
-      setTimeout(() => createOfferJson(), 500);
+      setTimeout(() => triggerOutgoingCall(), 700);
     }
   </script>
 </body>
