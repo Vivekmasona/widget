@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject No-Poster All-Control Song Widget
+      - name: Inject Stable No-Poster Song Widget
         run: |
           python3 - << 'PY'
           import os
@@ -138,12 +138,10 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:ellipsize="marquee"
-                      android:focusable="true"
-                      android:focusableInTouchMode="true"
-                      android:marqueeRepeatLimit="marquee_forever"
+                      android:marqueeRepeatLimit="-1"
                       android:scrollHorizontally="true"
                       android:singleLine="true"
-                      android:text="Vidofy Studio — Bol kar ya Play dabakar sunein"
+                      android:text="Vidofy Studio — Song bolein ya Play dabayein"
                       android:textColor="#FFFFFF"
                       android:textSize="13sp"
                       android:textStyle="bold" />
@@ -225,7 +223,7 @@ jobs:
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.PRO_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.PRO_NEXT";
 
-              private static String songTitle = "Vidofy Studio — Bol kar ya Play dabakar sunein";
+              private static String songTitle = "Vidofy Studio — Song bolein ya Play dabayein";
               private static String subInfo = "SVN Music • Ready";
               private static boolean playing = false;
               private static boolean micGreen = false;
@@ -247,12 +245,22 @@ jobs:
                           || ACTION_PREV.equals(act)
                           || ACTION_PLAY_PAUSE.equals(act)
                           || ACTION_NEXT.equals(act)) {
+
+                      if (ACTION_MIC.equals(act)) {
+                          micGreen = true;
+                          subInfo = "Mic ON...";
+                          refreshAll(ctx);
+                      }
+
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          ctx.startForegroundService(svc);
-                      } else {
-                          ctx.startService(svc);
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              ctx.startForegroundService(svc);
+                          } else {
+                              ctx.startService(svc);
+                          }
+                      } catch (Exception ignored) {
                       }
                   }
               }
@@ -266,11 +274,19 @@ jobs:
                   }
                   playing = isPlaying;
                   micGreen = isMicActive;
+                  refreshAll(ctx);
+              }
 
-                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ProSongWidgetProvider.class));
-                  for (int id : ids) {
-                      render(ctx, mgr, id);
+              private static void refreshAll(Context ctx) {
+                  try {
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                      if (mgr == null) return;
+                      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ProSongWidgetProvider.class));
+                      if (ids == null) return;
+                      for (int id : ids) {
+                          render(ctx, mgr, id);
+                      }
+                  } catch (Exception ignored) {
                   }
               }
 
@@ -406,13 +422,16 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle(currentTitle)
-                          .setContentText(currentArtist)
-                          .setSmallIcon(android.R.drawable.ic_media_play)
-                          .setOngoing(true)
-                          .build();
-                  startForeground(811, n);
+                  try {
+                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                              .setContentTitle(currentTitle)
+                              .setContentText(currentArtist)
+                              .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setOngoing(true)
+                              .build();
+                      startForeground(811, n);
+                  } catch (Exception ignored) {
+                  }
 
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
@@ -693,14 +712,17 @@ jobs:
               }
 
               private void updateNotif(String text) {
-                  Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle(currentTitle)
-                          .setContentText(text)
-                          .setSmallIcon(android.R.drawable.ic_media_play)
-                          .setOngoing(true)
-                          .build();
-                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                  if (nm != null) nm.notify(811, n);
+                  try {
+                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                              .setContentTitle(currentTitle)
+                              .setContentText(text)
+                              .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setOngoing(true)
+                              .build();
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm != null) nm.notify(811, n);
+                  } catch (Exception ignored) {
+                  }
               }
 
               @Override
@@ -772,3 +794,4 @@ jobs:
         with:
           name: vidofy-clean-song-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
+
