@@ -1,0 +1,13 @@
+{
+  "name": "vidofy-widget-play",
+  "version": "1.0.0",
+  "description": "Capacitor app with home screen play widget and demo audio stream",
+  "scripts": {
+    "build": "echo ready"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
