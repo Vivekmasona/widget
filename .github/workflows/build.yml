@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Cover Background Round Play Widget & Live-FM Service
+      - name: Inject Live-Sync Cover Round Play Widget
         run: |
           python3 - << 'PY'
           import os
@@ -153,7 +153,9 @@ jobs:
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
+          import android.os.Handler;
           import android.os.IBinder;
+          import android.os.Looper;
           import androidx.core.app.NotificationCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
@@ -169,10 +171,25 @@ jobs:
               private static final String PLAYLIST_API = "https://live-fm.vercel.app/api/playlist";
               private static final String FALLBACK_URL = "https://stream.zeno.fm/0r0xa792kwzuv";
               private static final String CH_ID = "vidofy_livefm_ch";
+              private static final long POLL_INTERVAL_MS = 4000L;
 
               private MediaPlayer mp;
               private boolean playing = false;
               private String currentTrackTitle = "Live FM";
+              private String currentActiveUrl = "";
+              private String currentCoverUrl = "";
+              private boolean isSwitchingTrack = false;
+
+              private final Handler pollHandler = new Handler(Looper.getMainLooper());
+              private final Runnable pollRunnable = new Runnable() {
+                  @Override
+                  public void run() {
+                      if (playing) {
+                          checkAndSyncLiveTrack(false);
+                          pollHandler.postDelayed(this, POLL_INTERVAL_MS);
+                      }
+                  }
+              };
 
               @Override
               public void onCreate() {
@@ -188,13 +205,18 @@ jobs:
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
+                  mp.setOnCompletionListener(player -> {
+                      if (playing) {
+                          checkAndSyncLiveTrack(true);
+                      }
+                  });
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   Notification n = new NotificationCompat.Builder(this, CH_ID)
                           .setContentTitle(currentTrackTitle)
-                          .setContentText(playing ? "Playing via live-fm.vercel.app" : "Paused")
+                          .setContentText(playing ? "Live synced via live-fm.vercel.app" : "Paused")
                           .setSmallIcon(android.R.drawable.ic_media_play)
                           .setOngoing(true)
                           .build();
@@ -202,6 +224,7 @@ jobs:
 
                   if (intent != null && ACTION_TOGGLE.equals(intent.getAction())) {
                       if (playing) {
+                          stopPolling();
                           try {
                               if (mp != null && mp.isPlaying()) mp.pause();
                           } catch (Exception ignored) {}
@@ -211,13 +234,26 @@ jobs:
                       } else {
                           playing = true;
                           PlayWidgetProvider.setPlayingState(this, true);
-                          fetchAndPlayLiveTrack();
+                          checkAndSyncLiveTrack(true);
+                          startPolling();
                       }
                   }
                   return START_STICKY;
               }
 
-              private void fetchAndPlayLiveTrack() {
+              private void startPolling() {
+                  pollHandler.removeCallbacks(pollRunnable);
+                  pollHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS);
+              }
+
+              private void stopPolling() {
+                  pollHandler.removeCallbacks(pollRunnable);
+              }
+
+              private void checkAndSyncLiveTrack(boolean forcePlayIfSame) {
+                  if (isSwitchingTrack) return;
+                  isSwitchingTrack = true;
+
                   Executors.newSingleThreadExecutor().execute(() -> {
                       String streamUrl = FALLBACK_URL;
                       String title = "Live FM Stream";
@@ -227,8 +263,8 @@ jobs:
                       try {
                           URL url = new URL(PLAYLIST_API);
                           HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                          conn.setConnectTimeout(7000);
-                          conn.setReadTimeout(7000);
+                          conn.setConnectTimeout(6000);
+                          conn.setReadTimeout(6000);
                           conn.setRequestMethod("GET");
 
                           if (conn.getResponseCode() == 200) {
@@ -263,17 +299,34 @@ jobs:
                       } catch (Exception ignored) {
                       }
 
-                      if (!coverUrl.isEmpty()) {
+                      boolean trackChanged = !streamUrl.equals(currentActiveUrl);
+                      boolean coverChanged = !coverUrl.isEmpty() && !coverUrl.equals(currentCoverUrl);
+
+                      if (!trackChanged && !forcePlayIfSame) {
+                          if (coverChanged) {
+                              Bitmap bmp = downloadBitmap(coverUrl);
+                              if (bmp != null) {
+                                  currentCoverUrl = coverUrl;
+                                  PlayWidgetProvider.setCoverBitmap(AudioPlayService.this, bmp);
+                              }
+                          }
+                          isSwitchingTrack = false;
+                          return;
+                      }
+
+                      if (!coverUrl.isEmpty() && (coverChanged || trackChanged)) {
                           Bitmap bmp = downloadBitmap(coverUrl);
                           if (bmp != null) {
+                              currentCoverUrl = coverUrl;
                               PlayWidgetProvider.setCoverBitmap(AudioPlayService.this, bmp);
                           }
                       }
 
+                      currentActiveUrl = streamUrl;
+                      currentTrackTitle = title;
                       final String finalUrl = streamUrl;
                       final String finalTitle = title;
                       final int finalSeekMs = seekMs;
-                      currentTrackTitle = finalTitle;
 
                       try {
                           mp.reset();
@@ -284,19 +337,24 @@ jobs:
                               }
                               player.start();
                               playing = true;
+                              isSwitchingTrack = false;
                               PlayWidgetProvider.setPlayingState(AudioPlayService.this, true);
                               updateNotification("Playing: " + finalTitle);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
+                              isSwitchingTrack = false;
                               playing = false;
+                              stopPolling();
                               PlayWidgetProvider.setPlayingState(AudioPlayService.this, false);
                               updateNotification("Playback error");
                               return true;
                           });
                           mp.prepareAsync();
                       } catch (Exception e) {
+                          isSwitchingTrack = false;
                           playing = false;
-                          PlayWidgetProvider.setPlayingState(this, false);
+                          stopPolling();
+                          PlayWidgetProvider.setPlayingState(AudioPlayService.this, false);
                           updateNotification("Retry tap");
                       }
                   });
@@ -336,6 +394,7 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  stopPolling();
                   if (mp != null) {
                       mp.release();
                       mp = null;
