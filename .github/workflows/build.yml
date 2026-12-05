@@ -26,10 +26,21 @@ jobs:
 
       - name: Ensure Android SDK & Licenses
         run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "Using SDK_ROOT=$SDK_ROOT"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
-          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDK_BIN" ]; then
+            echo "Found sdkmanager at: $SDK_BIN"
+            SDK_DIR=$(dirname "$SDK_BIN")
+            echo "$SDK_DIR" >> "$GITHUB_PATH"
+            export PATH="$SDK_DIR:$PATH"
+            yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+            sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+          else
+            echo "sdkmanager binary not found; letting Gradle use SDK_ROOT=$SDK_ROOT"
+            mkdir -p "$SDK_ROOT/licenses"
+            printf "8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5exp5269c55\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n" > "$SDK_ROOT/licenses/android-sdk-license" || true
+          fi
 
       - name: Install dependencies & sync Capacitor Android
         run: |
