@@ -1,4 +1,4 @@
-name: Build Vidofy Pro Song Widget APK
+name: Build Vidofy Clean Song Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Pro Song Player Widget (40x40 Poster On Search)
+      - name: Inject Clean Transparent Song Widget (Poster Only When Playing)
         run: |
           python3 - << 'PY'
           import os
@@ -69,42 +69,17 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
               android:minWidth="280dp"
-              android:minHeight="88dp"
+              android:minHeight="84dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/pro_card_bg.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#101017" />
-              <corners android:radius="20dp" />
-              <stroke android:width="1.5dp" android:color="#27273A" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/default_song_poster.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item>
-                  <shape android:shape="rectangle">
-                      <solid android:color="#1D1B3A" />
-                      <corners android:radius="10dp" />
-                      <stroke android:width="1dp" android:color="#4338CA" />
-                  </shape>
-              </item>
-              <item
-                  android:drawable="@android:drawable/ic_media_ff"
-                  android:gravity="center" />
-          </layer-list>
-          """)
-
           write(os.path.join(base, "res/drawable/pro_btn_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1D1D2B" />
-              <stroke android:width="1dp" android:color="#34344C" />
+              <solid android:color="#1E1E2C" />
+              <stroke android:width="1dp" android:color="#3B3B52" />
           </shape>
           """)
 
@@ -137,53 +112,35 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="@drawable/pro_card_bg"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:padding="10dp">
+              android:padding="6dp">
 
               <ImageView
                   android:id="@+id/iv_thumb"
                   android:layout_width="40dp"
                   android:layout_height="40dp"
+                  android:layout_marginEnd="8dp"
                   android:contentDescription="Song Poster"
                   android:scaleType="centerCrop"
-                  android:src="@drawable/default_song_poster" />
+                  android:visibility="gone" />
 
-              <LinearLayout
+              <TextView
+                  android:id="@+id/tv_song_name"
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
-                  android:layout_marginStart="10dp"
-                  android:layout_marginEnd="8dp"
+                  android:layout_marginEnd="6dp"
                   android:layout_weight="1"
-                  android:orientation="vertical">
-
-                  <TextView
-                      android:id="@+id/tv_song_name"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:ellipsize="marquee"
-                      android:focusable="true"
-                      android:focusableInTouchMode="true"
-                      android:marqueeRepeatLimit="marquee_forever"
-                      android:scrollHorizontally="true"
-                      android:singleLine="true"
-                      android:text="Vidofy Studio — Mic dabakar song bolein"
-                      android:textColor="#FFFFFF"
-                      android:textSize="13sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/tv_sub_info"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="SVN Music • Ready"
-                      android:textColor="#94A3B8"
-                      android:textSize="11sp" />
-              </LinearLayout>
+                  android:ellipsize="marquee"
+                  android:focusable="true"
+                  android:focusableInTouchMode="true"
+                  android:marqueeRepeatLimit="marquee_forever"
+                  android:scrollHorizontally="true"
+                  android:singleLine="true"
+                  android:text="Mic dabakar song bolein"
+                  android:textColor="#FFFFFF"
+                  android:textSize="13sp"
+                  android:textStyle="bold" />
 
               <ImageButton
                   android:id="@+id/btn_mic"
@@ -242,6 +199,7 @@ jobs:
           import android.content.Intent;
           import android.graphics.Bitmap;
           import android.os.Build;
+          import android.view.View;
           import android.widget.RemoteViews;
 
           public class ProSongWidgetProvider extends AppWidgetProvider {
@@ -251,8 +209,7 @@ jobs:
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.PRO_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.PRO_NEXT";
 
-              private static String songTitle = "Vidofy Studio — Mic dabakar song bolein";
-              private static String subInfo = "SVN Music • Ready";
+              private static String songTitle = "Mic dabakar song bolein";
               private static boolean playing = false;
               private static boolean micGreen = false;
               private static Bitmap thumb = null;
@@ -276,25 +233,26 @@ jobs:
                           || ACTION_NEXT.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          ctx.startForegroundService(svc);
-                      } else {
+                      try {
                           ctx.startService(svc);
+                      } catch (Exception e) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              try { ctx.startForegroundService(svc); } catch (Exception ignored) {}
+                          }
                       }
                   }
               }
 
-              public static void pushState(Context ctx, String title, String subtitle, boolean isPlaying, boolean isMicActive, Bitmap cover) {
+              public static void pushState(Context ctx, String title, boolean isPlaying, boolean isMicActive, Bitmap cover) {
                   if (title != null && !title.trim().isEmpty()) {
                       songTitle = title.trim();
                   }
-                  if (subtitle != null && !subtitle.trim().isEmpty()) {
-                      subInfo = subtitle.trim();
-                  }
                   playing = isPlaying;
                   micGreen = isMicActive;
-                  if (cover != null) {
+                  if (isPlaying && cover != null) {
                       thumb = cover;
+                  } else if (!isPlaying) {
+                      thumb = null;
                   }
 
                   AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
@@ -307,13 +265,13 @@ jobs:
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
                   v.setTextViewText(R.id.tv_song_name, songTitle);
-                  v.setTextViewText(R.id.tv_sub_info, subInfo);
                   v.setBoolean(R.id.tv_song_name, "setSelected", true);
 
-                  if (thumb != null) {
+                  if (playing && thumb != null) {
+                      v.setViewVisibility(R.id.iv_thumb, View.VISIBLE);
                       v.setImageViewBitmap(R.id.iv_thumb, thumb);
                   } else {
-                      v.setImageViewResource(R.id.iv_thumb, R.drawable.default_song_poster);
+                      v.setViewVisibility(R.id.iv_thumb, View.GONE);
                   }
 
                   v.setInt(
@@ -401,13 +359,11 @@ jobs:
 
               private static class TrackItem {
                   final String title;
-                  final String artist;
                   final String url;
                   final String imageUrl;
 
-                  TrackItem(String title, String artist, String url, String imageUrl) {
+                  TrackItem(String title, String url, String imageUrl) {
                       this.title = title;
-                      this.artist = artist;
                       this.url = url;
                       this.imageUrl = imageUrl;
                   }
@@ -424,8 +380,7 @@ jobs:
               private boolean isPrepared = false;
               private boolean isListening = false;
 
-              private String currentTitle = "Vidofy Studio";
-              private String currentArtist = "SVN Music";
+              private String currentTitle = "Mic dabakar song bolein";
               private Bitmap currentThumb = null;
 
               @Override
@@ -448,13 +403,15 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle(currentTitle)
-                          .setContentText(currentArtist)
-                          .setSmallIcon(android.R.drawable.ic_media_play)
-                          .setOngoing(true)
-                          .build();
-                  startForeground(811, n);
+                  try {
+                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                              .setContentTitle(currentTitle)
+                              .setContentText(isPlaying ? "Playing" : "Ready")
+                              .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setOngoing(true)
+                              .build();
+                      startForeground(811, n);
+                  } catch (Exception ignored) {}
 
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
@@ -477,20 +434,20 @@ jobs:
                           if (mp != null && mp.isPlaying()) mp.pause();
                       } catch (Exception ignored) {}
                       isPlaying = false;
-                      ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Paused", false, isListening, currentThumb);
+                      ProSongWidgetProvider.pushState(this, currentTitle, false, isListening, null);
                       updateNotif("Paused");
                   } else {
                       if (isPrepared && currentIdx >= 0 && currentIdx < queue.size()) {
                           try {
                               mp.start();
                               isPlaying = true;
-                              ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Playing", true, isListening, currentThumb);
-                              updateNotif("Playing");
+                              ProSongWidgetProvider.pushState(this, currentTitle, true, isListening, currentThumb);
+                              updateNotif("Playing: " + currentTitle);
                               return;
                           } catch (Exception ignored) {}
                       }
                       if (currentIdx >= 0 && currentIdx < queue.size()) {
-                          loadAndPlayTrack(queue.get(currentIdx), false);
+                          loadAndPlayTrack(queue.get(currentIdx));
                       } else {
                           searchTracks("pawan singh");
                       }
@@ -503,7 +460,7 @@ jobs:
                       return;
                   }
                   currentIdx = (currentIdx + 1) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx), false);
+                  loadAndPlayTrack(queue.get(currentIdx));
               }
 
               private void playPrevTrack() {
@@ -512,13 +469,13 @@ jobs:
                       return;
                   }
                   currentIdx = (currentIdx - 1 + queue.size()) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx), false);
+                  loadAndPlayTrack(queue.get(currentIdx));
               }
 
               private void startInlineMic() {
                   mainHandler.post(() -> {
                       if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                          ProSongWidgetProvider.pushState(this, currentTitle, "Mic unavailable", isPlaying, false, currentThumb);
+                          ProSongWidgetProvider.pushState(this, currentTitle, isPlaying, false, isPlaying ? currentThumb : null);
                           return;
                       }
 
@@ -539,7 +496,7 @@ jobs:
                           @Override
                           public void onReadyForSpeech(Bundle params) {
                               isListening = true;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, "Listening... song bolein", false, true, currentThumb);
+                              ProSongWidgetProvider.pushState(ProSongService.this, "Sun raha hoon...", false, true, null);
                           }
 
                           @Override
@@ -554,13 +511,13 @@ jobs:
                           @Override
                           public void onEndOfSpeech() {
                               isListening = false;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, "Searching...", false, false, currentThumb);
+                              ProSongWidgetProvider.pushState(ProSongService.this, "Searching...", false, false, null);
                           }
 
                           @Override
                           public void onError(int error) {
                               isListening = false;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, currentArtist, isPlaying, false, currentThumb);
+                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, false, false, null);
                           }
 
                           @Override
@@ -570,12 +527,12 @@ jobs:
                               if (matches != null && !matches.isEmpty()) {
                                   String spoken = matches.get(0).trim();
                                   if (!spoken.isEmpty()) {
-                                      ProSongWidgetProvider.pushState(ProSongService.this, spoken, "Searching SVN...", false, false, currentThumb);
+                                      ProSongWidgetProvider.pushState(ProSongService.this, spoken, false, false, null);
                                       searchTracks(spoken);
                                       return;
                                   }
                               }
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, currentArtist, isPlaying, false, currentThumb);
+                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, false, false, null);
                           }
 
                           @Override
@@ -586,7 +543,7 @@ jobs:
                       });
 
                       isListening = true;
-                      ProSongWidgetProvider.pushState(this, currentTitle, "Mic ON — Song bolein", false, true, currentThumb);
+                      ProSongWidgetProvider.pushState(this, "Mic ON — Song bolein", false, true, null);
 
                       Intent ri = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                       ri.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -597,7 +554,7 @@ jobs:
                           recognizer.startListening(ri);
                       } catch (Exception e) {
                           isListening = false;
-                          ProSongWidgetProvider.pushState(this, currentTitle, currentArtist, isPlaying, false, currentThumb);
+                          ProSongWidgetProvider.pushState(this, currentTitle, false, false, null);
                       }
                   });
               }
@@ -634,7 +591,6 @@ jobs:
                                       JSONObject item = results.optJSONObject(i);
                                       if (item == null) continue;
                                       String title = item.optString("name", item.optString("title", "Unknown Song"));
-                                      String artist = item.optString("primaryArtists", item.optString("artist", "SVN Music"));
                                       String audioUrl = "";
                                       JSONArray dl = item.optJSONArray("downloadUrl");
                                       if (dl != null && dl.length() > 0) {
@@ -657,7 +613,7 @@ jobs:
                                       }
 
                                       if (!audioUrl.isEmpty()) {
-                                          parsed.add(new TrackItem(title, artist, audioUrl, imgUrl));
+                                          parsed.add(new TrackItem(title, audioUrl, imgUrl));
                                       }
                                   }
                               }
@@ -667,14 +623,7 @@ jobs:
                       }
 
                       if (parsed.isEmpty()) {
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  query,
-                                  "Not found on SVN",
-                                  false,
-                                  false,
-                                  currentThumb
-                          );
+                          ProSongWidgetProvider.pushState(ProSongService.this, "Not found: " + query, false, false, null);
                           updateNotif("Not found");
                           return;
                       }
@@ -682,29 +631,19 @@ jobs:
                       queue.clear();
                       queue.addAll(parsed);
                       currentIdx = 0;
-                      loadAndPlayTrack(queue.get(0), true);
+                      loadAndPlayTrack(queue.get(0));
                   });
               }
 
-              private void loadAndPlayTrack(TrackItem item, boolean shouldLoadPoster) {
+              private void loadAndPlayTrack(TrackItem item) {
                   currentTitle = item.title;
-                  currentArtist = item.artist;
-
-                  if (shouldLoadPoster && !item.imageUrl.isEmpty()) {
+                  currentThumb = null;
+                  if (!item.imageUrl.isEmpty()) {
                       Bitmap bmp = downloadPoster40(item.imageUrl);
                       if (bmp != null) {
                           currentThumb = bmp;
                       }
                   }
-
-                  ProSongWidgetProvider.pushState(
-                          ProSongService.this,
-                          currentTitle,
-                          currentArtist + " • Loading...",
-                          false,
-                          isListening,
-                          currentThumb
-                  );
 
                   mainHandler.post(() -> {
                       try {
@@ -718,7 +657,6 @@ jobs:
                               ProSongWidgetProvider.pushState(
                                       ProSongService.this,
                                       currentTitle,
-                                      currentArtist + " • Playing",
                                       true,
                                       isListening,
                                       currentThumb
@@ -728,28 +666,14 @@ jobs:
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
                               isPrepared = false;
-                              ProSongWidgetProvider.pushState(
-                                      ProSongService.this,
-                                      currentTitle,
-                                      "Stream error",
-                                      false,
-                                      isListening,
-                                      currentThumb
-                              );
+                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, false, isListening, null);
                               updateNotif("Error");
                               return true;
                           });
                           mp.prepareAsync();
                       } catch (Exception e) {
                           isPlaying = false;
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  currentTitle,
-                                  "Play error",
-                                  false,
-                                  isListening,
-                                  currentThumb
-                              );
+                          ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, false, isListening, null);
                           updateNotif("Error");
                       }
                   });
@@ -777,14 +701,16 @@ jobs:
               }
 
               private void updateNotif(String text) {
-                  Notification n = new NotificationCompat.Builder(this, CH_ID)
-                          .setContentTitle(currentTitle)
-                          .setContentText(text)
-                          .setSmallIcon(android.R.drawable.ic_media_play)
-                          .setOngoing(true)
-                          .build();
-                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                  if (nm != null) nm.notify(811, n);
+                  try {
+                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                              .setContentTitle(currentTitle)
+                              .setContentText(text)
+                              .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setOngoing(true)
+                              .build();
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm != null) nm.notify(811, n);
+                  } catch (Exception ignored) {}
               }
 
               @Override
@@ -854,5 +780,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-pro-song-widget-apk
+          name: vidofy-clean-song-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
