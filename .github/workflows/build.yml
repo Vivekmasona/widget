@@ -161,14 +161,14 @@ jobs:
                   }
 
                   if (ACTION_CLEAR.equals(action)) {
-                      PlayWidgetProvider.setIncomingAlert(ctx, false, "VIVEK");
+                      CallWidgetProvider.setIncomingAlert(ctx, false, "VIVEK");
                       NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
                       if (nm != null) nm.cancel(NOTIF_ID);
                       return;
                   }
 
                   if (ACTION_INCOMING.equals(action)) {
-                      PlayWidgetProvider.setIncomingAlert(ctx, true, "CALL AAYA!");
+                      CallWidgetProvider.setIncomingAlert(ctx, true, "CALL AAYA!");
                       showIncomingCallNotification(ctx, caller);
                   }
               }
@@ -341,7 +341,7 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
-                  PlayWidgetProvider.setIncomingAlert(this, false, "VIVEK");
+                  CallWidgetProvider.setIncomingAlert(this, false, "VIVEK");
                   NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                   if (nm != null) nm.cancel(501);
 
@@ -494,3 +494,4 @@ jobs:
         with:
           name: vidofy-peerjs-call-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
+
