@@ -1,4 +1,4 @@
-name: Build Vidofy Original Smart-Queue Widget APK
+name: Build Vidofy AMOLED Square Song Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Original-Only Related-Queue Widget
+      - name: Inject AMOLED Curved-Square Song Widget + Prev/Play/Next
         run: |
           python3 - << 'PY'
           import os
@@ -69,83 +69,99 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
               android:minWidth="220dp"
-              android:minHeight="76dp"
+              android:minHeight="68dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/pill_widget_bg.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0E1017" />
-              <corners android:radius="28dp" />
-              <stroke android:width="1.5dp" android:color="#2A2E42" />
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="1.5dp" android:color="#1E2230" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/btn_mic_dark.xml"), """
+          write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#191D2D" />
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B0E17" />
+              <corners android:radius="14dp" />
               <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/btn_mic_active_green.xml"), """
+          write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#16A34A" />
+              <corners android:radius="14dp" />
               <stroke android:width="2dp" android:color="#BBF7D0" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/btn_play_blue.xml"), """
+          write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#2563EB" />
-              <stroke android:width="1.5dp" android:color="#93C5FD" />
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B0C12" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.5dp" android:color="#272B3B" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/btn_next_dark.xml"), """
+          write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#191D2D" />
-              <stroke android:width="1.5dp" android:color="#475569" />
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1D4ED8" />
+              <corners android:radius="15dp" />
+              <stroke android:width="1.5dp" android:color="#60A5FA" />
           </shape>
           """)
 
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/pill_widget_bg"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_gravity="center"
+              android:background="@drawable/amoled_bar_bg"
               android:gravity="center"
               android:orientation="horizontal"
-              android:paddingLeft="14dp"
-              android:paddingRight="14dp"
+              android:paddingLeft="10dp"
+              android:paddingRight="10dp"
               android:paddingTop="8dp"
               android:paddingBottom="8dp">
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="48dp"
-                  android:layout_height="48dp"
-                  android:layout_marginEnd="14dp"
-                  android:background="@drawable/btn_mic_dark"
+                  android:layout_width="44dp"
+                  android:layout_height="44dp"
+                  android:layout_marginEnd="8dp"
+                  android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="11dp"
+                  android:padding="10dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
+                  android:id="@+id/btn_prev"
+                  android:layout_width="42dp"
+                  android:layout_height="42dp"
+                  android:layout_marginEnd="8dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Previous Song"
+                  android:padding="10dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_previous" />
+
+              <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="52dp"
-                  android:layout_height="52dp"
-                  android:layout_marginEnd="14dp"
-                  android:background="@drawable/btn_play_blue"
+                  android:layout_width="48dp"
+                  android:layout_height="48dp"
+                  android:layout_marginEnd="8dp"
+                  android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
                   android:padding="11dp"
                   android:scaleType="fitCenter"
@@ -153,11 +169,11 @@ jobs:
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="46dp"
-                  android:layout_height="46dp"
-                  android:background="@drawable/btn_next_dark"
+                  android:layout_width="42dp"
+                  android:layout_height="42dp"
+                  android:background="@drawable/sq_step_dark"
                   android:contentDescription="Next Recommended Song"
-                  android:padding="11dp"
+                  android:padding="10dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
 
@@ -320,6 +336,7 @@ jobs:
           public class ProSongWidgetProvider extends AppWidgetProvider {
 
               public static final String ACTION_MIC = "com.vidofy.widgetplay.CMD_MIC";
+              public static final String ACTION_PREV = "com.vidofy.widgetplay.CMD_PREV";
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.CMD_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
 
@@ -349,7 +366,9 @@ jobs:
                           ctx.startActivity(ai);
                       } catch (Exception ignored) {
                       }
-                  } else if (ACTION_PLAY_PAUSE.equals(act) || ACTION_NEXT.equals(act)) {
+                  } else if (ACTION_PREV.equals(act)
+                          || ACTION_PLAY_PAUSE.equals(act)
+                          || ACTION_NEXT.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
@@ -387,7 +406,7 @@ jobs:
                   v.setInt(
                           R.id.btn_mic,
                           "setBackgroundResource",
-                          micGreen ? R.drawable.btn_mic_active_green : R.drawable.btn_mic_dark
+                          micGreen ? R.drawable.sq_mic_green : R.drawable.sq_mic_idle
                   );
                   v.setImageViewResource(
                           R.id.btn_play_pause,
@@ -404,12 +423,16 @@ jobs:
                           PendingIntent.getBroadcast(ctx, id * 30 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
                   );
                   v.setOnClickPendingIntent(
+                          R.id.btn_prev,
+                          PendingIntent.getBroadcast(ctx, id * 30 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
+                  );
+                  v.setOnClickPendingIntent(
                           R.id.btn_play_pause,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 2, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
+                          PendingIntent.getBroadcast(ctx, id * 30 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_next,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 3, makeBroadcast(ctx, ACTION_NEXT), flags)
+                          PendingIntent.getBroadcast(ctx, id * 30 + 4, makeBroadcast(ctx, ACTION_NEXT), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -493,15 +516,15 @@ jobs:
               private boolean isPlaying = false;
               private boolean isPrepared = false;
               private int currentIndex = -1;
-              private String currentSongName = "Vidofy Original";
-              private String currentArtistName = "Recommended Queue";
+              private String currentSongName = "Vidofy AMOLED";
+              private String currentArtistName = "Original Queue";
               private int searchToken = 0;
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("Vidofy Original", "Ready");
+                  enterForeground("Vidofy AMOLED", "Ready");
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -571,6 +594,8 @@ jobs:
                           togglePlayPause();
                       } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
                           playNextTrack();
+                      } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
+                          playPrevTrack();
                       }
                   }
                   return START_STICKY;
@@ -611,6 +636,15 @@ jobs:
                       return;
                   }
                   currentIndex = (currentIndex + 1) % queue.size();
+                  playTrackAt(currentIndex);
+              }
+
+              private void playPrevTrack() {
+                  if (queue.isEmpty()) {
+                      buildRelatedOriginalQueue("arijit singh");
+                      return;
+                  }
+                  currentIndex = (currentIndex - 1 + queue.size()) % queue.size();
                   playTrackAt(currentIndex);
               }
 
@@ -875,5 +909,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-original-smartqueue-widget-apk
+          name: vidofy-amoled-square-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
