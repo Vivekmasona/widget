@@ -1,4 +1,4 @@
-name: Build Vidofy Next + Random + Queue Widget APK
+name: Build Vidofy v3-API Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject VFy Green Dot + Next + Random Next + Queue List Widget
+      - name: Inject self-lac v3-api AMOLED Widget with VFy Green Dot & Queue List
         run: |
           python3 - << 'PY'
           import os
@@ -206,7 +206,7 @@ jobs:
                   android:layout_height="38dp"
                   android:layout_marginEnd="5dp"
                   android:background="@drawable/sq_mic_idle"
-                  android:contentDescription="Voice Search Original Song"
+                  android:contentDescription="Voice Search Song"
                   android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
@@ -289,7 +289,7 @@ jobs:
                       android:id="@+id/tv_queue_header"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:text="VFy Original Queue (0/100)"
+                      android:text="VFy Queue (0/100)"
                       android:textColor="#FFFFFF"
                       android:textSize="15sp"
                       android:textStyle="bold" />
@@ -335,6 +335,204 @@ jobs:
           </LinearLayout>
           """)
 
+          write(os.path.join(base, "res/layout/activity_yt_iframe_host.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#00000000">
+
+              <WebView
+                  android:id="@+id/wv_yt_iframe"
+                  android:layout_width="1dp"
+                  android:layout_height="1dp"
+                  android:alpha="0.01" />
+
+          </FrameLayout>
+          """)
+
+          write(os.path.join(pkg_dir, "YouTubeIframeHostActivity.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class YouTubeIframeHostActivity extends Activity {
+
+              private static YouTubeIframeHostActivity activeInstance;
+              private WebView webView;
+              private boolean playerReady = false;
+              private String pendingVideoId = "";
+
+              public static void dispatchCommand(android.content.Context ctx, String cmd, String videoId) {
+                  if (activeInstance != null) {
+                      activeInstance.runOnUiThread(() -> activeInstance.handleLocalCommand(cmd, videoId));
+                      return;
+                  }
+                  if (videoId != null && !videoId.trim().isEmpty()) {
+                      Intent i = new Intent(ctx, YouTubeIframeHostActivity.class);
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                      i.putExtra("videoId", videoId.trim());
+                      try {
+                          ctx.startActivity(i);
+                      } catch (Exception ignored) {
+                      }
+                  }
+              }
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  activeInstance = this;
+                  setContentView(R.layout.activity_yt_iframe_host);
+
+                  webView = findViewById(R.id.wv_yt_iframe);
+                  WebSettings ws = webView.getSettings();
+                  ws.setJavaScriptEnabled(true);
+                  ws.setDomStorageEnabled(true);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                      ws.setMediaPlaybackRequiresUserGesture(false);
+                  }
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String url) {
+                          if (pendingVideoId != null && !pendingVideoId.isEmpty() && playerReady) {
+                              loadVideoJs(pendingVideoId);
+                          }
+                      }
+                  });
+                  webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+
+                  String startId = getIntent() != null ? getIntent().getStringExtra("videoId") : "";
+                  if (startId != null) {
+                      pendingVideoId = startId.trim();
+                  }
+
+                  webView.loadDataWithBaseURL(
+                          "https://www.youtube.com",
+                          buildIframeHtml(pendingVideoId),
+                          "text/html",
+                          "UTF-8",
+                          null
+                  );
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  if (intent != null && intent.hasExtra("videoId")) {
+                      String vid = intent.getStringExtra("videoId");
+                      if (vid != null && !vid.trim().isEmpty()) {
+                          handleLocalCommand("LOAD", vid.trim());
+                      }
+                  }
+              }
+
+              private void handleLocalCommand(String cmd, String videoId) {
+                  if ("LOAD".equals(cmd) && videoId != null && !videoId.isEmpty()) {
+                      pendingVideoId = videoId;
+                      if (playerReady && webView != null) {
+                          loadVideoJs(videoId);
+                      } else if (webView != null) {
+                          webView.loadDataWithBaseURL(
+                                  "https://www.youtube.com",
+                                  buildIframeHtml(videoId),
+                                  "text/html",
+                                  "UTF-8",
+                                  null
+                          );
+                      }
+                  } else if ("PAUSE".equals(cmd) && webView != null) {
+                      webView.evaluateJavascript("if(window.ytPlayer&&ytPlayer.pauseVideo){ytPlayer.pauseVideo();}", null);
+                  } else if ("PLAY".equals(cmd) && webView != null) {
+                      webView.evaluateJavascript("if(window.ytPlayer&&ytPlayer.playVideo){ytPlayer.playVideo();}", null);
+                  } else if ("STOP".equals(cmd)) {
+                      finish();
+                  }
+              }
+
+              private void loadVideoJs(String vid) {
+                  String js = "if(window.ytPlayer&&ytPlayer.loadVideoById){ytPlayer.loadVideoById('" + vid + "');}";
+                  webView.evaluateJavascript(js, null);
+              }
+
+              private String buildIframeHtml(String vid) {
+                  String safeVid = (vid == null) ? "" : vid.replace("'", "");
+                  return "<!DOCTYPE html><html><body style='margin:0;padding:0;background:#000;overflow:hidden;'>"
+                          + "<div id='player'></div>"
+                          + "<script>"
+                          + "var tag=document.createElement('script');"
+                          + "tag.src='https://www.youtube.com/iframe_api';"
+                          + "var firstScriptTag=document.getElementsByTagName('script')[0];"
+                          + "firstScriptTag.parentNode.insertBefore(tag,firstScriptTag);"
+                          + "var ytPlayer;"
+                          + "var initialVid='" + safeVid + "';"
+                          + "function onYouTubeIframeAPIReady(){"
+                          + "  ytPlayer=new YT.Player('player',{"
+                          + "    height:'1',width:'1',videoId:initialVid,"
+                          + "    playerVars:{'autoplay':1,'controls':0,'playsinline':1,'rel':0,'modestbranding':1},"
+                          + "    events:{"
+                          + "      'onReady':function(e){"
+                          + "        AndroidBridge.onReady();"
+                          + "        if(initialVid){e.target.loadVideoById(initialVid);e.target.playVideo();}"
+                          + "      },"
+                          + "      'onStateChange':function(e){"
+                          + "        AndroidBridge.onState(e.data);"
+                          + "      }"
+                          + "    }"
+                          + "  });"
+                          + "}"
+                          + "</script></body></html>";
+              }
+
+              public class Bridge {
+                  @JavascriptInterface
+                  public void onReady() {
+                      playerReady = true;
+                  }
+
+                  @JavascriptInterface
+                  public void onState(int state) {
+                      Intent svc = new Intent(YouTubeIframeHostActivity.this, ProSongService.class);
+                      svc.setAction(ProSongService.ACTION_YT_STATE);
+                      svc.putExtra("ytState", state);
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              startForegroundService(svc);
+                          } else {
+                              startService(svc);
+                          }
+                      } catch (Exception ignored) {
+                      }
+                  }
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (activeInstance == this) {
+                      activeInstance = null;
+                  }
+                  if (webView != null) {
+                      try {
+                          webView.stopLoading();
+                          webView.destroy();
+                      } catch (Exception ignored) {
+                      }
+                      webView = null;
+                  }
+                  super.onDestroy();
+              }
+          }
+          """)
+
           write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
           package com.vidofy.widgetplay;
 
@@ -372,7 +570,7 @@ jobs:
                   Spinner dropdown = findViewById(R.id.sp_song_dropdown);
                   ListView listView = findViewById(R.id.lv_song_queue);
 
-                  header.setText("VFy Original Queue (" + total + "/100)");
+                  header.setText("VFy Queue (" + total + "/100)");
                   dev.setText("Developer: Vivek Masona");
                   now.setText("Now: " + ProSongService.getCurrentSongName());
 
@@ -742,27 +940,27 @@ jobs:
 
                   v.setOnClickPendingIntent(
                           R.id.btn_mic,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_prev,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_play_pause,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_next,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 4, makeBroadcast(ctx, ACTION_NEXT), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 4, makeBroadcast(ctx, ACTION_NEXT), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_random_next,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 5, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 5, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_list,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 6, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
+                          PendingIntent.getBroadcast(ctx, id * 60 + 6, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -785,8 +983,6 @@ jobs:
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
-          import android.media.AudioAttributes;
-          import android.media.MediaPlayer;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
@@ -813,8 +1009,10 @@ jobs:
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
-              private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String CH_ID = "vidofy_song_fg_ch";
+              public static final String ACTION_YT_STATE = "com.vidofy.widgetplay.YT_STATE";
+
+              private static final String V3_SEARCH_API = "https://self-lac.vercel.app/v3-api?q=";
+              private static final String CH_ID = "vidofy_yt_iframe_ch";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -824,21 +1022,19 @@ jobs:
                       "cover", "unplugged", "ringtone", "whatsapp status"
               };
 
-              private static class Track {
+              private static class YtTrack {
+                  final String videoId;
                   final String title;
-                  final String artist;
-                  final String url;
-                  final String dedupKey;
+                  final String channel;
 
-                  Track(String title, String artist, String url, String dedupKey) {
+                  YtTrack(String videoId, String title, String channel) {
+                      this.videoId = videoId;
                       this.title = title;
-                      this.artist = artist;
-                      this.url = url;
-                      this.dedupKey = dedupKey;
+                      this.channel = channel;
                   }
               }
 
-              private static final List<Track> SHARED_QUEUE = new ArrayList<>();
+              private static final List<YtTrack> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
               private static volatile String SHARED_SONG_NAME = "VFy";
 
@@ -857,49 +1053,40 @@ jobs:
               public static synchronized List<String> getQueueTitlesSnapshot() {
                   List<String> out = new ArrayList<>();
                   for (int i = 0; i < SHARED_QUEUE.size(); i++) {
-                      Track t = SHARED_QUEUE.get(i);
-                      out.add((i + 1) + ". " + t.title + " • " + t.artist);
+                      YtTrack t = SHARED_QUEUE.get(i);
+                      out.add((i + 1) + ". " + t.title + " • " + t.channel);
                   }
                   return out;
               }
 
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private final ExecutorService netPool = Executors.newSingleThreadExecutor();
-              private final Set<String> seenKeys = new HashSet<>();
+              private final Set<String> seenVideoIds = new HashSet<>();
               private final Set<Integer> playedRandomIndices = new HashSet<>();
               private final Random random = new Random();
 
-              private MediaPlayer mp;
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
-              private boolean isPrepared = false;
-              private String currentArtistName = "Original Queue";
+              private String currentChannelName = "YouTube IFrame";
               private int searchToken = 0;
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Ready");
+                  enterForeground("VFy", "Developer: Vivek Masona");
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
-                      wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vidofy:songWakeLock");
+                      wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vidofy:ytWakeLock");
                       wakeLock.setReferenceCounted(false);
                   }
-
-                  mp = new MediaPlayer();
-                  mp.setAudioAttributes(new AudioAttributes.Builder()
-                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                          .setUsage(AudioAttributes.USAGE_MEDIA)
-                          .build());
-                  mp.setOnCompletionListener(p -> playSequentialNextTrack());
               }
 
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy Original Playback", NotificationManager.IMPORTANCE_LOW);
+                              CH_ID, "VFy YouTube Playback", NotificationManager.IMPORTANCE_LOW);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
@@ -938,13 +1125,13 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentArtistName : "Active");
+                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentChannelName : "Developer: Vivek Masona");
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
                           String q = intent.getStringExtra("query");
                           if (q != null && !q.trim().isEmpty()) {
-                              buildRelatedOriginalQueue(q.trim());
+                              buildRelatedQueue(q.trim());
                           }
                       } else if (ACTION_PLAY_INDEX.equals(act)) {
                           int idx = intent.getIntExtra("index", -1);
@@ -952,6 +1139,20 @@ jobs:
                               SHARED_INDEX = idx;
                               playedRandomIndices.add(idx);
                               playTrackAt(idx);
+                          }
+                      } else if (ACTION_YT_STATE.equals(act)) {
+                          int st = intent.getIntExtra("ytState", -1);
+                          if (st == 1) {
+                              isPlaying = true;
+                              acquireWake();
+                              ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size());
+                              enterForeground(SHARED_SONG_NAME, "Playing • " + currentChannelName);
+                          } else if (st == 2) {
+                              isPlaying = false;
+                              ProSongWidgetProvider.pushState(this, false, false, SHARED_QUEUE.size());
+                              enterForeground(SHARED_SONG_NAME, "Paused");
+                          } else if (st == 0) {
+                              playSequentialNextTrack();
                           }
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
@@ -968,29 +1169,21 @@ jobs:
 
               private void togglePlayPause() {
                   if (isPlaying) {
-                      try {
-                          if (mp != null && mp.isPlaying()) mp.pause();
-                      } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
+                      YouTubeIframeHostActivity.dispatchCommand(this, "PAUSE", null);
                       ProSongWidgetProvider.pushState(this, false, false, SHARED_QUEUE.size());
                       enterForeground(SHARED_SONG_NAME, "Paused");
                   } else {
-                      if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
-                          try {
-                              acquireWake();
-                              mp.start();
-                              isPlaying = true;
-                              ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size());
-                              enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
-                              return;
-                          } catch (Exception ignored) {}
-                      }
                       if (!SHARED_QUEUE.isEmpty()) {
                           if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
-                          playTrackAt(SHARED_INDEX);
+                          isPlaying = true;
+                          acquireWake();
+                          ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size());
+                          YouTubeIframeHostActivity.dispatchCommand(this, "PLAY", SHARED_QUEUE.get(SHARED_INDEX).videoId);
+                          enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
                       } else {
-                          buildRelatedOriginalQueue("arijit singh");
+                          buildRelatedQueue("hindi");
                       }
                   }
               }
@@ -998,7 +1191,7 @@ jobs:
               private void playSequentialNextTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedQueue("hindi");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX + 1) % size;
@@ -1009,7 +1202,7 @@ jobs:
               private void playRandomNextTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedQueue("hindi");
                       return;
                   }
                   if (size == 1) {
@@ -1043,7 +1236,7 @@ jobs:
               private void playPrevTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedQueue("hindi");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX - 1 + size) % size;
@@ -1051,8 +1244,8 @@ jobs:
                   playTrackAt(SHARED_INDEX);
               }
 
-              private boolean isOriginalSong(String title, String artist) {
-                  String combined = (title + " " + artist).toLowerCase(Locale.ROOT);
+              private boolean isOriginalSong(String title, String channel) {
+                  String combined = (title + " " + channel).toLowerCase(Locale.ROOT);
                   for (String bad : BLOCKED_TERMS) {
                       if (combined.contains(bad)) {
                           return false;
@@ -1061,10 +1254,20 @@ jobs:
                   return true;
               }
 
-              private void buildRelatedOriginalQueue(String seedQuery) {
+              private String cleanEntities(String raw) {
+                  if (raw == null) return "";
+                  return raw.replace("&#39;", "'")
+                          .replace("&quot;", "\"")
+                          .replace("&amp;", "&")
+                          .replace("&lt;", "<")
+                          .replace("&gt;", ">")
+                          .trim();
+              }
+
+              private void buildRelatedQueue(String seedQuery) {
                   final int token = ++searchToken;
                   SHARED_SONG_NAME = seedQuery;
-                  enterForeground(SHARED_SONG_NAME, "Finding original songs...");
+                  enterForeground(SHARED_SONG_NAME, "Searching v3-api...");
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
@@ -1072,73 +1275,58 @@ jobs:
                           SHARED_QUEUE.clear();
                           SHARED_INDEX = -1;
                       }
-                      seenKeys.clear();
+                      seenVideoIds.clear();
                       playedRandomIndices.clear();
 
-                      fetchOriginalBatch(seedQuery, MAX_SONGS);
+                      fetchV3Batch(seedQuery, MAX_SONGS);
                       ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size());
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
                           playedRandomIndices.add(0);
-                          final Track first = SHARED_QUEUE.get(0);
+                          final YtTrack first = SHARED_QUEUE.get(0);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
                                   playTrackAt(0);
                               }
                           });
-                          expandRecommendedOriginalSongs(seedQuery, first.artist, token);
+                          expandRelatedV3Songs(seedQuery, first.channel, token);
                       } else if (token == searchToken) {
                           releaseWake();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false, 0);
-                          enterForeground(seedQuery, "No original songs found");
+                          enterForeground(seedQuery, "No songs found");
                       }
                   });
               }
 
-              private void expandRecommendedOriginalSongs(String seedQuery, String primaryArtist, int token) {
-                  List<String> recQueries = new ArrayList<>();
-                  String cleanSeed = seedQuery.trim();
-                  recQueries.add(cleanSeed + " official");
-                  recQueries.add(cleanSeed + " super hit");
-                  recQueries.add(cleanSeed + " melody");
-                  recQueries.add(cleanSeed + " romantic");
-                  recQueries.add(cleanSeed + " sad song");
-                  recQueries.add(cleanSeed + " evergreen");
-
-                  if (primaryArtist != null && !primaryArtist.trim().isEmpty()) {
-                      String mainArtist = primaryArtist.split(",")[0].trim();
-                      if (!mainArtist.isEmpty() && !mainArtist.equalsIgnoreCase(cleanSeed)) {
-                          recQueries.add(mainArtist);
-                          recQueries.add(mainArtist + " super hit");
-                          recQueries.add(mainArtist + " romantic");
-                          recQueries.add(mainArtist + " latest");
-                      }
+              private void expandRelatedV3Songs(String seedQuery, String channel, int token) {
+                  List<String> queries = new ArrayList<>();
+                  queries.add(seedQuery + " song");
+                  queries.add(seedQuery + " official");
+                  queries.add(seedQuery + " hits");
+                  queries.add(seedQuery + " romantic");
+                  if (channel != null && !channel.trim().isEmpty()) {
+                      queries.add(channel.trim());
                   }
+                  queries.add("hindi");
+                  queries.add("arijit singh");
+                  queries.add("pawan singh");
+                  queries.add("ankush raja");
 
-                  recQueries.add("arijit singh hits");
-                  recQueries.add("shreya ghoshal hits");
-                  recQueries.add("atif aslam hits");
-                  recQueries.add("jubin nautiyal hits");
-                  recQueries.add("sonu nigam hits");
-                  recQueries.add("pawan singh super hit");
-                  recQueries.add("ankush raja hit song");
-                  recQueries.add("khesari lal yadav hit");
-
-                  for (String rq : recQueries) {
+                  for (String q : queries) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      fetchOriginalBatch(rq, MAX_SONGS);
+                      fetchV3Batch(q, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
                           ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size());
-                          enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
+                          enterForeground(SHARED_SONG_NAME, "Queue: " + SHARED_QUEUE.size() + "/100");
                       }
                   }
               }
 
-              private void fetchOriginalBatch(String query, int limit) {
+              private void fetchV3Batch(String query, int limit) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
-                      URL url = new URL(SVN_SEARCH_API + encoded);
+                      URL url = new URL(V3_SEARCH_API + encoded);
                       HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                       conn.setConnectTimeout(8000);
                       conn.setReadTimeout(8000);
@@ -1152,51 +1340,27 @@ jobs:
                           br.close();
 
                           JSONObject root = new JSONObject(sb.toString());
-                          JSONArray results = null;
-                          if (root.has("data") && root.optJSONObject("data") != null) {
-                              results = root.optJSONObject("data").optJSONArray("results");
-                          }
-                          if (results == null) {
-                              results = root.optJSONArray("results");
-                          }
-
-                          if (results != null) {
-                              for (int i = 0; i < results.length() && SHARED_QUEUE.size() < limit; i++) {
-                                  JSONObject item = results.optJSONObject(i);
+                          JSONArray items = root.optJSONArray("items");
+                          if (items != null) {
+                              for (int i = 0; i < items.length() && SHARED_QUEUE.size() < limit; i++) {
+                                  JSONObject item = items.optJSONObject(i);
                                   if (item == null) continue;
 
-                                  String title = item.optString("name", item.optString("title", "")).trim();
-                                  String artist = item.optString("primaryArtists",
-                                          item.optString("artist", "Original Artist")).trim();
+                                  JSONObject idObj = item.optJSONObject("id");
+                                  String videoId = idObj != null ? idObj.optString("videoId", "").trim() : "";
+                                  if (videoId.isEmpty() || seenVideoIds.contains(videoId)) continue;
+
+                                  JSONObject snip = item.optJSONObject("snippet");
+                                  String title = snip != null ? cleanEntities(snip.optString("title", "")) : "";
+                                  String channel = snip != null ? cleanEntities(snip.optString("channelTitle", "YouTube")) : "YouTube";
                                   if (title.isEmpty()) continue;
 
-                                  if (!isOriginalSong(title, artist)) {
-                                      continue;
-                                  }
+                                  if (!isOriginalSong(title, channel)) continue;
 
-                                  String audioUrl = "";
-                                  JSONArray dl = item.optJSONArray("downloadUrl");
-                                  if (dl != null && dl.length() > 0) {
-                                      JSONObject last = dl.optJSONObject(dl.length() - 1);
-                                      if (last != null) {
-                                          audioUrl = last.optString("link", last.optString("url", "")).trim();
-                                      }
-                                  }
-                                  if (audioUrl.isEmpty()) {
-                                      audioUrl = item.optString("url", item.optString("audio", "")).trim();
-                                  }
-                                  if (audioUrl.isEmpty()) continue;
-
-                                  String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-                                  String key = !normTitle.isEmpty() ? normTitle : audioUrl;
-
-                                  if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
-                                      seenKeys.add(audioUrl);
-                                      seenKeys.add(key);
-                                      synchronized (ProSongService.class) {
-                                          if (SHARED_QUEUE.size() < limit) {
-                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, key));
-                                          }
+                                  seenVideoIds.add(videoId);
+                                  synchronized (ProSongService.class) {
+                                      if (SHARED_QUEUE.size() < limit) {
+                                          SHARED_QUEUE.add(new YtTrack(videoId, title, channel));
                                       }
                                   }
                               }
@@ -1209,54 +1373,21 @@ jobs:
 
               private void playTrackAt(int index) {
                   if (index < 0 || index >= SHARED_QUEUE.size()) return;
-                  Track track = SHARED_QUEUE.get(index);
+                  YtTrack track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
-                  currentArtistName = track.artist;
-                  enterForeground(SHARED_SONG_NAME, "Loading (" + (index + 1) + "/" + SHARED_QUEUE.size() + ")");
+                  currentChannelName = track.channel;
+                  isPlaying = true;
+                  acquireWake();
+                  ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size());
+                  enterForeground(SHARED_SONG_NAME, "Playing (" + (index + 1) + "/" + SHARED_QUEUE.size() + ") • " + currentChannelName);
 
-                  mainHandler.post(() -> {
-                      try {
-                          isPrepared = false;
-                          acquireWake();
-                          mp.reset();
-                          mp.setDataSource(track.url);
-                          mp.setOnPreparedListener(player -> {
-                              isPrepared = true;
-                              player.start();
-                              isPlaying = true;
-                              ProSongWidgetProvider.pushState(ProSongService.this, true, false, SHARED_QUEUE.size());
-                              enterForeground(SHARED_SONG_NAME, "Playing • " + currentArtistName);
-                          });
-                          mp.setOnErrorListener((player, what, extra) -> {
-                              isPlaying = false;
-                              isPrepared = false;
-                              if (SHARED_QUEUE.size() > 1) {
-                                  playSequentialNextTrack();
-                              } else {
-                                  releaseWake();
-                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false, SHARED_QUEUE.size());
-                                  enterForeground(SHARED_SONG_NAME, "Play error");
-                              }
-                              return true;
-                          });
-                          mp.prepareAsync();
-                      } catch (Exception e) {
-                          isPlaying = false;
-                          releaseWake();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, SHARED_QUEUE.size());
-                          enterForeground(SHARED_SONG_NAME, "Play error");
-                      }
-                  });
+                  mainHandler.post(() -> YouTubeIframeHostActivity.dispatchCommand(ProSongService.this, "LOAD", track.videoId));
               }
 
               @Override
               public void onDestroy() {
                   releaseWake();
                   try { netPool.shutdownNow(); } catch (Exception ignored) {}
-                  if (mp != null) {
-                      try { mp.release(); } catch (Exception ignored) {}
-                      mp = null;
-                  }
                   super.onDestroy();
               }
 
@@ -1295,6 +1426,13 @@ jobs:
                       android:exported="false"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.YouTubeIframeHostActivity"
+                      android:excludeFromRecents="true"
+                      android:exported="false"
+                      android:launchMode="singleTop"
+                      android:taskAffinity=""
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
                   <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
@@ -1327,5 +1465,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-next-random-queue-widget-apk
+          name: vidofy-v3-api-iframe-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
