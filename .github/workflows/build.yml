@@ -1,4 +1,4 @@
-name: Build Vidofy Clean Song Widget APK
+name: Build Vidofy Single-Button Song Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Plain System Song Widget (No White Box)
+      - name: Inject Single-Button Song Widget
         run: |
           python3 - << 'PY'
           import os
@@ -58,6 +58,7 @@ jobs:
           os.makedirs(pkg_dir, exist_ok=True)
           os.makedirs(os.path.join(base, "res/layout"), exist_ok=True)
           os.makedirs(os.path.join(base, "res/xml"), exist_ok=True)
+          os.makedirs(os.path.join(base, "res/drawable"), exist_ok=True)
 
           def write(path, content):
               with open(path, "w", encoding="utf-8") as f:
@@ -67,100 +68,47 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="280dp"
-              android:minHeight="84dp"
-              android:resizeMode="horizontal|vertical"
+              android:minWidth="80dp"
+              android:minHeight="80dp"
+              android:resizeMode="none"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
+          write(os.path.join(base, "res/drawable/single_song_idle.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#2563EB" />
+              <stroke android:width="2dp" android:color="#93C5FD" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/single_song_green.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#16A34A" />
+              <stroke android:width="2dp" android:color="#BBF7D0" />
+          </shape>
+          """)
+
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_root"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="#111118"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
-              android:padding="10dp">
-
-              <LinearLayout
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_marginEnd="8dp"
-                  android:layout_weight="1"
-                  android:orientation="vertical">
-
-                  <TextView
-                      android:id="@+id/tv_song_name"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:ellipsize="marquee"
-                      android:marqueeRepeatLimit="-1"
-                      android:scrollHorizontally="true"
-                      android:singleLine="true"
-                      android:text="Vidofy Song — Mic ya Play dabayein"
-                      android:textColor="#FFFFFF"
-                      android:textSize="13sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/tv_sub_info"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="SVN Music • Ready"
-                      android:textColor="#94A3B8"
-                      android:textSize="11sp" />
-              </LinearLayout>
+              android:layout_height="match_parent">
 
               <ImageButton
-                  android:id="@+id/btn_mic"
-                  android:layout_width="38dp"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="6dp"
-                  android:background="#1E293B"
-                  android:contentDescription="Mic Search"
-                  android:padding="8dp"
+                  android:id="@+id/btn_song_action"
+                  android:layout_width="72dp"
+                  android:layout_height="72dp"
+                  android:layout_gravity="center"
+                  android:background="@drawable/single_song_idle"
+                  android:contentDescription="Voice Song or Play"
+                  android:padding="17dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
-              <ImageButton
-                  android:id="@+id/btn_prev"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="6dp"
-                  android:background="#222230"
-                  android:contentDescription="Previous"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_previous" />
-
-              <ImageButton
-                  android:id="@+id/btn_play_pause"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:layout_marginEnd="6dp"
-                  android:background="#2563EB"
-                  android:contentDescription="Play Pause"
-                  android:padding="9dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_play" />
-
-              <ImageButton
-                  android:id="@+id/btn_next"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:background="#222230"
-                  android:contentDescription="Next"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
-
-          </LinearLayout>
+          </FrameLayout>
           """)
 
           write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), """
@@ -172,21 +120,14 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
           public class ProSongWidgetProvider extends AppWidgetProvider {
 
-              public static final String ACTION_MIC = "com.vidofy.widgetplay.PRO_MIC";
-              public static final String ACTION_PREV = "com.vidofy.widgetplay.PRO_PREV";
-              public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.PRO_PLAY_PAUSE";
-              public static final String ACTION_NEXT = "com.vidofy.widgetplay.PRO_NEXT";
-
-              private static String songTitle = "Vidofy Song — Mic ya Play dabayein";
-              private static String subInfo = "SVN Music • Ready";
-              private static boolean playing = false;
-              private static boolean micGreen = false;
+              public static final String ACTION_SINGLE_TAP = "com.vidofy.widgetplay.SINGLE_SONG_TAP";
+              private static boolean greenState = false;
+              private static boolean playingState = false;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -198,41 +139,22 @@ jobs:
               @Override
               public void onReceive(Context ctx, Intent intent) {
                   super.onReceive(ctx, intent);
-                  if (intent == null || intent.getAction() == null) return;
-                  String act = intent.getAction();
+                  if (intent == null || !ACTION_SINGLE_TAP.equals(intent.getAction())) return;
 
-                  if (ACTION_MIC.equals(act)
-                          || ACTION_PREV.equals(act)
-                          || ACTION_PLAY_PAUSE.equals(act)
-                          || ACTION_NEXT.equals(act)) {
+                  greenState = true;
+                  refreshAll(ctx);
 
-                      if (ACTION_MIC.equals(act)) {
-                          micGreen = true;
-                          subInfo = "Mic ON...";
-                      } else if (ACTION_PLAY_PAUSE.equals(act)) {
-                          playing = !playing;
-                          subInfo = playing ? "Playing..." : "Paused";
-                      }
-                      refreshAll(ctx);
-
-                      Intent svc = new Intent(ctx, ProSongService.class);
-                      svc.setAction(act);
-                      try {
-                          ctx.startService(svc);
-                      } catch (Exception ignored) {
-                      }
+                  Intent svc = new Intent(ctx, ProSongService.class);
+                  svc.setAction(ACTION_SINGLE_TAP);
+                  try {
+                      ctx.startService(svc);
+                  } catch (Exception ignored) {
                   }
               }
 
-              public static void pushState(Context ctx, String title, String subtitle, boolean isPlaying, boolean isMicActive) {
-                  if (title != null && !title.trim().isEmpty()) {
-                      songTitle = title.trim();
-                  }
-                  if (subtitle != null && !subtitle.trim().isEmpty()) {
-                      subInfo = subtitle.trim();
-                  }
-                  playing = isPlaying;
-                  micGreen = isMicActive;
+              public static void pushState(Context ctx, boolean isPlaying, boolean isGreen) {
+                  playingState = isPlaying;
+                  greenState = isGreen;
                   refreshAll(ctx);
               }
 
@@ -251,50 +173,25 @@ jobs:
 
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
-                  v.setTextViewText(R.id.tv_song_name, songTitle);
-                  v.setTextViewText(R.id.tv_sub_info, subInfo);
-                  v.setBoolean(R.id.tv_song_name, "setSelected", true);
-
                   v.setInt(
-                          R.id.btn_mic,
-                          "setBackgroundColor",
-                          micGreen ? Color.parseColor("#16A34A") : Color.parseColor("#1E293B")
+                          R.id.btn_song_action,
+                          "setBackgroundResource",
+                          greenState ? R.drawable.single_song_green : R.drawable.single_song_idle
                   );
-
                   v.setImageViewResource(
-                          R.id.btn_play_pause,
-                          playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                          R.id.btn_song_action,
+                          playingState ? android.R.drawable.ic_media_pause : android.R.drawable.ic_btn_speak_now
                   );
 
+                  Intent i = new Intent(ctx, ProSongWidgetProvider.class);
+                  i.setAction(ACTION_SINGLE_TAP);
                   int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                       flags |= PendingIntent.FLAG_IMMUTABLE;
                   }
-
-                  v.setOnClickPendingIntent(
-                          R.id.btn_mic,
-                          PendingIntent.getBroadcast(ctx, id * 20 + 1, makeAction(ctx, ACTION_MIC), flags)
-                  );
-                  v.setOnClickPendingIntent(
-                          R.id.btn_prev,
-                          PendingIntent.getBroadcast(ctx, id * 20 + 2, makeAction(ctx, ACTION_PREV), flags)
-                  );
-                  v.setOnClickPendingIntent(
-                          R.id.btn_play_pause,
-                          PendingIntent.getBroadcast(ctx, id * 20 + 3, makeAction(ctx, ACTION_PLAY_PAUSE), flags)
-                  );
-                  v.setOnClickPendingIntent(
-                          R.id.btn_next,
-                          PendingIntent.getBroadcast(ctx, id * 20 + 4, makeAction(ctx, ACTION_NEXT), flags)
-                  );
-
+                  PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, flags);
+                  v.setOnClickPendingIntent(R.id.btn_song_action, pi);
                   mgr.updateAppWidget(id, v);
-              }
-
-              private static Intent makeAction(Context ctx, String action) {
-                  Intent i = new Intent(ctx, ProSongWidgetProvider.class);
-                  i.setAction(action);
-                  return i;
               }
           }
           """)
@@ -321,39 +218,16 @@ jobs:
           import java.net.URL;
           import java.net.URLEncoder;
           import java.util.ArrayList;
-          import java.util.List;
           import java.util.Locale;
           import java.util.concurrent.Executors;
 
           public class ProSongService extends Service {
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-
-              private static class TrackItem {
-                  final String title;
-                  final String artist;
-                  final String url;
-
-                  TrackItem(String title, String artist, String url) {
-                      this.title = title;
-                      this.artist = artist;
-                      this.url = url;
-                  }
-              }
-
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
-              private final List<TrackItem> queue = new ArrayList<>();
-              private int currentIdx = -1;
-
               private MediaPlayer mp;
               private SpeechRecognizer recognizer;
-
               private boolean isPlaying = false;
-              private boolean isPrepared = false;
-              private boolean isListening = false;
-
-              private String currentTitle = "Vidofy Song";
-              private String currentArtist = "SVN Music";
 
               @Override
               public void onCreate() {
@@ -363,93 +237,43 @@ jobs:
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
-                  mp.setOnCompletionListener(p -> playNextTrack());
+                  mp.setOnCompletionListener(p -> {
+                      isPlaying = false;
+                      ProSongWidgetProvider.pushState(this, false, false);
+                  });
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null && intent.getAction() != null) {
-                      String act = intent.getAction();
-                      if (ProSongWidgetProvider.ACTION_MIC.equals(act)) {
-                          startInlineMic();
-                      } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
-                          togglePlayPause();
-                      } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
-                          playNextTrack();
-                      } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
-                          playPrevTrack();
-                      }
-                  }
-                  return START_NOT_STICKY;
-              }
-
-              private void togglePlayPause() {
-                  if (isPlaying) {
-                      try {
-                          if (mp != null && mp.isPlaying()) mp.pause();
-                      } catch (Exception ignored) {}
-                      isPlaying = false;
-                      ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Paused", false, isListening);
-                  } else {
-                      if (isPrepared && currentIdx >= 0 && currentIdx < queue.size()) {
-                          try {
-                              mp.start();
-                              isPlaying = true;
-                              ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Playing", true, isListening);
-                              return;
-                          } catch (Exception ignored) {}
-                      }
-                      if (currentIdx >= 0 && currentIdx < queue.size()) {
-                          loadAndPlayTrack(queue.get(currentIdx));
-                      } else {
-                          searchTracks("pawan singh");
-                      }
-                  }
-              }
-
-              private void playNextTrack() {
-                  if (queue.isEmpty()) {
-                      searchTracks("pawan singh");
-                      return;
-                  }
-                  currentIdx = (currentIdx + 1) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx));
-              }
-
-              private void playPrevTrack() {
-                  if (queue.isEmpty()) {
-                      searchTracks("pawan singh");
-                      return;
-                  }
-                  currentIdx = (currentIdx - 1 + queue.size()) % queue.size();
-                  loadAndPlayTrack(queue.get(currentIdx));
-              }
-
-              private void startInlineMic() {
-                  mainHandler.post(() -> {
-                      if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                          ProSongWidgetProvider.pushState(this, currentTitle, "Mic unavailable", isPlaying, false);
-                          return;
-                      }
-
+                  if (intent != null && ProSongWidgetProvider.ACTION_SINGLE_TAP.equals(intent.getAction())) {
                       if (isPlaying) {
                           try {
                               if (mp != null && mp.isPlaying()) mp.pause();
                           } catch (Exception ignored) {}
                           isPlaying = false;
+                          ProSongWidgetProvider.pushState(this, false, false);
+                      } else {
+                          startVoiceSearch();
                       }
+                  }
+                  return START_NOT_STICKY;
+              }
 
+              private void startVoiceSearch() {
+                  mainHandler.post(() -> {
+                      if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                          ProSongWidgetProvider.pushState(this, false, false);
+                          return;
+                      }
                       if (recognizer != null) {
                           try { recognizer.destroy(); } catch (Exception ignored) {}
                           recognizer = null;
                       }
-
                       recognizer = SpeechRecognizer.createSpeechRecognizer(this);
                       recognizer.setRecognitionListener(new RecognitionListener() {
                           @Override
                           public void onReadyForSpeech(Bundle params) {
-                              isListening = true;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, "Listening... song bolein", false, true);
+                              ProSongWidgetProvider.pushState(ProSongService.this, false, true);
                           }
 
                           @Override
@@ -463,29 +287,25 @@ jobs:
 
                           @Override
                           public void onEndOfSpeech() {
-                              isListening = false;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, "Searching...", false, false);
+                              ProSongWidgetProvider.pushState(ProSongService.this, false, false);
                           }
 
                           @Override
                           public void onError(int error) {
-                              isListening = false;
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, currentArtist, isPlaying, false);
+                              ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false);
                           }
 
                           @Override
                           public void onResults(Bundle results) {
-                              isListening = false;
                               ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                               if (matches != null && !matches.isEmpty()) {
                                   String spoken = matches.get(0).trim();
                                   if (!spoken.isEmpty()) {
-                                      ProSongWidgetProvider.pushState(ProSongService.this, spoken, "Searching SVN...", false, false);
-                                      searchTracks(spoken);
+                                      searchAndPlay(spoken);
                                       return;
                                   }
                               }
-                              ProSongWidgetProvider.pushState(ProSongService.this, currentTitle, currentArtist, isPlaying, false);
+                              ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false);
                           }
 
                           @Override
@@ -495,9 +315,6 @@ jobs:
                           public void onEvent(int eventType, Bundle params) {}
                       });
 
-                      isListening = true;
-                      ProSongWidgetProvider.pushState(this, currentTitle, "Mic ON — Song bolein", false, true);
-
                       Intent ri = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                       ri.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                       ri.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
@@ -506,15 +323,14 @@ jobs:
                       try {
                           recognizer.startListening(ri);
                       } catch (Exception e) {
-                          isListening = false;
-                          ProSongWidgetProvider.pushState(this, currentTitle, currentArtist, isPlaying, false);
+                          ProSongWidgetProvider.pushState(this, isPlaying, false);
                       }
                   });
               }
 
-              private void searchTracks(String query) {
+              private void searchAndPlay(String query) {
                   Executors.newSingleThreadExecutor().execute(() -> {
-                      List<TrackItem> parsed = new ArrayList<>();
+                      String audioUrl = "";
                       try {
                           String encoded = URLEncoder.encode(query, "UTF-8");
                           URL url = new URL(SVN_SEARCH_API + encoded);
@@ -539,26 +355,18 @@ jobs:
                                   results = root.optJSONArray("results");
                               }
 
-                              if (results != null) {
-                                  for (int i = 0; i < results.length(); i++) {
-                                      JSONObject item = results.optJSONObject(i);
-                                      if (item == null) continue;
-                                      String title = item.optString("name", item.optString("title", "Unknown Song"));
-                                      String artist = item.optString("primaryArtists", item.optString("artist", "SVN Music"));
-                                      String audioUrl = "";
-                                      JSONArray dl = item.optJSONArray("downloadUrl");
+                              if (results != null && results.length() > 0) {
+                                  JSONObject first = results.optJSONObject(0);
+                                  if (first != null) {
+                                      JSONArray dl = first.optJSONArray("downloadUrl");
                                       if (dl != null && dl.length() > 0) {
-                                          JSONObject lastDl = dl.optJSONObject(dl.length() - 1);
-                                          if (lastDl != null) {
-                                              audioUrl = lastDl.optString("link", lastDl.optString("url", ""));
+                                          JSONObject last = dl.optJSONObject(dl.length() - 1);
+                                          if (last != null) {
+                                              audioUrl = last.optString("link", last.optString("url", ""));
                                           }
                                       }
                                       if (audioUrl.isEmpty()) {
-                                          audioUrl = item.optString("url", item.optString("audio", ""));
-                                      }
-
-                                      if (!audioUrl.isEmpty()) {
-                                          parsed.add(new TrackItem(title, artist, audioUrl));
+                                          audioUrl = first.optString("url", first.optString("audio", ""));
                                       }
                                   }
                               }
@@ -567,76 +375,32 @@ jobs:
                       } catch (Exception ignored) {
                       }
 
-                      if (parsed.isEmpty()) {
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  query,
-                                  "Not found on SVN",
-                                  false,
-                                  false
-                          );
+                      if (audioUrl.isEmpty()) {
+                          ProSongWidgetProvider.pushState(ProSongService.this, false, false);
                           return;
                       }
 
-                      queue.clear();
-                      queue.addAll(parsed);
-                      currentIdx = 0;
-                      loadAndPlayTrack(queue.get(0));
-                  });
-              }
-
-              private void loadAndPlayTrack(TrackItem item) {
-                  currentTitle = item.title;
-                  currentArtist = item.artist;
-
-                  ProSongWidgetProvider.pushState(
-                          ProSongService.this,
-                          currentTitle,
-                          currentArtist + " • Loading...",
-                          false,
-                          isListening
-                  );
-
-                  mainHandler.post(() -> {
-                      try {
-                          isPrepared = false;
-                          mp.reset();
-                          mp.setDataSource(item.url);
-                          mp.setOnPreparedListener(player -> {
-                              isPrepared = true;
-                              player.start();
-                              isPlaying = true;
-                              ProSongWidgetProvider.pushState(
-                                      ProSongService.this,
-                                      currentTitle,
-                                      currentArtist + " • Playing",
-                                      true,
-                                      isListening
-                              );
-                          });
-                          mp.setOnErrorListener((player, what, extra) -> {
+                      final String finalUrl = audioUrl;
+                      mainHandler.post(() -> {
+                          try {
+                              mp.reset();
+                              mp.setDataSource(finalUrl);
+                              mp.setOnPreparedListener(player -> {
+                                  player.start();
+                                  isPlaying = true;
+                                  ProSongWidgetProvider.pushState(ProSongService.this, true, false);
+                              });
+                              mp.setOnErrorListener((player, what, extra) -> {
+                                  isPlaying = false;
+                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                                  return true;
+                              });
+                              mp.prepareAsync();
+                          } catch (Exception e) {
                               isPlaying = false;
-                              isPrepared = false;
-                              ProSongWidgetProvider.pushState(
-                                      ProSongService.this,
-                                      currentTitle,
-                                      "Stream error",
-                                      false,
-                                      isListening
-                              );
-                              return true;
-                          });
-                          mp.prepareAsync();
-                      } catch (Exception e) {
-                          isPlaying = false;
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  currentTitle,
-                                  "Play error",
-                                  false,
-                                  isListening
-                              );
-                      }
+                              ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          }
+                      });
                   });
               }
 
@@ -704,5 +468,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-clean-song-widget-apk
+          name: vidofy-single-song-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
