@@ -1,4 +1,4 @@
-name: Build Vidofy Minimal v3 Demo APK
+name: Build  Vidofy Minimal v3 Demo APK
 
 on:
   push:
