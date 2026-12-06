@@ -1,4 +1,4 @@
-name: Build Vidofy Next-Btn & Queue-Photos Widget APK
+name: Build Vidofy Next + Random + Queue Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Widget Next Button + Queue List Song Photos
+      - name: Inject VFy Green Dot + Next + Random Next + Queue List Widget
         run: |
           python3 - << 'PY'
           import os
@@ -162,7 +162,7 @@ jobs:
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
                   android:layout_height="40dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
@@ -268,42 +268,6 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/row_song_item.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
-              android:paddingTop="8dp"
-              android:paddingBottom="8dp"
-              android:paddingLeft="6dp"
-              android:paddingRight="6dp">
-
-              <ImageView
-                  android:id="@+id/iv_row_thumb"
-                  android:layout_width="44dp"
-                  android:layout_height="44dp"
-                  android:layout_marginEnd="10dp"
-                  android:background="@drawable/vfy_logo_badge"
-                  android:contentDescription="Song Cover"
-                  android:padding="2dp"
-                  android:scaleType="centerCrop"
-                  android:src="@android:drawable/ic_menu_gallery" />
-
-              <TextView
-                  android:id="@+id/tv_row_title"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:ellipsize="end"
-                  android:maxLines="2"
-                  android:textColor="#E2E8F0"
-                  android:textSize="13sp" />
-
-          </LinearLayout>
-          """)
-
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -331,6 +295,16 @@ jobs:
                       android:textStyle="bold" />
 
                   <TextView
+                      android:id="@+id/tv_queue_dev"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="2dp"
+                      android:text="Developer: Vivek Masona"
+                      android:textColor="#38BDF8"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+
+                  <TextView
                       android:id="@+id/tv_queue_now"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
@@ -352,7 +326,7 @@ jobs:
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="250dp"
+                      android:layout_height="230dp"
                       android:layout_marginTop="10dp"
                       android:divider="#1E2230"
                       android:dividerHeight="1dp" />
@@ -366,78 +340,52 @@ jobs:
 
           import android.app.Activity;
           import android.content.Intent;
-          import android.graphics.Bitmap;
-          import android.graphics.BitmapFactory;
-          import android.graphics.Canvas;
           import android.graphics.Color;
-          import android.graphics.Paint;
-          import android.graphics.PorterDuff;
-          import android.graphics.PorterDuffXfermode;
-          import android.graphics.Rect;
-          import android.graphics.RectF;
           import android.os.Build;
           import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.view.LayoutInflater;
           import android.view.View;
           import android.view.ViewGroup;
           import android.widget.AdapterView;
           import android.widget.ArrayAdapter;
-          import android.widget.BaseAdapter;
-          import android.widget.ImageView;
           import android.widget.ListView;
           import android.widget.Spinner;
           import android.widget.TextView;
-          import java.io.InputStream;
-          import java.net.HttpURLConnection;
-          import java.net.URL;
           import java.util.ArrayList;
           import java.util.List;
-          import java.util.concurrent.ConcurrentHashMap;
-          import java.util.concurrent.ExecutorService;
-          import java.util.concurrent.Executors;
 
           public class SongQueueActivity extends Activity {
 
-              private static final ConcurrentHashMap<String, Bitmap> THUMB_CACHE = new ConcurrentHashMap<>();
-              private final ExecutorService thumbPool = Executors.newFixedThreadPool(3);
-              private final Handler uiHandler = new Handler(Looper.getMainLooper());
               private boolean userDropdownSelect = false;
-              private boolean alive = true;
-              private SongPhotoAdapter photoAdapter;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_song_queue);
 
-                  List<ProSongService.TrackInfo> items = ProSongService.getQueueItemsSnapshot();
-                  int total = items.size();
+                  List<String> titles = ProSongService.getQueueTitlesSnapshot();
+                  int total = titles.size();
                   int curIdx = ProSongService.getCurrentIndex();
 
                   TextView header = findViewById(R.id.tv_queue_header);
+                  TextView dev = findViewById(R.id.tv_queue_dev);
                   TextView now = findViewById(R.id.tv_queue_now);
                   Spinner dropdown = findViewById(R.id.sp_song_dropdown);
                   ListView listView = findViewById(R.id.lv_song_queue);
 
                   header.setText("VFy Original Queue (" + total + "/100)");
+                  dev.setText("Developer: Vivek Masona");
                   now.setText("Now: " + ProSongService.getCurrentSongName());
 
-                  List<String> dropdownLabels = new ArrayList<>();
-                  if (items.isEmpty()) {
-                      dropdownLabels.add("No songs loaded yet - tap Mic or Play");
-                  } else {
-                      for (int i = 0; i < items.size(); i++) {
-                          ProSongService.TrackInfo info = items.get(i);
-                          dropdownLabels.add((i + 1) + ". " + info.title + " • " + info.artist);
-                      }
+                  if (titles.isEmpty()) {
+                      titles = new ArrayList<>();
+                      titles.add("No songs loaded yet - tap Mic or Play");
                   }
 
+                  final List<String> displayList = titles;
                   final int activeIndex = curIdx;
 
-                  ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(
-                          this, android.R.layout.simple_spinner_item, dropdownLabels) {
+                  ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                          this, android.R.layout.simple_spinner_item, displayList) {
                       @Override
                       public View getView(int position, View convertView, ViewGroup parent) {
                           View view = super.getView(position, convertView, parent);
@@ -462,11 +410,13 @@ jobs:
                           return view;
                       }
                   };
-                  spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                  dropdown.setAdapter(spinnerAdapter);
-                  if (activeIndex >= 0 && activeIndex < dropdownLabels.size()) {
+
+                  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                  dropdown.setAdapter(adapter);
+                  if (activeIndex >= 0 && activeIndex < displayList.size()) {
                       dropdown.setSelection(activeIndex, false);
                   }
+
                   dropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                       @Override
                       public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -483,11 +433,28 @@ jobs:
                       public void onNothingSelected(AdapterView<?> parent) {}
                   });
 
-                  photoAdapter = new SongPhotoAdapter(items, activeIndex);
-                  listView.setAdapter(photoAdapter);
-                  if (activeIndex >= 0 && activeIndex < items.size()) {
+                  ArrayAdapter<String> listAdapter = new ArrayAdapter<String>(
+                          this, android.R.layout.simple_list_item_1, displayList) {
+                      @Override
+                      public View getView(int position, View convertView, ViewGroup parent) {
+                          View view = super.getView(position, convertView, parent);
+                          view.setBackgroundColor(position == activeIndex
+                                  ? Color.parseColor("#111A2E") : Color.TRANSPARENT);
+                          if (view instanceof TextView) {
+                              TextView tv = (TextView) view;
+                              tv.setTextColor(position == activeIndex
+                                      ? Color.parseColor("#22C55E") : Color.parseColor("#E2E8F0"));
+                              tv.setTextSize(13f);
+                          }
+                          return view;
+                      }
+                  };
+
+                  listView.setAdapter(listAdapter);
+                  if (activeIndex >= 0 && activeIndex < displayList.size()) {
                       listView.setSelection(activeIndex);
                   }
+
                   listView.setOnItemClickListener((parent, view, position, id) -> {
                       if (ProSongService.getQueueSize() > 0) {
                           playIndexAndClose(position);
@@ -508,117 +475,6 @@ jobs:
                   } catch (Exception ignored) {
                   }
                   finish();
-              }
-
-              @Override
-              protected void onDestroy() {
-                  alive = false;
-                  try { thumbPool.shutdownNow(); } catch (Exception ignored) {}
-                  super.onDestroy();
-              }
-
-              private static Bitmap roundSquare(Bitmap src, int size, float radiusPx) {
-                  try {
-                      Bitmap scaled = Bitmap.createScaledBitmap(src, size, size, true);
-                      Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                      Canvas canvas = new Canvas(out);
-                      Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                      Rect rect = new Rect(0, 0, size, size);
-                      canvas.drawRoundRect(new RectF(rect), radiusPx, radiusPx, paint);
-                      paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
-                      canvas.drawBitmap(scaled, rect, rect, paint);
-                      return out;
-                  } catch (Exception e) {
-                      return src;
-                  }
-              }
-
-              private class SongPhotoAdapter extends BaseAdapter {
-                  private final List<ProSongService.TrackInfo> list;
-                  private final int currentIdx;
-
-                  SongPhotoAdapter(List<ProSongService.TrackInfo> list, int currentIdx) {
-                      this.list = list;
-                      this.currentIdx = currentIdx;
-                  }
-
-                  @Override
-                  public int getCount() {
-                      return list.size();
-                  }
-
-                  @Override
-                  public Object getItem(int position) {
-                      return list.get(position);
-                  }
-
-                  @Override
-                  public long getItemId(int position) {
-                      return position;
-                  }
-
-                  @Override
-                  public View getView(int position, View convertView, ViewGroup parent) {
-                      View row = convertView;
-                      if (row == null) {
-                          row = LayoutInflater.from(SongQueueActivity.this)
-                                  .inflate(R.layout.row_song_item, parent, false);
-                      }
-
-                      ImageView thumb = row.findViewById(R.id.iv_row_thumb);
-                      TextView titleView = row.findViewById(R.id.tv_row_title);
-
-                      ProSongService.TrackInfo item = list.get(position);
-                      titleView.setText((position + 1) + ". " + item.title + " • " + item.artist);
-
-                      boolean isCur = (position == currentIdx);
-                      row.setBackgroundColor(isCur ? Color.parseColor("#111A2E") : Color.TRANSPARENT);
-                      titleView.setTextColor(isCur ? Color.parseColor("#22C55E") : Color.parseColor("#E2E8F0"));
-
-                      String imgUrl = item.imageUrl;
-                      if (imgUrl != null && !imgUrl.isEmpty()) {
-                          Bitmap cached = THUMB_CACHE.get(imgUrl);
-                          if (cached != null && !cached.isRecycled()) {
-                              thumb.setImageBitmap(cached);
-                          } else {
-                              thumb.setImageResource(android.R.drawable.ic_menu_gallery);
-                              thumb.setTag(imgUrl);
-                              thumbPool.execute(() -> {
-                                  HttpURLConnection conn = null;
-                                  try {
-                                      URL u = new URL(imgUrl);
-                                      conn = (HttpURLConnection) u.openConnection();
-                                      conn.setConnectTimeout(5000);
-                                      conn.setReadTimeout(5000);
-                                      if (conn.getResponseCode() == 200) {
-                                          InputStream is = conn.getInputStream();
-                                          Bitmap raw = BitmapFactory.decodeStream(is);
-                                          is.close();
-                                          if (raw != null) {
-                                              Bitmap rounded = roundSquare(raw, 128, 22f);
-                                              THUMB_CACHE.put(imgUrl, rounded);
-                                              uiHandler.post(() -> {
-                                                  if (alive && imgUrl.equals(thumb.getTag())) {
-                                                      thumb.setImageBitmap(rounded);
-                                                  }
-                                              });
-                                          }
-                                      }
-                                  } catch (Exception ignored) {
-                                  } finally {
-                                      if (conn != null) {
-                                          try { conn.disconnect(); } catch (Exception ignored) {}
-                                      }
-                                  }
-                              });
-                          }
-                      } else {
-                          thumb.setTag(null);
-                          thumb.setImageResource(android.R.drawable.ic_menu_gallery);
-                      }
-
-                      return row;
-                  }
               }
           }
           """)
@@ -968,30 +824,16 @@ jobs:
                       "cover", "unplugged", "ringtone", "whatsapp status"
               };
 
-              public static class TrackInfo {
-                  public final String title;
-                  public final String artist;
-                  public final String imageUrl;
-
-                  TrackInfo(String title, String artist, String imageUrl) {
-                      this.title = title;
-                      this.artist = artist;
-                      this.imageUrl = imageUrl;
-                  }
-              }
-
               private static class Track {
                   final String title;
                   final String artist;
                   final String url;
-                  final String imageUrl;
                   final String dedupKey;
 
-                  Track(String title, String artist, String url, String imageUrl, String dedupKey) {
+                  Track(String title, String artist, String url, String dedupKey) {
                       this.title = title;
                       this.artist = artist;
                       this.url = url;
-                      this.imageUrl = imageUrl;
                       this.dedupKey = dedupKey;
                   }
               }
@@ -1012,10 +854,11 @@ jobs:
                   return SHARED_SONG_NAME;
               }
 
-              public static synchronized List<TrackInfo> getQueueItemsSnapshot() {
-                  List<TrackInfo> out = new ArrayList<>();
-                  for (Track t : SHARED_QUEUE) {
-                      out.add(new TrackInfo(t.title, t.artist, t.imageUrl));
+              public static synchronized List<String> getQueueTitlesSnapshot() {
+                  List<String> out = new ArrayList<>();
+                  for (int i = 0; i < SHARED_QUEUE.size(); i++) {
+                      Track t = SHARED_QUEUE.get(i);
+                      out.add((i + 1) + ". " + t.title + " • " + t.artist);
                   }
                   return out;
               }
@@ -1218,24 +1061,6 @@ jobs:
                   return true;
               }
 
-              private String extractImageUrl(JSONObject item) {
-                  JSONArray imgs = item.optJSONArray("image");
-                  if (imgs != null && imgs.length() > 0) {
-                      for (int i = imgs.length() - 1; i >= 0; i--) {
-                          Object entry = imgs.opt(i);
-                          if (entry instanceof JSONObject) {
-                              String u = ((JSONObject) entry).optString("link",
-                                      ((JSONObject) entry).optString("url", "")).trim();
-                              if (!u.isEmpty()) return u;
-                          } else if (entry instanceof String) {
-                              String u = ((String) entry).trim();
-                              if (!u.isEmpty()) return u;
-                          }
-                      }
-                  }
-                  return item.optString("imageUrl", item.optString("thumbnail", "")).trim();
-              }
-
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
                   SHARED_SONG_NAME = seedQuery;
@@ -1362,7 +1187,6 @@ jobs:
                                   }
                                   if (audioUrl.isEmpty()) continue;
 
-                                  String imgUrl = extractImageUrl(item);
                                   String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
                                   String key = !normTitle.isEmpty() ? normTitle : audioUrl;
 
@@ -1371,7 +1195,7 @@ jobs:
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
                                           if (SHARED_QUEUE.size() < limit) {
-                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, imgUrl, key));
+                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, key));
                                           }
                                       }
                                   }
@@ -1503,5 +1327,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-next-queuephotos-widget-apk
+          name: vidofy-next-random-queue-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
