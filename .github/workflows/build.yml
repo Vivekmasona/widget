@@ -1,4 +1,4 @@
-name: Build Vidofy 100-Song Autoplay Widget APK
+name: Build Vidofy Original Smart-Queue Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject 100-Song Unique Queue + Autoplay Next + Next Button Widget
+      - name: Inject Original-Only Related-Queue Widget
         run: |
           python3 - << 'PY'
           import os
@@ -68,7 +68,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="215dp"
+              android:minWidth="220dp"
               android:minHeight="76dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -78,17 +78,17 @@ jobs:
           write(os.path.join(base, "res/drawable/pill_widget_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0F1016" />
+              <solid android:color="#0E1017" />
               <corners android:radius="28dp" />
-              <stroke android:width="1.5dp" android:color="#262838" />
+              <stroke android:width="1.5dp" android:color="#2A2E42" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/btn_mic_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1C1F2E" />
-              <stroke android:width="1.5dp" android:color="#60A5FA" />
+              <solid android:color="#191D2D" />
+              <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
 
@@ -111,8 +111,8 @@ jobs:
           write(os.path.join(base, "res/drawable/btn_next_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1C1F2E" />
-              <stroke android:width="1.5dp" android:color="#383E56" />
+              <solid android:color="#191D2D" />
+              <stroke android:width="1.5dp" android:color="#475569" />
           </shape>
           """)
 
@@ -124,8 +124,8 @@ jobs:
               android:background="@drawable/pill_widget_bg"
               android:gravity="center"
               android:orientation="horizontal"
-              android:paddingLeft="12dp"
-              android:paddingRight="12dp"
+              android:paddingLeft="14dp"
+              android:paddingRight="14dp"
               android:paddingTop="8dp"
               android:paddingBottom="8dp">
 
@@ -133,18 +133,18 @@ jobs:
                   android:id="@+id/btn_mic"
                   android:layout_width="48dp"
                   android:layout_height="48dp"
-                  android:layout_marginEnd="12dp"
+                  android:layout_marginEnd="14dp"
                   android:background="@drawable/btn_mic_dark"
-                  android:contentDescription="Voice Search Song"
+                  android:contentDescription="Voice Search Original Song"
                   android:padding="11dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="50dp"
-                  android:layout_height="50dp"
-                  android:layout_marginEnd="12dp"
+                  android:layout_width="52dp"
+                  android:layout_height="52dp"
+                  android:layout_marginEnd="14dp"
                   android:background="@drawable/btn_play_blue"
                   android:contentDescription="Play or Pause"
                   android:padding="11dp"
@@ -156,7 +156,7 @@ jobs:
                   android:layout_width="46dp"
                   android:layout_height="46dp"
                   android:background="@drawable/btn_next_dark"
-                  android:contentDescription="Next Song"
+                  android:contentDescription="Next Recommended Song"
                   android:padding="11dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
@@ -463,13 +463,21 @@ jobs:
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
+              private static final String[] BLOCKED_TERMS = new String[]{
+                      "dj", "remix", "mashup", "reverb", "slowed", "lofi", "lo-fi",
+                      "bass boost", "club mix", "extended", "instrumental", "karaoke",
+                      "cover", "unplugged", "ringtone", "whatsapp status"
+              };
+
               private static class Track {
                   final String title;
+                  final String artist;
                   final String url;
                   final String dedupKey;
 
-                  Track(String title, String url, String dedupKey) {
+                  Track(String title, String artist, String url, String dedupKey) {
                       this.title = title;
+                      this.artist = artist;
                       this.url = url;
                       this.dedupKey = dedupKey;
                   }
@@ -485,14 +493,15 @@ jobs:
               private boolean isPlaying = false;
               private boolean isPrepared = false;
               private int currentIndex = -1;
-              private String currentSongName = "Vidofy Song";
+              private String currentSongName = "Vidofy Original";
+              private String currentArtistName = "Recommended Queue";
               private int searchToken = 0;
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("Vidofy Song Player", "Ready");
+                  enterForeground("Vidofy Original", "Ready");
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -505,13 +514,13 @@ jobs:
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
-                  mp.setOnCompletionListener(p -> playNextAutoOrManual());
+                  mp.setOnCompletionListener(p -> playNextTrack());
               }
 
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "Vidofy Song Playback", NotificationManager.IMPORTANCE_LOW);
+                              CH_ID, "Vidofy Original Playback", NotificationManager.IMPORTANCE_LOW);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
@@ -550,18 +559,18 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(currentSongName, isPlaying ? "Playing" : "Active");
+                  enterForeground(currentSongName, isPlaying ? "Playing • " + currentArtistName : "Active");
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
                           String q = intent.getStringExtra("query");
                           if (q != null && !q.trim().isEmpty()) {
-                              buildHundredSongQueue(q.trim());
+                              buildRelatedOriginalQueue(q.trim());
                           }
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
                       } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
-                          playNextAutoOrManual();
+                          playNextTrack();
                       }
                   }
                   return START_STICKY;
@@ -591,24 +600,34 @@ jobs:
                           if (currentIndex < 0 || currentIndex >= queue.size()) currentIndex = 0;
                           playTrackAt(currentIndex);
                       } else {
-                          buildHundredSongQueue("pawan singh");
+                          buildRelatedOriginalQueue("arijit singh");
                       }
                   }
               }
 
-              private void playNextAutoOrManual() {
+              private void playNextTrack() {
                   if (queue.isEmpty()) {
-                      buildHundredSongQueue("pawan singh");
+                      buildRelatedOriginalQueue("arijit singh");
                       return;
                   }
                   currentIndex = (currentIndex + 1) % queue.size();
                   playTrackAt(currentIndex);
               }
 
-              private void buildHundredSongQueue(String baseQuery) {
+              private boolean isOriginalSong(String title, String artist) {
+                  String combined = (title + " " + artist).toLowerCase(Locale.ROOT);
+                  for (String bad : BLOCKED_TERMS) {
+                      if (combined.contains(bad)) {
+                          return false;
+                      }
+                  }
+                  return true;
+              }
+
+              private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
-                  currentSongName = baseQuery;
-                  enterForeground(currentSongName, "Building 100-song list...");
+                  currentSongName = seedQuery;
+                  enterForeground(currentSongName, "Finding original songs...");
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
@@ -616,61 +635,64 @@ jobs:
                       seenKeys.clear();
                       currentIndex = -1;
 
-                      List<String> queries = buildExpandedQueries(baseQuery);
-                      boolean firstTrackStarted = false;
+                      fetchOriginalBatch(seedQuery, MAX_SONGS);
 
-                      for (String q : queries) {
-                          if (token != searchToken || queue.size() >= MAX_SONGS) break;
-                          fetchAndAppendUnique(q, MAX_SONGS);
-
-                          if (!firstTrackStarted && !queue.isEmpty() && token == searchToken) {
-                              firstTrackStarted = true;
-                              currentIndex = 0;
-                              mainHandler.post(() -> {
-                                  if (token == searchToken) {
-                                      playTrackAt(0);
-                                  }
-                              });
-                          }
-                      }
-
-                      if (token == searchToken && queue.isEmpty()) {
+                      if (!queue.isEmpty() && token == searchToken) {
+                          currentIndex = 0;
+                          final Track first = queue.get(0);
+                          mainHandler.post(() -> {
+                              if (token == searchToken) {
+                                  playTrackAt(0);
+                              }
+                          });
+                          expandRecommendedOriginalSongs(seedQuery, first.artist, token);
+                      } else if (token == searchToken) {
                           releaseWake();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false);
-                          enterForeground(baseQuery, "No songs found");
-                      } else if (token == searchToken) {
-                          enterForeground(currentSongName, "Queue ready: " + queue.size() + " unique songs");
+                          enterForeground(seedQuery, "No original songs found");
                       }
                   });
               }
 
-              private List<String> buildExpandedQueries(String baseQuery) {
-                  String clean = baseQuery.trim();
-                  String lower = clean.toLowerCase(Locale.ROOT);
-                  List<String> list = new ArrayList<>();
-                  list.add(clean);
-                  list.add(clean + " song");
-                  list.add(clean + " hits");
-                  list.add(clean + " new song");
-                  list.add(clean + " dj");
-                  list.add(clean + " remix");
-                  list.add(clean + " video");
-                  list.add(clean + " sad");
-                  list.add(clean + " romantic");
-                  list.add(clean + " top");
-                  list.add(clean + " 2025");
-                  list.add(clean + " 2026");
+              private void expandRecommendedOriginalSongs(String seedQuery, String primaryArtist, int token) {
+                  List<String> recQueries = new ArrayList<>();
+                  String cleanSeed = seedQuery.trim();
+                  recQueries.add(cleanSeed + " official");
+                  recQueries.add(cleanSeed + " super hit");
+                  recQueries.add(cleanSeed + " melody");
+                  recQueries.add(cleanSeed + " romantic");
+                  recQueries.add(cleanSeed + " sad song");
+                  recQueries.add(cleanSeed + " evergreen");
 
-                  if (!lower.contains("bhojpuri")) {
-                      list.add(clean + " bhojpuri");
+                  if (primaryArtist != null && !primaryArtist.trim().isEmpty()) {
+                      String mainArtist = primaryArtist.split(",")[0].trim();
+                      if (!mainArtist.isEmpty() && !mainArtist.equalsIgnoreCase(cleanSeed)) {
+                          recQueries.add(mainArtist);
+                          recQueries.add(mainArtist + " super hit");
+                          recQueries.add(mainArtist + " romantic");
+                          recQueries.add(mainArtist + " latest");
+                      }
                   }
-                  if (!lower.contains("hindi")) {
-                      list.add(clean + " hindi");
+
+                  recQueries.add("arijit singh hits");
+                  recQueries.add("shreya ghoshal hits");
+                  recQueries.add("atif aslam hits");
+                  recQueries.add("jubin nautiyal hits");
+                  recQueries.add("sonu nigam hits");
+                  recQueries.add("pawan singh super hit");
+                  recQueries.add("ankush raja hit song");
+                  recQueries.add("khesari lal yadav hit");
+
+                  for (String rq : recQueries) {
+                      if (token != searchToken || queue.size() >= MAX_SONGS) break;
+                      fetchOriginalBatch(rq, MAX_SONGS);
+                      if (token == searchToken && !queue.isEmpty()) {
+                          enterForeground(currentSongName, "Original queue: " + queue.size() + " songs");
+                      }
                   }
-                  return list;
               }
 
-              private void fetchAndAppendUnique(String query, int limit) {
+              private void fetchOriginalBatch(String query, int limit) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
@@ -700,7 +722,15 @@ jobs:
                                   JSONObject item = results.optJSONObject(i);
                                   if (item == null) continue;
 
-                                  String title = item.optString("name", item.optString("title", "Song")).trim();
+                                  String title = item.optString("name", item.optString("title", "")).trim();
+                                  String artist = item.optString("primaryArtists",
+                                          item.optString("artist", "Original Artist")).trim();
+                                  if (title.isEmpty()) continue;
+
+                                  if (!isOriginalSong(title, artist)) {
+                                      continue;
+                                  }
+
                                   String audioUrl = "";
                                   JSONArray dl = item.optJSONArray("downloadUrl");
                                   if (dl != null && dl.length() > 0) {
@@ -720,7 +750,7 @@ jobs:
                                   if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
                                       seenKeys.add(audioUrl);
                                       seenKeys.add(key);
-                                      queue.add(new Track(title, audioUrl, key));
+                                      queue.add(new Track(title, artist, audioUrl, key));
                                   }
                               }
                           }
@@ -734,6 +764,7 @@ jobs:
                   if (index < 0 || index >= queue.size()) return;
                   Track track = queue.get(index);
                   currentSongName = track.title;
+                  currentArtistName = track.artist;
                   enterForeground(currentSongName, "Loading (" + (index + 1) + "/" + queue.size() + ")");
 
                   mainHandler.post(() -> {
@@ -747,7 +778,7 @@ jobs:
                               player.start();
                               isPlaying = true;
                               ProSongWidgetProvider.pushState(ProSongService.this, true, false);
-                              enterForeground(currentSongName, "Playing (" + (index + 1) + "/" + queue.size() + ")");
+                              enterForeground(currentSongName, "Playing • " + currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
@@ -844,5 +875,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-100song-autoplay-widget-apk
+          name: vidofy-original-smartqueue-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
