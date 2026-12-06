@@ -1,4 +1,4 @@
-name: Build Vidofy List + Autoplay + PiP APK
+name: Build Vidofy Background MediaPlayer APK
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject List + Autoplay Next + PiP Widget
+      - name: Inject Background Service + MediaPlayer Widget
         run: |
           python3 - << 'PY'
           import os
@@ -154,7 +154,6 @@ jobs:
               public static final String ACT_PLAY = "com.vidofy.widgetplay.PLAY";
               public static final String ACT_NEXT = "com.vidofy.widgetplay.NEXT";
               public static final String ACT_LIST = "com.vidofy.widgetplay.LIST";
-              public static boolean isPlaying = false;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -165,6 +164,8 @@ jobs:
               public void onReceive(Context ctx, Intent intent) {
                   super.onReceive(ctx, intent);
                   String a = intent != null ? intent.getAction() : null;
+                  if (a == null) return;
+
                   if (ACT_MIC.equals(a)) {
                       Intent mi = new Intent(ctx, MicSearchActivity.class);
                       mi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -174,29 +175,37 @@ jobs:
                       li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
                       ctx.startActivity(li);
                   } else if (ACT_PLAY.equals(a) || ACT_NEXT.equals(a)) {
-                      Intent i = new Intent(ctx, DemoPlayerActivity.class);
-                      i.setAction(a);
-                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                      ctx.startActivity(i);
+                      Intent si = new Intent(ctx, BackgroundSongService.class);
+                      si.setAction(a);
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              ctx.startForegroundService(si);
+                          } else {
+                              ctx.startService(si);
+                          }
+                      } catch (Exception ignored) {
+                      }
                   }
               }
 
               public static void refresh(Context ctx, boolean playing) {
-                  isPlaying = playing;
                   AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                  if (mgr == null) return;
                   int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ProSongWidgetProvider.class));
+                  if (ids == null) return;
                   for (int id : ids) render(ctx, mgr, id);
               }
 
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
+                  boolean playing = BackgroundSongService.isCurrentlyPlaying();
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
-                  v.setInt(R.id.iv_dot, "setBackgroundResource", isPlaying ? R.drawable.dot_green : R.drawable.dot_off);
-                  v.setImageViewResource(R.id.btn_play, isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+                  v.setInt(R.id.iv_dot, "setBackgroundResource", playing ? R.drawable.dot_green : R.drawable.dot_off);
+                  v.setImageViewResource(R.id.btn_play, playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
                   int f = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
-                  v.setOnClickPendingIntent(R.id.btn_mic, PendingIntent.getBroadcast(ctx, 10, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_MIC), f));
-                  v.setOnClickPendingIntent(R.id.btn_play, PendingIntent.getBroadcast(ctx, 11, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_PLAY), f));
-                  v.setOnClickPendingIntent(R.id.btn_next, PendingIntent.getBroadcast(ctx, 12, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_NEXT), f));
-                  v.setOnClickPendingIntent(R.id.btn_list, PendingIntent.getBroadcast(ctx, 13, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_LIST), f));
+                  v.setOnClickPendingIntent(R.id.btn_mic, PendingIntent.getBroadcast(ctx, 20, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_MIC), f));
+                  v.setOnClickPendingIntent(R.id.btn_play, PendingIntent.getBroadcast(ctx, 21, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_PLAY), f));
+                  v.setOnClickPendingIntent(R.id.btn_next, PendingIntent.getBroadcast(ctx, 22, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_NEXT), f));
+                  v.setOnClickPendingIntent(R.id.btn_list, PendingIntent.getBroadcast(ctx, 23, new Intent(ctx, ProSongWidgetProvider.class).setAction(ACT_LIST), f));
                   mgr.updateAppWidget(id, v);
               }
           }
@@ -258,11 +267,17 @@ jobs:
                           if (out != null && !out.isEmpty()) {
                               String q = out.get(0).trim();
                               if (!q.isEmpty()) {
-                                  Intent pi = new Intent(MicSearchActivity.this, DemoPlayerActivity.class);
-                                  pi.setAction("SEARCH_PLAY");
-                                  pi.putExtra("query", q);
-                                  pi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                                  startActivity(pi);
+                                  Intent si = new Intent(MicSearchActivity.this, BackgroundSongService.class);
+                                  si.setAction(BackgroundSongService.ACT_SEARCH);
+                                  si.putExtra("query", q);
+                                  try {
+                                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                          startForegroundService(si);
+                                      } else {
+                                          startService(si);
+                                      }
+                                  } catch (Exception ignored) {
+                                  }
                               }
                           }
                           done();
@@ -301,6 +316,7 @@ jobs:
           import android.app.Activity;
           import android.content.Intent;
           import android.graphics.Color;
+          import android.os.Build;
           import android.os.Bundle;
           import android.widget.ArrayAdapter;
           import android.widget.LinearLayout;
@@ -319,13 +335,13 @@ jobs:
                   box.setPadding(24, 36, 24, 24);
 
                   TextView title = new TextView(this);
-                  title.setText("VFy List • Developer: Vivek Masona");
+                  title.setText("VFy Background List • Developer: Vivek Masona");
                   title.setTextColor(Color.WHITE);
                   title.setTextSize(15f);
                   title.setPadding(8, 8, 8, 16);
                   box.addView(title);
 
-                  List<String> items = DemoPlayerActivity.getTitlesCopy();
+                  List<String> items = BackgroundSongService.getTitlesCopy();
                   if (items.isEmpty()) {
                       items = new ArrayList<>();
                       items.add("Tap Play or Mic to load songs");
@@ -334,12 +350,18 @@ jobs:
                   ListView lv = new ListView(this);
                   lv.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, items));
                   lv.setOnItemClickListener((parent, view, position, id) -> {
-                      if (!DemoPlayerActivity.isEmptyQueue()) {
-                          Intent pi = new Intent(this, DemoPlayerActivity.class);
-                          pi.setAction("PLAY_INDEX");
-                          pi.putExtra("index", position);
-                          pi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                          startActivity(pi);
+                      if (!BackgroundSongService.isEmptyQueue()) {
+                          Intent si = new Intent(this, BackgroundSongService.class);
+                          si.setAction(BackgroundSongService.ACT_PLAY_INDEX);
+                          si.putExtra("index", position);
+                          try {
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                  startForegroundService(si);
+                              } else {
+                                  startService(si);
+                              }
+                          } catch (Exception ignored) {
+                          }
                       }
                       finish();
                   });
@@ -349,24 +371,22 @@ jobs:
           }
           """)
 
-          w(f"{pkg}/DemoPlayerActivity.java", """
+          w(f"{pkg}/BackgroundSongService.java", """
           package com.vidofy.widgetplay;
 
-          import android.app.Activity;
-          import android.app.PictureInPictureParams;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.Service;
+          import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
+          import android.media.AudioAttributes;
+          import android.media.AudioFocusRequest;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
           import android.os.Build;
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.util.Rational;
-          import android.view.ViewGroup;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.widget.FrameLayout;
+          import android.os.IBinder;
+          import android.os.PowerManager;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
@@ -377,14 +397,27 @@ jobs:
           import java.util.ArrayList;
           import java.util.List;
 
-          public class DemoPlayerActivity extends Activity {
+          public class BackgroundSongService extends Service {
+              public static final String ACT_SEARCH = "com.vidofy.widgetplay.BG_SEARCH";
+              public static final String ACT_PLAY_INDEX = "com.vidofy.widgetplay.BG_PLAY_INDEX";
+
+              private static final String CH_ID = "vfy_bg_audio_ch";
+              private static final int NOTIF_ID = 707;
+
               private static final List<String> IDS = new ArrayList<>();
               private static final List<String> TITLES = new ArrayList<>();
-              private static int IDX = 0;
+              private static volatile int IDX = 0;
+              private static volatile boolean PLAYING = false;
+              private static volatile String CURRENT_TITLE = "VFy";
 
-              private WebView wv;
-              private final Handler h = new Handler(Looper.getMainLooper());
-              private int skipTries = 0;
+              private MediaPlayer mp;
+              private PowerManager.WakeLock wakeLock;
+              private AudioManager audioManager;
+              private AudioFocusRequest focusRequest;
+
+              public static boolean isCurrentlyPlaying() {
+                  return PLAYING;
+              }
 
               public static synchronized boolean isEmptyQueue() {
                   return IDS.isEmpty();
@@ -399,75 +432,126 @@ jobs:
               }
 
               @Override
-              protected void onCreate(Bundle b) {
-                  super.onCreate(b);
-                  FrameLayout root = new FrameLayout(this);
-                  root.setBackgroundColor(Color.BLACK);
-
-                  wv = new WebView(this);
-                  wv.setBackgroundColor(Color.BLACK);
-                  wv.setLayoutParams(new FrameLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT,
-                          ViewGroup.LayoutParams.MATCH_PARENT
-                  ));
-
-                  WebSettings s = wv.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  if (Build.VERSION.SDK_INT >= 17) s.setMediaPlaybackRequiresUserGesture(false);
-                  wv.setWebChromeClient(new WebChromeClient());
-                  wv.addJavascriptInterface(new YtBridge(), "YtBridge");
-
-                  root.addView(wv);
-                  setContentView(root);
-
-                  applyPipParams();
-
-                  Intent intent = getIntent();
-                  String q = (intent != null && "SEARCH_PLAY".equals(intent.getAction()) && intent.getStringExtra("query") != null)
-                          ? intent.getStringExtra("query") : "hindi";
-                  loadQueueAndPlay(q);
+              public void onCreate() {
+                  super.onCreate();
+                  audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                  PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                  if (pm != null) {
+                      wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vfy:bgAudioLock");
+                      wakeLock.setReferenceCounted(false);
+                  }
+                  createChannel();
+                  startForeground(NOTIF_ID, buildNotif("VFy", "Display-off ready • Developer: Vivek Masona"));
               }
 
-              @Override
-              protected void onNewIntent(Intent intent) {
-                  super.onNewIntent(intent);
-                  if (intent == null) return;
-                  String a = intent.getAction();
-                  if ("SEARCH_PLAY".equals(a)) {
-                      String q = intent.getStringExtra("query");
-                      if (q != null && !q.trim().isEmpty()) {
-                          loadQueueAndPlay(q.trim());
+              private void createChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                              CH_ID, "VFy Background Audio", NotificationManager.IMPORTANCE_LOW);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+              }
+
+              private Notification buildNotif(String title, String text) {
+                  Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                          ? new Notification.Builder(this, CH_ID)
+                          : new Notification.Builder(this);
+                  return b.setContentTitle(title)
+                          .setContentText(text)
+                          .setSmallIcon(android.R.drawable.ic_media_play)
+                          .setOngoing(true)
+                          .build();
+              }
+
+              private void updateNotif(String title, String text) {
+                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm != null) {
+                      nm.notify(NOTIF_ID, buildNotif(title, text));
+                  }
+              }
+
+              private void acquireFocusAndWake() {
+                  try {
+                      if (wakeLock != null && !wakeLock.isHeld()) {
+                          wakeLock.acquire(4 * 60 * 60 * 1000L);
                       }
-                  } else if ("PLAY_INDEX".equals(a) && !IDS.isEmpty()) {
-                      int target = intent.getIntExtra("index", 0);
-                      if (target >= 0 && target < IDS.size()) {
-                          IDX = target;
-                          skipTries = 0;
-                          playCurrent();
-                      }
-                  } else if (ProSongWidgetProvider.ACT_NEXT.equals(a) && !IDS.isEmpty()) {
-                      skipTries = 0;
-                      IDX = (IDX + 1) % IDS.size();
-                      playCurrent();
-                  } else if (ProSongWidgetProvider.ACT_PLAY.equals(a)) {
-                      if (ProSongWidgetProvider.isPlaying) {
-                          wv.evaluateJavascript("if(window.p&&p.pauseVideo)p.pauseVideo();", null);
-                          ProSongWidgetProvider.refresh(this, false);
+                  } catch (Exception ignored) {
+                  }
+                  if (audioManager != null) {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          AudioAttributes attrs = new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_MEDIA)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                  .build();
+                          focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                                  .setAudioAttributes(attrs)
+                                  .build();
+                          audioManager.requestAudioFocus(focusRequest);
                       } else {
-                          playCurrent();
+                          audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
                       }
                   }
               }
 
+              private void releaseWake() {
+                  try {
+                      if (wakeLock != null && wakeLock.isHeld()) {
+                          wakeLock.release();
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  if (intent != null && intent.getAction() != null) {
+                      String act = intent.getAction();
+                      if (ACT_SEARCH.equals(act)) {
+                          String q = intent.getStringExtra("query");
+                          if (q != null && !q.trim().isEmpty()) {
+                              loadQueueAndPlay(q.trim());
+                          }
+                      } else if (ACT_PLAY_INDEX.equals(act)) {
+                          int target = intent.getIntExtra("index", 0);
+                          synchronized (BackgroundSongService.class) {
+                              if (!IDS.isEmpty() && target >= 0 && target < IDS.size()) {
+                                  IDX = target;
+                              }
+                          }
+                          playCurrent();
+                      } else if (ProSongWidgetProvider.ACT_NEXT.equals(act)) {
+                          synchronized (BackgroundSongService.class) {
+                              if (!IDS.isEmpty()) {
+                                  IDX = (IDX + 1) % IDS.size();
+                              }
+                          }
+                          if (IDS.isEmpty()) {
+                              loadQueueAndPlay("hindi");
+                          } else {
+                              playCurrent();
+                          }
+                      } else if (ProSongWidgetProvider.ACT_PLAY.equals(act)) {
+                          if (PLAYING) {
+                              pausePlayback();
+                          } else if (IDS.isEmpty()) {
+                              loadQueueAndPlay("hindi");
+                          } else {
+                              resumeOrStart();
+                          }
+                      }
+                  }
+                  return START_STICKY;
+              }
+
               private void loadQueueAndPlay(String query) {
+                  updateNotif(query, "Searching v3-api...");
                   new Thread(() -> {
-                      synchronized (DemoPlayerActivity.class) {
+                      synchronized (BackgroundSongService.class) {
                           IDS.clear();
                           TITLES.clear();
                           IDX = 0;
                       }
-                      skipTries = 0;
                       try {
                           String enc = URLEncoder.encode(query, "UTF-8");
                           HttpURLConnection c = (HttpURLConnection) new URL("https://self-lac.vercel.app/v3-api?q=" + enc).openConnection();
@@ -486,117 +570,132 @@ jobs:
                                   String vid = (idObj != null) ? idObj.optString("videoId", "").trim() : "";
                                   String t = (snObj != null) ? snObj.optString("title", vid).trim() : vid;
                                   if (!vid.isEmpty()) {
-                                      synchronized (DemoPlayerActivity.class) {
+                                      synchronized (BackgroundSongService.class) {
                                           IDS.add(vid);
                                           TITLES.add(t);
                                       }
                                   }
                               }
                           }
-                      } catch (Exception ignored) {}
-                      runOnUiThread(this::playCurrent);
+                      } catch (Exception ignored) {
+                      }
+                      playCurrent();
                   }).start();
               }
 
+              // Direct stream URL hook for MediaPlayer (returns direct audio/stream URL or empty if none configured)
+              private String resolveStreamUrl(String videoId) {
+                  return "";
+              }
+
               private void playCurrent() {
-                  String vid;
-                  synchronized (DemoPlayerActivity.class) {
+                  final String vid;
+                  final String title;
+                  synchronized (BackgroundSongService.class) {
                       if (IDS.isEmpty()) return;
                       if (IDX < 0 || IDX >= IDS.size()) IDX = 0;
                       vid = IDS.get(IDX);
+                      title = TITLES.get(IDX);
                   }
-                  String html = "<!DOCTYPE html><html><body style='margin:0;padding:0;background:#000'>"
-                          + "<div id='p'></div><script>"
-                          + "var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';"
-                          + "document.head.appendChild(tag);"
-                          + "var p;"
-                          + "function onYouTubeIframeAPIReady(){"
-                          + "  p=new YT.Player('p',{"
-                          + "    width:'100%',height:'100%',videoId:'" + vid + "',"
-                          + "    playerVars:{'autoplay':1,'playsinline':1,'rel':0},"
-                          + "    events:{"
-                          + "      'onReady':function(e){e.target.playVideo();},"
-                          + "      'onStateChange':function(e){if(e.data===0&&window.YtBridge){YtBridge.onEnded();}},"
-                          + "      'onError':function(e){if(window.YtBridge){YtBridge.onEmbedError(e.data);}}"
-                          + "    }"
-                          + "  });"
-                          + "}"
-                          + "</script></body></html>";
-                  wv.loadDataWithBaseURL("https://live-fm.vercel.app", html, "text/html", "UTF-8", null);
-                  ProSongWidgetProvider.refresh(this, true);
-                  applyPipParams();
-                  h.postDelayed(this::enterPipSafe, 1600);
-              }
+                  CURRENT_TITLE = title;
+                  acquireFocusAndWake();
 
-              public class YtBridge {
-                  @JavascriptInterface
-                  public void onEnded() {
-                      h.post(() -> {
-                          synchronized (DemoPlayerActivity.class) {
-                              if (IDS.isEmpty()) return;
-                              IDX = (IDX + 1) % IDS.size();
-                          }
-                          skipTries = 0;
-                          playCurrent();
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void onEmbedError(int code) {
-                      h.post(() -> {
-                          synchronized (DemoPlayerActivity.class) {
-                              if (IDS.isEmpty() || skipTries >= IDS.size()) return;
-                              skipTries++;
-                              IDX = (IDX + 1) % IDS.size();
-                          }
-                          playCurrent();
-                      });
-                  }
-              }
-
-              @Override
-              protected void onUserLeaveHint() {
-                  super.onUserLeaveHint();
-                  enterPipSafe();
-              }
-
-              private void applyPipParams() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                  new Thread(() -> {
+                      String streamUrl = resolveStreamUrl(vid);
+                      if (streamUrl == null || streamUrl.trim().isEmpty()) {
+                          PLAYING = false;
+                          ProSongWidgetProvider.refresh(this, false);
+                          updateNotif(title, "Direct stream URL required for MediaPlayer");
+                          return;
+                      }
                       try {
-                          PictureInPictureParams.Builder b = new PictureInPictureParams.Builder()
-                                  .setAspectRatio(new Rational(16, 9));
-                          if (Build.VERSION.SDK_INT >= 31) {
-                              b.setAutoEnterEnabled(true);
-                          }
-                          setPictureInPictureParams(b.build());
+                          releasePlayer();
+                          mp = new MediaPlayer();
+                          mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+                          mp.setAudioAttributes(new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_MEDIA)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                  .build());
+                          mp.setDataSource(streamUrl.trim());
+                          mp.setOnPreparedListener(player -> {
+                              player.start();
+                              PLAYING = true;
+                              ProSongWidgetProvider.refresh(this, true);
+                              updateNotif(title, "Playing in background • Display off supported");
+                          });
+                          mp.setOnCompletionListener(player -> {
+                              synchronized (BackgroundSongService.class) {
+                                  if (!IDS.isEmpty()) {
+                                      IDX = (IDX + 1) % IDS.size();
+                                  }
+                              }
+                              playCurrent();
+                          });
+                          mp.setOnErrorListener((player, what, extra) -> {
+                              PLAYING = false;
+                              ProSongWidgetProvider.refresh(this, false);
+                              return true;
+                          });
+                          mp.prepareAsync();
+                      } catch (Exception e) {
+                          PLAYING = false;
+                          ProSongWidgetProvider.refresh(this, false);
+                      }
+                  }).start();
+              }
+
+              private void resumeOrStart() {
+                  if (mp != null) {
+                      try {
+                          acquireFocusAndWake();
+                          mp.start();
+                          PLAYING = true;
+                          ProSongWidgetProvider.refresh(this, true);
+                          updateNotif(CURRENT_TITLE, "Playing in background");
+                          return;
                       } catch (Exception ignored) {
                       }
                   }
+                  playCurrent();
               }
 
-              private void enterPipSafe() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isInPictureInPictureMode()) {
-                      try {
-                          PictureInPictureParams.Builder b = new PictureInPictureParams.Builder()
-                                  .setAspectRatio(new Rational(16, 9));
-                          if (Build.VERSION.SDK_INT >= 31) {
-                              b.setAutoEnterEnabled(true);
-                          }
-                          enterPictureInPictureMode(b.build());
-                      } catch (Exception ignored) {
+              private void pausePlayback() {
+                  try {
+                      if (mp != null && mp.isPlaying()) {
+                          mp.pause();
                       }
+                  } catch (Exception ignored) {
                   }
-              }
-
-              @Override
-              protected void onDestroy() {
-                  h.removeCallbacksAndMessages(null);
+                  PLAYING = false;
+                  releaseWake();
                   ProSongWidgetProvider.refresh(this, false);
-                  if (wv != null) {
-                      try { wv.destroy(); } catch (Exception ignored) {}
-                      wv = null;
+                  updateNotif(CURRENT_TITLE, "Paused");
+              }
+
+              private void releasePlayer() {
+                  if (mp != null) {
+                      try {
+                          if (mp.isPlaying()) mp.stop();
+                          mp.reset();
+                          mp.release();
+                      } catch (Exception ignored) {
+                      }
+                      mp = null;
                   }
+              }
+
+              @Override
+              public void onDestroy() {
+                  PLAYING = false;
+                  releasePlayer();
+                  releaseWake();
+                  ProSongWidgetProvider.refresh(this, false);
                   super.onDestroy();
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) {
+                  return null;
               }
           }
           """)
@@ -605,7 +704,9 @@ jobs:
           m = open(mp, encoding="utf-8").read()
           for perm in [
               '<uses-permission android:name="android.permission.INTERNET" />',
-              '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />'
           ]:
               if perm not in m:
                   m = m.replace("<application", perm + "\n    <application", 1)
@@ -621,13 +722,10 @@ jobs:
                       android:excludeFromRecents="true"
                       android:exported="false"
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-                  <activity
-                      android:name="com.vidofy.widgetplay.DemoPlayerActivity"
-                      android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-                      android:exported="false"
-                      android:launchMode="singleTop"
-                      android:supportsPictureInPicture="true"
-                      android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+                  <service
+                      android:name="com.vidofy.widgetplay.BackgroundSongService"
+                      android:enabled="true"
+                      android:exported="false" />
                   <receiver
                       android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
@@ -653,6 +751,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-list-autoplay-pip-apk
+          name: vidofy-bg-mediaplayer-apk
           path: android/app/build/outputs/apk/debug/*.apk
- 
