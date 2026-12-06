@@ -1,4 +1,4 @@
-name: Build Vidofy Rounded Glossy  Snake Widget APK
+name: Build Vidofy Animated Neon Border Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Rounded Glossy Look + Snake Neon Border + All VFy Widget Features
+      - name: Inject Animated Neon Border Widget (Visualizer Removed)
         run: |
           python3 - << 'PY'
           import os
@@ -69,86 +69,81 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
               android:minWidth="300dp"
-              android:minHeight="76dp"
+              android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/glossy_frame_bg.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#141B29"
-                  android:centerColor="#04060A"
-                  android:endColor="#000000" />
-              <corners android:radius="26dp" />
-              <stroke android:width="1.5dp" android:color="#273247" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/glossy_sheen_overlay.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#24FFFFFF"
-                  android:centerColor="#08FFFFFF"
-                  android:endColor="#00000000" />
-              <corners android:radius="24dp" />
-          </shape>
-          """)
-
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#121826"
-                  android:centerColor="#05070C"
-                  android:endColor="#000000" />
-              <corners android:radius="24dp" />
-              <stroke android:width="1.5dp" android:color="#242C3D" />
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="1.5dp" android:color="#1E2230" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/snake_off.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#111827" />
-              <corners android:radius="6dp" />
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#38BDF8" />
           </shape>
           """)
 
-          snake_colors = {
-              "cyan": "#00F0FF",
-              "pink": "#FF00E5",
-              "green": "#00FF47",
-              "orange": "#FF6A00",
-              "yellow": "#FFD000",
-              "violet": "#A855F7"
-          }
-
-          for name, hex_col in snake_colors.items():
-              write(os.path.join(base, f"res/drawable/snake_{name}.xml"), f"""
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="{hex_col}" />
-              <corners android:radius="6dp" />
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#22C55E" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#A855F7" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#EC4899" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_5.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#F59E0B" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_6.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2.5dp" android:color="#06B6D4" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#1E293B"
-                  android:centerColor="#0C1220"
-                  android:endColor="#070A12" />
-              <corners android:radius="17dp" />
-              <stroke android:width="1.5dp" android:color="#384661" />
+              <solid android:color="#090C14" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.5dp" android:color="#2A3248" />
           </shape>
           """)
 
@@ -163,19 +158,15 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#22C55E" />
-              <stroke android:width="1.5dp" android:color="#DCFCE7" />
+              <stroke android:width="1.5dp" android:color="#BBF7D0" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#17253B"
-                  android:centerColor="#0B111C"
-                  android:endColor="#070A10" />
-              <corners android:radius="16dp" />
+              <solid android:color="#0B0E17" />
+              <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
@@ -183,325 +174,153 @@ jobs:
           write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#22C55E"
-                  android:centerColor="#16A34A"
-                  android:endColor="#15803D" />
-              <corners android:radius="16dp" />
-              <stroke android:width="2dp" android:color="#DCFCE7" />
+              <solid android:color="#16A34A" />
+              <corners android:radius="13dp" />
+              <stroke android:width="2dp" android:color="#BBF7D0" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#1B202E"
-                  android:centerColor="#0C0F17"
-                  android:endColor="#07090E" />
-              <corners android:radius="16dp" />
-              <stroke android:width="1.5dp" android:color="#2E3548" />
+              <solid android:color="#0B0C12" />
+              <corners android:radius="13dp" />
+              <stroke android:width="1.5dp" android:color="#272B3B" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#3B82F6"
-                  android:centerColor="#2563EB"
-                  android:endColor="#1D4ED8" />
-              <corners android:radius="17dp" />
-              <stroke android:width="1.5dp" android:color="#93C5FD" />
+              <solid android:color="#1D4ED8" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.5dp" android:color="#60A5FA" />
           </shape>
           """)
 
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/vfy_root_bar"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_gravity="center"
-              android:background="@drawable/glossy_frame_bg"
-              android:padding="4dp">
+              android:background="@drawable/amoled_bar_bg"
+              android:gravity="center_vertical"
+              android:orientation="horizontal"
+              android:paddingLeft="8dp"
+              android:paddingRight="8dp"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp">
 
               <LinearLayout
+                  android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:gravity="center"
-                  android:orientation="vertical"
-                  android:padding="2dp">
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
+                  android:background="@drawable/vfy_logo_badge"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
-                  <!-- TOP SNAKE BORDER -->
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="3dp"
-                      android:layout_marginLeft="18dp"
-                      android:layout_marginRight="18dp"
-                      android:layout_marginBottom="3dp"
-                      android:orientation="horizontal">
-
-                      <ImageView
-                          android:id="@+id/snake_top_1"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Top Snake 1" />
-
-                      <ImageView
-                          android:id="@+id/snake_top_2"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Top Snake 2" />
-
-                      <ImageView
-                          android:id="@+id/snake_top_3"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Top Snake 3" />
-
-                      <ImageView
-                          android:id="@+id/snake_top_4"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Top Snake 4" />
-                  </LinearLayout>
-
-                  <!-- MIDDLE: LEFT SNAKE + GLOSSY CONTROLS + RIGHT SNAKE -->
-                  <LinearLayout
+                  <TextView
+                      android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal">
+                      android:letterSpacing="0.05"
+                      android:singleLine="true"
+                      android:text="VFy"
+                      android:textColor="#FFFFFF"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
 
-                      <!-- LEFT SNAKE BORDER -->
-                      <LinearLayout
-                          android:layout_width="3dp"
-                          android:layout_height="36dp"
-                          android:layout_marginEnd="5dp"
-                          android:orientation="vertical">
+                  <ImageView
+                      android:id="@+id/iv_vfy_dot"
+                      android:layout_width="8dp"
+                      android:layout_height="8dp"
+                      android:layout_marginStart="4dp"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/vfy_dot_idle"
+                      android:contentDescription="Playback Status Dot" />
 
-                          <ImageView
-                              android:id="@+id/snake_left_1"
-                              android:layout_width="match_parent"
-                              android:layout_height="0dp"
-                              android:layout_weight="1"
-                              android:layout_marginBottom="3dp"
-                              android:background="@drawable/snake_off"
-                              android:contentDescription="Left Snake 1" />
-
-                          <ImageView
-                              android:id="@+id/snake_left_2"
-                              android:layout_width="match_parent"
-                              android:layout_height="0dp"
-                              android:layout_weight="1"
-                              android:background="@drawable/snake_off"
-                              android:contentDescription="Left Snake 2" />
-                      </LinearLayout>
-
-                      <LinearLayout
-                          android:id="@+id/vfy_logo_box"
-                          android:layout_width="wrap_content"
-                          android:layout_height="38dp"
-                          android:layout_marginEnd="5dp"
-                          android:background="@drawable/vfy_logo_badge"
-                          android:gravity="center_vertical"
-                          android:orientation="horizontal"
-                          android:paddingLeft="8dp"
-                          android:paddingRight="8dp">
-
-                          <TextView
-                              android:id="@+id/tv_vfy_logo"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:letterSpacing="0.05"
-                              android:singleLine="true"
-                              android:text="VFy"
-                              android:textColor="#FFFFFF"
-                              android:textSize="13sp"
-                              android:textStyle="bold" />
-
-                          <ImageView
-                              android:id="@+id/iv_vfy_dot"
-                              android:layout_width="8dp"
-                              android:layout_height="8dp"
-                              android:layout_marginStart="4dp"
-                              android:layout_marginEnd="5dp"
-                              android:background="@drawable/vfy_dot_idle"
-                              android:contentDescription="Playback Status Dot" />
-
-                          <TextView
-                              android:id="@+id/tv_song_count"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:singleLine="true"
-                              android:text="0/100"
-                              android:textColor="#CBD5E1"
-                              android:textSize="10sp"
-                              android:textStyle="bold" />
-                      </LinearLayout>
-
-                      <ImageButton
-                          android:id="@+id/btn_mic"
-                          android:layout_width="36dp"
-                          android:layout_height="36dp"
-                          android:layout_marginEnd="4dp"
-                          android:background="@drawable/sq_mic_idle"
-                          android:contentDescription="Voice Search Original Song"
-                          android:padding="8dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_btn_speak_now" />
-
-                      <ImageButton
-                          android:id="@+id/btn_prev"
-                          android:layout_width="34dp"
-                          android:layout_height="34dp"
-                          android:layout_marginEnd="4dp"
-                          android:background="@drawable/sq_step_dark"
-                          android:contentDescription="Previous Song"
-                          android:padding="8dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_previous" />
-
-                      <ImageButton
-                          android:id="@+id/btn_play_pause"
-                          android:layout_width="38dp"
-                          android:layout_height="38dp"
-                          android:layout_marginEnd="4dp"
-                          android:background="@drawable/sq_play_amoled"
-                          android:contentDescription="Play or Pause"
-                          android:padding="9dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_play" />
-
-                      <ImageButton
-                          android:id="@+id/btn_next"
-                          android:layout_width="34dp"
-                          android:layout_height="34dp"
-                          android:layout_marginEnd="4dp"
-                          android:background="@drawable/sq_step_dark"
-                          android:contentDescription="Next Song"
-                          android:padding="8dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_next" />
-
-                      <ImageButton
-                          android:id="@+id/btn_random_next"
-                          android:layout_width="34dp"
-                          android:layout_height="34dp"
-                          android:layout_marginEnd="4dp"
-                          android:background="@drawable/sq_step_dark"
-                          android:contentDescription="Random Next Song"
-                          android:padding="8dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_menu_rotate" />
-
-                      <ImageButton
-                          android:id="@+id/btn_list"
-                          android:layout_width="34dp"
-                          android:layout_height="34dp"
-                          android:layout_marginEnd="5dp"
-                          android:background="@drawable/sq_step_dark"
-                          android:contentDescription="Song Queue Dropdown"
-                          android:padding="8dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_menu_sort_by_size" />
-
-                      <!-- RIGHT SNAKE BORDER -->
-                      <LinearLayout
-                          android:layout_width="3dp"
-                          android:layout_height="36dp"
-                          android:orientation="vertical">
-
-                          <ImageView
-                              android:id="@+id/snake_right_1"
-                              android:layout_width="match_parent"
-                              android:layout_height="0dp"
-                              android:layout_weight="1"
-                              android:layout_marginBottom="3dp"
-                              android:background="@drawable/snake_off"
-                              android:contentDescription="Right Snake 1" />
-
-                          <ImageView
-                              android:id="@+id/snake_right_2"
-                              android:layout_width="match_parent"
-                              android:layout_height="0dp"
-                              android:layout_weight="1"
-                              android:background="@drawable/snake_off"
-                              android:contentDescription="Right Snake 2" />
-                      </LinearLayout>
-                  </LinearLayout>
-
-                  <!-- BOTTOM SNAKE BORDER -->
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="3dp"
-                      android:layout_marginLeft="18dp"
-                      android:layout_marginRight="18dp"
-                      android:layout_marginTop="3dp"
-                      android:orientation="horizontal">
-
-                      <ImageView
-                          android:id="@+id/snake_bot_1"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Bottom Snake 1" />
-
-                      <ImageView
-                          android:id="@+id/snake_bot_2"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Bottom Snake 2" />
-
-                      <ImageView
-                          android:id="@+id/snake_bot_3"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:layout_marginEnd="3dp"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Bottom Snake 3" />
-
-                      <ImageView
-                          android:id="@+id/snake_bot_4"
-                          android:layout_width="0dp"
-                          android:layout_height="match_parent"
-                          android:layout_weight="1"
-                          android:background="@drawable/snake_off"
-                          android:contentDescription="Bottom Snake 4" />
-                  </LinearLayout>
-
+                  <TextView
+                      android:id="@+id/tv_song_count"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:singleLine="true"
+                      android:text="0/100"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
               </LinearLayout>
 
-              <!-- TOP GLOSSY HIGHLIGHT SHEEN -->
-              <View
-                  android:id="@+id/vfy_gloss_sheen"
-                  android:layout_width="match_parent"
-                  android:layout_height="22dp"
-                  android:layout_gravity="top"
-                  android:background="@drawable/glossy_sheen_overlay" />
+              <ImageButton
+                  android:id="@+id/btn_mic"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_mic_idle"
+                  android:contentDescription="Voice Search Original Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_btn_speak_now" />
 
-          </FrameLayout>
+              <ImageButton
+                  android:id="@+id/btn_prev"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Previous Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_previous" />
+
+              <ImageButton
+                  android:id="@+id/btn_play_pause"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_play_amoled"
+                  android:contentDescription="Play or Pause"
+                  android:padding="9dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_play" />
+
+              <ImageButton
+                  android:id="@+id/btn_next"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Next Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_next" />
+
+              <ImageButton
+                  android:id="@+id/btn_random_next"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Random Next Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_rotate" />
+
+              <ImageButton
+                  android:id="@+id/btn_list"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Song Queue Dropdown"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_sort_by_size" />
+
+          </LinearLayout>
           """)
 
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
@@ -880,15 +699,15 @@ jobs:
               private static boolean playing = false;
               private static boolean micGreen = false;
               private static int queueCount = 0;
-              private static int snakeStep = 0;
+              private static int neonFrame = 0;
 
-              private static final int[] SNAKE_PALETTE = new int[]{
-                      R.drawable.snake_cyan,
-                      R.drawable.snake_pink,
-                      R.drawable.snake_green,
-                      R.drawable.snake_orange,
-                      R.drawable.snake_yellow,
-                      R.drawable.snake_violet
+              private static final int[] NEON_BORDERS = new int[]{
+                      R.drawable.amoled_bar_neon_1,
+                      R.drawable.amoled_bar_neon_2,
+                      R.drawable.amoled_bar_neon_3,
+                      R.drawable.amoled_bar_neon_4,
+                      R.drawable.amoled_bar_neon_5,
+                      R.drawable.amoled_bar_neon_6
               };
 
               @Override
@@ -943,11 +762,11 @@ jobs:
                   refreshAll(ctx);
               }
 
-              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, int count, int step) {
+              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, int count, int frame) {
                   playing = isPlaying;
                   micGreen = isMicGreen;
                   queueCount = Math.max(0, count);
-                  snakeStep = step;
+                  neonFrame = frame;
                   refreshAll(ctx);
               }
 
@@ -964,34 +783,13 @@ jobs:
                   }
               }
 
-              private static int segmentDrawable(boolean isPlaying, int perimeterPos, int headPos) {
-                  if (!isPlaying) return R.drawable.snake_off;
-                  int dist = (headPos - perimeterPos + 12) % 12;
-                  if (dist == 0) return SNAKE_PALETTE[Math.abs(headPos) % SNAKE_PALETTE.length];
-                  if (dist == 1) return SNAKE_PALETTE[Math.abs(headPos + 1) % SNAKE_PALETTE.length];
-                  if (dist == 2) return SNAKE_PALETTE[Math.abs(headPos + 2) % SNAKE_PALETTE.length];
-                  return R.drawable.snake_off;
-              }
-
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
-                  int head = Math.abs(snakeStep) % 12;
 
-                  v.setInt(R.id.snake_top_1, "setBackgroundResource", segmentDrawable(playing, 0, head));
-                  v.setInt(R.id.snake_top_2, "setBackgroundResource", segmentDrawable(playing, 1, head));
-                  v.setInt(R.id.snake_top_3, "setBackgroundResource", segmentDrawable(playing, 2, head));
-                  v.setInt(R.id.snake_top_4, "setBackgroundResource", segmentDrawable(playing, 3, head));
-
-                  v.setInt(R.id.snake_right_1, "setBackgroundResource", segmentDrawable(playing, 4, head));
-                  v.setInt(R.id.snake_right_2, "setBackgroundResource", segmentDrawable(playing, 5, head));
-
-                  v.setInt(R.id.snake_bot_4, "setBackgroundResource", segmentDrawable(playing, 6, head));
-                  v.setInt(R.id.snake_bot_3, "setBackgroundResource", segmentDrawable(playing, 7, head));
-                  v.setInt(R.id.snake_bot_2, "setBackgroundResource", segmentDrawable(playing, 8, head));
-                  v.setInt(R.id.snake_bot_1, "setBackgroundResource", segmentDrawable(playing, 9, head));
-
-                  v.setInt(R.id.snake_left_2, "setBackgroundResource", segmentDrawable(playing, 10, head));
-                  v.setInt(R.id.snake_left_1, "setBackgroundResource", segmentDrawable(playing, 11, head));
+                  int borderRes = playing
+                          ? NEON_BORDERS[Math.abs(neonFrame) % NEON_BORDERS.length]
+                          : R.drawable.amoled_bar_bg;
+                  v.setInt(R.id.vfy_root_bar, "setBackgroundResource", borderRes);
 
                   v.setInt(
                           R.id.iv_vfy_dot,
@@ -1150,16 +948,16 @@ jobs:
               private boolean isPrepared = false;
               private String currentArtistName = "Original Queue";
               private int searchToken = 0;
-              private int snakeStep = 0;
+              private int neonFrame = 0;
 
-              private final Runnable snakeTicker = new Runnable() {
+              private final Runnable neonTicker = new Runnable() {
                   @Override
                   public void run() {
                       if (isPlaying) {
-                          snakeStep = (snakeStep + 1) % 12;
+                          neonFrame = (neonFrame + 1) % 6;
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this, true, false, SHARED_QUEUE.size(), snakeStep);
-                          mainHandler.postDelayed(this, 180L);
+                                  ProSongService.this, true, false, SHARED_QUEUE.size(), neonFrame);
+                          mainHandler.postDelayed(this, 160L);
                       } else {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
@@ -1167,14 +965,14 @@ jobs:
                   }
               };
 
-              private void startSnakeLoop() {
-                  mainHandler.removeCallbacks(snakeTicker);
-                  mainHandler.post(snakeTicker);
+              private void startNeonLoop() {
+                  mainHandler.removeCallbacks(neonTicker);
+                  mainHandler.post(neonTicker);
               }
 
-              private void stopSnakeLoop() {
-                  mainHandler.removeCallbacks(snakeTicker);
-                  snakeStep = 0;
+              private void stopNeonLoop() {
+                  mainHandler.removeCallbacks(neonTicker);
+                  neonFrame = 0;
                   ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
               }
 
@@ -1275,7 +1073,7 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      stopSnakeLoop();
+                      stopNeonLoop();
                       enterForeground(SHARED_SONG_NAME, "Paused");
                   } else {
                       if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
@@ -1283,7 +1081,7 @@ jobs:
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              startSnakeLoop();
+                              startNeonLoop();
                               enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
                               return;
                           } catch (Exception ignored) {}
@@ -1379,7 +1177,7 @@ jobs:
                       playedRandomIndices.clear();
 
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
-                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), snakeStep);
+                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), neonFrame);
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
@@ -1393,7 +1191,7 @@ jobs:
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          stopSnakeLoop();
+                          stopNeonLoop();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false, 0, 0);
                           enterForeground(seedQuery, "No original songs found");
                       }
@@ -1433,7 +1231,7 @@ jobs:
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
                       fetchOriginalBatch(rq, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
-                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), snakeStep);
+                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), neonFrame);
                           enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
                       }
                   }
@@ -1528,7 +1326,7 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              startSnakeLoop();
+                              startNeonLoop();
                               enterForeground(SHARED_SONG_NAME, "Playing • " + currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
@@ -1538,7 +1336,7 @@ jobs:
                                   playSequentialNextTrack();
                               } else {
                                   releaseWake();
-                                  stopSnakeLoop();
+                                  stopNeonLoop();
                                   enterForeground(SHARED_SONG_NAME, "Play error");
                               }
                               return true;
@@ -1547,7 +1345,7 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          stopSnakeLoop();
+                          stopNeonLoop();
                           enterForeground(SHARED_SONG_NAME, "Play error");
                       }
                   });
@@ -1555,7 +1353,7 @@ jobs:
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(snakeTicker);
+                  mainHandler.removeCallbacks(neonTicker);
                   releaseWake();
                   try { netPool.shutdownNow(); } catch (Exception ignored) {}
                   if (mp != null) {
@@ -1632,5 +1430,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-rounded-glossy-snake-widget-apk
+          name: vidofy-neon-border-no-vis-apk
           path: android/app/build/outputs/apk/debug/*.apk
