@@ -1,4 +1,4 @@
-name: Build Vidofy Glowing Visualizer Widget APK
+name: Build Vidofy Neon Border Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glowing Visualizer + VFy Dot + Next/Random/Prev/Mic/List Widget
+      - name: Inject Animated Neon Border + Visible List Button + All VFy Widget Features
         run: |
           python3 - << 'PY'
           import os
@@ -68,7 +68,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="340dp"
+              android:minWidth="320dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -81,6 +81,42 @@ jobs:
               <solid android:color="#000000" />
               <corners android:radius="20dp" />
               <stroke android:width="1.5dp" android:color="#1E2230" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2dp" android:color="#38BDF8" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2dp" android:color="#22C55E" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2dp" android:color="#A855F7" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#000000" />
+              <corners android:radius="20dp" />
+              <stroke android:width="2dp" android:color="#EC4899" />
           </shape>
           """)
 
@@ -138,7 +174,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0E17" />
-              <corners android:radius="14dp" />
+              <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
@@ -147,7 +183,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#16A34A" />
-              <corners android:radius="14dp" />
+              <corners android:radius="13dp" />
               <stroke android:width="2dp" android:color="#BBF7D0" />
           </shape>
           """)
@@ -156,7 +192,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0C12" />
-              <corners android:radius="14dp" />
+              <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#272B3B" />
           </shape>
           """)
@@ -165,7 +201,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1D4ED8" />
-              <corners android:radius="15dp" />
+              <corners android:radius="14dp" />
               <stroke android:width="1.5dp" android:color="#60A5FA" />
           </shape>
           """)
@@ -179,39 +215,39 @@ jobs:
               android:background="@drawable/amoled_bar_bg"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingLeft="8dp"
-              android:paddingRight="8dp"
-              android:paddingTop="8dp"
-              android:paddingBottom="8dp">
+              android:paddingLeft="6dp"
+              android:paddingRight="6dp"
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp">
 
               <LinearLayout
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="7dp"
-                  android:paddingRight="7dp">
+                  android:paddingLeft="6dp"
+                  android:paddingRight="6dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.05"
+                      android:letterSpacing="0.04"
                       android:singleLine="true"
                       android:text="VFy"
                       android:textColor="#FFFFFF"
-                      android:textSize="13sp"
+                      android:textSize="12sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
-                      android:layout_width="8dp"
-                      android:layout_height="8dp"
-                      android:layout_marginStart="4dp"
-                      android:layout_marginEnd="5dp"
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginStart="3dp"
+                      android:layout_marginEnd="4dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Playback Status Dot" />
 
@@ -222,115 +258,115 @@ jobs:
                       android:singleLine="true"
                       android:text="0/100"
                       android:textColor="#94A3B8"
-                      android:textSize="10sp"
+                      android:textSize="9sp"
                       android:textStyle="bold" />
               </LinearLayout>
 
               <LinearLayout
                   android:id="@+id/vfy_vis_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center"
                   android:orientation="horizontal"
-                  android:paddingLeft="6dp"
-                  android:paddingRight="6dp">
+                  android:paddingLeft="5dp"
+                  android:paddingRight="5dp">
 
                   <ImageView
                       android:id="@+id/iv_vis_1"
-                      android:layout_width="4dp"
-                      android:layout_height="14dp"
-                      android:layout_marginEnd="3dp"
+                      android:layout_width="3dp"
+                      android:layout_height="13dp"
+                      android:layout_marginEnd="2dp"
                       android:background="@drawable/vis_bar_off"
                       android:contentDescription="Visualizer Bar 1" />
 
                   <ImageView
                       android:id="@+id/iv_vis_2"
-                      android:layout_width="4dp"
-                      android:layout_height="22dp"
-                      android:layout_marginEnd="3dp"
+                      android:layout_width="3dp"
+                      android:layout_height="20dp"
+                      android:layout_marginEnd="2dp"
                       android:background="@drawable/vis_bar_off"
                       android:contentDescription="Visualizer Bar 2" />
 
                   <ImageView
                       android:id="@+id/iv_vis_3"
-                      android:layout_width="4dp"
-                      android:layout_height="26dp"
-                      android:layout_marginEnd="3dp"
+                      android:layout_width="3dp"
+                      android:layout_height="24dp"
+                      android:layout_marginEnd="2dp"
                       android:background="@drawable/vis_bar_off"
                       android:contentDescription="Visualizer Bar 3" />
 
                   <ImageView
                       android:id="@+id/iv_vis_4"
-                      android:layout_width="4dp"
-                      android:layout_height="16dp"
+                      android:layout_width="3dp"
+                      android:layout_height="15dp"
                       android:background="@drawable/vis_bar_off"
                       android:contentDescription="Visualizer Bar 4" />
               </LinearLayout>
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="3dp"
                   android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
+                  android:layout_marginEnd="3dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="3dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
-                  android:padding="9dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
+                  android:layout_marginEnd="3dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Next Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
 
               <ImageButton
                   android:id="@+id/btn_random_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
+                  android:layout_marginEnd="3dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Random Next Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_rotate" />
 
               <ImageButton
                   android:id="@+id/btn_list"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Song Queue Dropdown"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
@@ -715,6 +751,13 @@ jobs:
               private static int queueCount = 0;
               private static int visFrame = 0;
 
+              private static final int[] NEON_BORDERS = new int[]{
+                      R.drawable.amoled_bar_neon_1,
+                      R.drawable.amoled_bar_neon_2,
+                      R.drawable.amoled_bar_neon_3,
+                      R.drawable.amoled_bar_neon_4
+              };
+
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
@@ -798,6 +841,12 @@ jobs:
 
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
+
+                  int borderRes = playing
+                          ? NEON_BORDERS[Math.abs(visFrame) % NEON_BORDERS.length]
+                          : R.drawable.amoled_bar_bg;
+                  v.setInt(R.id.vfy_root_bar, "setBackgroundResource", borderRes);
+
                   v.setInt(
                           R.id.iv_vfy_dot,
                           "setBackgroundResource",
@@ -966,10 +1015,10 @@ jobs:
                   @Override
                   public void run() {
                       if (isPlaying) {
-                          visFrame = (visFrame + 1) % 6;
+                          visFrame = (visFrame + 1) % 8;
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, true, false, SHARED_QUEUE.size(), visFrame);
-                          mainHandler.postDelayed(this, 180L);
+                          mainHandler.postDelayed(this, 220L);
                       } else {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
@@ -1441,5 +1490,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-glowing-visualizer-widget-apk
+          name: vidofy-neon-border-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
