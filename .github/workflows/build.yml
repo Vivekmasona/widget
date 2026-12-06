@@ -1,4 +1,4 @@
-name: Build Vidofy Neon Border Widget APK
+name: Build Vidofy Notification-Fixed Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Animated Neon Border + Visible List Button + All VFy Widget Features
+      - name: Inject Visualizer-Free Neon Border + Fixed Notification Widget
         run: |
           python3 - << 'PY'
           import os
@@ -68,7 +68,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="320dp"
+              android:minWidth="310dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -144,32 +144,6 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vis_bar_off.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#111827" />
-              <corners android:radius="3dp" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/vis_bar_glow_cyan.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#38BDF8" />
-              <corners android:radius="3dp" />
-              <stroke android:width="1dp" android:color="#BAE6FD" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/vis_bar_glow_green.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#22C55E" />
-              <corners android:radius="3dp" />
-              <stroke android:width="1dp" android:color="#BBF7D0" />
-          </shape>
-          """)
-
           write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -216,21 +190,21 @@ jobs:
               android:background="@drawable/amoled_bar_bg"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingLeft="6dp"
-              android:paddingRight="6dp"
-              android:paddingTop="7dp"
-              android:paddingBottom="7dp">
+              android:paddingLeft="8dp"
+              android:paddingRight="8dp"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp">
 
               <LinearLayout
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="4dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="6dp"
-                  android:paddingRight="6dp">
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
@@ -240,15 +214,15 @@ jobs:
                       android:singleLine="true"
                       android:text="VFy"
                       android:textColor="#FFFFFF"
-                      android:textSize="12sp"
+                      android:textSize="13sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
-                      android:layout_width="7dp"
-                      android:layout_height="7dp"
-                      android:layout_marginStart="3dp"
-                      android:layout_marginEnd="4dp"
+                      android:layout_width="8dp"
+                      android:layout_height="8dp"
+                      android:layout_marginStart="4dp"
+                      android:layout_marginEnd="5dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Playback Status Dot" />
 
@@ -259,80 +233,37 @@ jobs:
                       android:singleLine="true"
                       android:text="0/100"
                       android:textColor="#94A3B8"
-                      android:textSize="9sp"
+                      android:textSize="10sp"
                       android:textStyle="bold" />
-              </LinearLayout>
-
-              <LinearLayout
-                  android:id="@+id/vfy_vis_box"
-                  android:layout_width="wrap_content"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/vfy_logo_badge"
-                  android:gravity="center"
-                  android:orientation="horizontal"
-                  android:paddingLeft="5dp"
-                  android:paddingRight="5dp">
-
-                  <ImageView
-                      android:id="@+id/iv_vis_1"
-                      android:layout_width="3dp"
-                      android:layout_height="13dp"
-                      android:layout_marginEnd="2dp"
-                      android:background="@drawable/vis_bar_off"
-                      android:contentDescription="Visualizer Bar 1" />
-
-                  <ImageView
-                      android:id="@+id/iv_vis_2"
-                      android:layout_width="3dp"
-                      android:layout_height="20dp"
-                      android:layout_marginEnd="2dp"
-                      android:background="@drawable/vis_bar_off"
-                      android:contentDescription="Visualizer Bar 2" />
-
-                  <ImageView
-                      android:id="@+id/iv_vis_3"
-                      android:layout_width="3dp"
-                      android:layout_height="24dp"
-                      android:layout_marginEnd="2dp"
-                      android:background="@drawable/vis_bar_off"
-                      android:contentDescription="Visualizer Bar 3" />
-
-                  <ImageView
-                      android:id="@+id/iv_vis_4"
-                      android:layout_width="3dp"
-                      android:layout_height="15dp"
-                      android:background="@drawable/vis_bar_off"
-                      android:contentDescription="Visualizer Bar 4" />
               </LinearLayout>
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="3dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
-                  android:layout_marginEnd="3dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="3dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
                   android:padding="8dp"
@@ -341,33 +272,33 @@ jobs:
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
-                  android:layout_marginEnd="3dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Next Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
 
               <ImageButton
                   android:id="@+id/btn_random_next"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
-                  android:layout_marginEnd="3dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Random Next Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_rotate" />
 
               <ImageButton
                   android:id="@+id/btn_list"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Song Queue Dropdown"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
@@ -603,6 +534,7 @@ jobs:
           public class MicTriggerActivity extends Activity {
 
               private static final int REQ_MIC = 901;
+              private static final int REQ_NOTIF = 902;
               private SpeechRecognizer sr;
 
               @Override
@@ -610,6 +542,16 @@ jobs:
                   super.onCreate(savedInstanceState);
                   ProSongWidgetProvider.pushMicGreen(this, true);
 
+                  if (Build.VERSION.SDK_INT >= 33 &&
+                          checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                      return;
+                  }
+
+                  checkMicAndStart();
+              }
+
+              private void checkMicAndStart() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                           checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                       requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
@@ -621,7 +563,9 @@ jobs:
               @Override
               public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_MIC) {
+                  if (requestCode == REQ_NOTIF) {
+                      checkMicAndStart();
+                  } else if (requestCode == REQ_MIC) {
                       if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                           beginListening();
                       } else {
@@ -750,7 +694,7 @@ jobs:
               private static boolean playing = false;
               private static boolean micGreen = false;
               private static int queueCount = 0;
-              private static int visFrame = 0;
+              private static int borderFrame = 0;
 
               private static final int[] NEON_BORDERS = new int[]{
                       R.drawable.amoled_bar_neon_1,
@@ -815,7 +759,7 @@ jobs:
                   playing = isPlaying;
                   micGreen = isMicGreen;
                   queueCount = Math.max(0, count);
-                  visFrame = frame;
+                  borderFrame = frame;
                   refreshAll(ctx);
               }
 
@@ -832,19 +776,11 @@ jobs:
                   }
               }
 
-              private static int barBg(boolean isPlaying, int step, int phase) {
-                  if (!isPlaying) return R.drawable.vis_bar_off;
-                  int m = (step + phase) % 3;
-                  if (m == 0) return R.drawable.vis_bar_glow_green;
-                  if (m == 1) return R.drawable.vis_bar_glow_cyan;
-                  return R.drawable.vis_bar_off;
-              }
-
               private static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
 
                   int borderRes = playing
-                          ? NEON_BORDERS[Math.abs(visFrame) % NEON_BORDERS.length]
+                          ? NEON_BORDERS[Math.abs(borderFrame) % NEON_BORDERS.length]
                           : R.drawable.amoled_bar_bg;
                   v.setInt(R.id.vfy_root_bar, "setBackgroundResource", borderRes);
 
@@ -854,11 +790,6 @@ jobs:
                           playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
                   );
                   v.setTextViewText(R.id.tv_song_count, queueCount + "/100");
-
-                  v.setInt(R.id.iv_vis_1, "setBackgroundResource", barBg(playing, 0, visFrame));
-                  v.setInt(R.id.iv_vis_2, "setBackgroundResource", barBg(playing, 1, visFrame));
-                  v.setInt(R.id.iv_vis_3, "setBackgroundResource", barBg(playing, 2, visFrame));
-                  v.setInt(R.id.iv_vis_4, "setBackgroundResource", barBg(playing, 3, visFrame));
 
                   v.setInt(
                           R.id.btn_mic,
@@ -917,9 +848,11 @@ jobs:
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
+          import android.app.PendingIntent;
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.pm.ServiceInfo;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
@@ -928,6 +861,7 @@ jobs:
           import android.os.Looper;
           import android.os.PowerManager;
           import androidx.core.app.NotificationCompat;
+          import androidx.core.app.NotificationManagerCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
@@ -949,7 +883,7 @@ jobs:
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String CH_ID = "vidofy_song_fg_ch";
+              private static final String CH_ID = "vidofy_song_fg_ch_v2";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1008,18 +942,18 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private String currentArtistName = "Original Queue";
+              private String currentArtistName = "Developer Vivek Masona";
               private int searchToken = 0;
-              private int visFrame = 0;
+              private int borderFrame = 0;
 
-              private final Runnable visTicker = new Runnable() {
+              private final Runnable borderTicker = new Runnable() {
                   @Override
                   public void run() {
                       if (isPlaying) {
-                          visFrame = (visFrame + 1) % 8;
+                          borderFrame = (borderFrame + 1) % 8;
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this, true, false, SHARED_QUEUE.size(), visFrame);
-                          mainHandler.postDelayed(this, 220L);
+                                  ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                          mainHandler.postDelayed(this, 240L);
                       } else {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
@@ -1027,14 +961,14 @@ jobs:
                   }
               };
 
-              private void startVisLoop() {
-                  mainHandler.removeCallbacks(visTicker);
-                  mainHandler.post(visTicker);
+              private void startBorderLoop() {
+                  mainHandler.removeCallbacks(borderTicker);
+                  mainHandler.post(borderTicker);
               }
 
-              private void stopVisLoop() {
-                  mainHandler.removeCallbacks(visTicker);
-                  visFrame = 0;
+              private void stopBorderLoop() {
+                  mainHandler.removeCallbacks(borderTicker);
+                  borderFrame = 0;
                   ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
               }
 
@@ -1042,7 +976,7 @@ jobs:
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Ready");
+                  enterForeground("VFy", "Developer Vivek Masona");
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -1061,21 +995,58 @@ jobs:
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy Original Playback", NotificationManager.IMPORTANCE_LOW);
+                              CH_ID, "VFy Playback Notification", NotificationManager.IMPORTANCE_DEFAULT);
+                      ch.setDescription("Active song playback controls and status");
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
               }
 
+              private PendingIntent makeServiceActionPendingIntent(String action, int reqCode) {
+                  Intent i = new Intent(this, ProSongService.class);
+                  i.setAction(action);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      return PendingIntent.getForegroundService(this, reqCode, i, flags);
+                  }
+                  return PendingIntent.getService(this, reqCode, i, flags);
+              }
+
               private void enterForeground(String title, String status) {
                   try {
+                      createChannel();
+                      PendingIntent playPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 911);
+                      PendingIntent nextPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 912);
+
                       Notification n = new NotificationCompat.Builder(this, CH_ID)
                               .setContentTitle(title)
                               .setContentText(status)
                               .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                              .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+                              .setOnlyAlertOnce(true)
                               .setOngoing(true)
+                              .addAction(
+                                      isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                                      isPlaying ? "Pause" : "Play",
+                                      playPi
+                              )
+                              .addAction(android.R.drawable.ic_media_next, "Next", nextPi)
                               .build();
-                      startForeground(NOTIF_ID, n);
+
+                      if (Build.VERSION.SDK_INT >= 34) {
+                          startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                      } else {
+                          startForeground(NOTIF_ID, n);
+                      }
+
+                      try {
+                          NotificationManagerCompat.from(this).notify(NOTIF_ID, n);
+                      } catch (SecurityException ignored) {
+                      }
                   } catch (Exception ignored) {
                   }
               }
@@ -1100,7 +1071,7 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentArtistName : "Active");
+                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentArtistName : "Developer Vivek Masona");
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
@@ -1135,15 +1106,15 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      stopVisLoop();
-                      enterForeground(SHARED_SONG_NAME, "Paused");
+                      stopBorderLoop();
+                      enterForeground(SHARED_SONG_NAME, "Paused • Developer Vivek Masona");
                   } else {
                       if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                           try {
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              startVisLoop();
+                              startBorderLoop();
                               enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
                               return;
                           } catch (Exception ignored) {}
@@ -1239,7 +1210,7 @@ jobs:
                       playedRandomIndices.clear();
 
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
-                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), visFrame);
+                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
@@ -1253,7 +1224,7 @@ jobs:
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          stopVisLoop();
+                          stopBorderLoop();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false, 0, 0);
                           enterForeground(seedQuery, "No original songs found");
                       }
@@ -1293,7 +1264,7 @@ jobs:
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
                       fetchOriginalBatch(rq, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
-                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), visFrame);
+                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                           enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
                       }
                   }
@@ -1388,7 +1359,7 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              startVisLoop();
+                              startBorderLoop();
                               enterForeground(SHARED_SONG_NAME, "Playing • " + currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
@@ -1398,7 +1369,7 @@ jobs:
                                   playSequentialNextTrack();
                               } else {
                                   releaseWake();
-                                  stopVisLoop();
+                                  stopBorderLoop();
                                   enterForeground(SHARED_SONG_NAME, "Play error");
                               }
                               return true;
@@ -1407,7 +1378,7 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          stopVisLoop();
+                          stopBorderLoop();
                           enterForeground(SHARED_SONG_NAME, "Play error");
                       }
                   });
@@ -1415,7 +1386,7 @@ jobs:
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(visTicker);
+                  mainHandler.removeCallbacks(borderTicker);
                   releaseWake();
                   try { netPool.shutdownNow(); } catch (Exception ignored) {}
                   if (mp != null) {
@@ -1440,6 +1411,7 @@ jobs:
               '<uses-permission android:name="android.permission.INTERNET" />',
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
               '<uses-permission android:name="android.permission.WAKE_LOCK" />'
@@ -1492,5 +1464,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-neon-border-widget-apk
+          name: vidofy-notif-fixed-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
