@@ -209,6 +209,7 @@ jobs:
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/vfy_root_bar"
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:layout_gravity="center"
@@ -1195,6 +1196,7 @@ jobs:
                           if (i != SHARED_INDEX) candidates.add(i);
                       }
                   }
+                  if (candidates.isEmpty()) return;
                   int nextIdx = candidates.get(random.nextInt(candidates.size()));
                   SHARED_INDEX = nextIdx;
                   playedRandomIndices.add(nextIdx);
