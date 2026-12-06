@@ -1,4 +1,4 @@
-name: Build Vidofy  Next + Random + Queue Widget APK
+name: Build Vidofy Random-Next & Queue-List Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject VFy Green Dot + Next + Random Next + Queue List Widget
+      - name: Inject VFy Green Dot + Count + Random Next + Queue Dropdown Widget
         run: |
           python3 - << 'PY'
           import os
@@ -68,7 +68,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="320dp"
+              android:minWidth="290dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -161,7 +161,7 @@ jobs:
               <LinearLayout
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="40dp"
+                  android:layout_height="42dp"
                   android:layout_marginEnd="6dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
@@ -177,15 +177,15 @@ jobs:
                       android:singleLine="true"
                       android:text="VFy"
                       android:textColor="#FFFFFF"
-                      android:textSize="13sp"
+                      android:textSize="14sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
                       android:layout_width="8dp"
                       android:layout_height="8dp"
-                      android:layout_marginStart="4dp"
-                      android:layout_marginEnd="5dp"
+                      android:layout_marginStart="5dp"
+                      android:layout_marginEnd="6dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Playback Status Dot" />
 
@@ -202,66 +202,55 @@ jobs:
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="38dp"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="8dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="8dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_width="44dp"
+                  android:layout_height="44dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
-                  android:padding="9dp"
+                  android:padding="10dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
 
               <ImageButton
-                  android:id="@+id/btn_next"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="5dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Next Song"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
-
-              <ImageButton
                   android:id="@+id/btn_random_next"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Random Next Song"
-                  android:padding="8dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_rotate" />
 
               <ImageButton
                   android:id="@+id/btn_list"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Song Queue Dropdown"
-                  android:padding="8dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
@@ -295,16 +284,6 @@ jobs:
                       android:textStyle="bold" />
 
                   <TextView
-                      android:id="@+id/tv_queue_dev"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:text="Developer: Vivek Masona"
-                      android:textColor="#38BDF8"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
-
-                  <TextView
                       android:id="@+id/tv_queue_now"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
@@ -326,7 +305,7 @@ jobs:
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="230dp"
+                      android:layout_height="240dp"
                       android:layout_marginTop="10dp"
                       android:divider="#1E2230"
                       android:dividerHeight="1dp" />
@@ -367,13 +346,11 @@ jobs:
                   int curIdx = ProSongService.getCurrentIndex();
 
                   TextView header = findViewById(R.id.tv_queue_header);
-                  TextView dev = findViewById(R.id.tv_queue_dev);
                   TextView now = findViewById(R.id.tv_queue_now);
                   Spinner dropdown = findViewById(R.id.sp_song_dropdown);
                   ListView listView = findViewById(R.id.lv_song_queue);
 
                   header.setText("VFy Original Queue (" + total + "/100)");
-                  dev.setText("Developer: Vivek Masona");
                   now.setText("Now: " + ProSongService.getCurrentSongName());
 
                   if (titles.isEmpty()) {
@@ -637,7 +614,6 @@ jobs:
               public static final String ACTION_MIC = "com.vidofy.widgetplay.CMD_MIC";
               public static final String ACTION_PREV = "com.vidofy.widgetplay.CMD_PREV";
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.CMD_PLAY_PAUSE";
-              public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
               public static final String ACTION_RANDOM_NEXT = "com.vidofy.widgetplay.CMD_RANDOM_NEXT";
               public static final String ACTION_OPEN_LIST = "com.vidofy.widgetplay.CMD_OPEN_LIST";
 
@@ -677,7 +653,6 @@ jobs:
                       }
                   } else if (ACTION_PREV.equals(act)
                           || ACTION_PLAY_PAUSE.equals(act)
-                          || ACTION_NEXT.equals(act)
                           || ACTION_RANDOM_NEXT.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
@@ -742,27 +717,23 @@ jobs:
 
                   v.setOnClickPendingIntent(
                           R.id.btn_mic,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_prev,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_play_pause,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
-                  );
-                  v.setOnClickPendingIntent(
-                          R.id.btn_next,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 4, makeBroadcast(ctx, ACTION_NEXT), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_random_next,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 5, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 4, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_list,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 6, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 5, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -893,7 +864,7 @@ jobs:
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
-                  mp.setOnCompletionListener(p -> playSequentialNextTrack());
+                  mp.setOnCompletionListener(p -> playRandomNextTrack());
               }
 
               private void createChannel() {
@@ -955,8 +926,6 @@ jobs:
                           }
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
-                      } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
-                          playSequentialNextTrack();
                       } else if (ProSongWidgetProvider.ACTION_RANDOM_NEXT.equals(act)) {
                           playRandomNextTrack();
                       } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
@@ -993,17 +962,6 @@ jobs:
                           buildRelatedOriginalQueue("arijit singh");
                       }
                   }
-              }
-
-              private void playSequentialNextTrack() {
-                  int size = SHARED_QUEUE.size();
-                  if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
-                      return;
-                  }
-                  SHARED_INDEX = (SHARED_INDEX + 1) % size;
-                  playedRandomIndices.add(SHARED_INDEX);
-                  playTrackAt(SHARED_INDEX);
               }
 
               private void playRandomNextTrack() {
@@ -1231,7 +1189,7 @@ jobs:
                               isPlaying = false;
                               isPrepared = false;
                               if (SHARED_QUEUE.size() > 1) {
-                                  playSequentialNextTrack();
+                                  playRandomNextTrack();
                               } else {
                                   releaseWake();
                                   ProSongWidgetProvider.pushState(ProSongService.this, false, false, SHARED_QUEUE.size());
@@ -1327,5 +1285,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-next-random-queue-widget-apk
+          name: vidofy-random-dropdown-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
