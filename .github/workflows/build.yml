@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Mast Style Mic + PlayPause Widget
+      - name: Inject Continuous Playback Mic + PlayPause Widget
         run: |
           python3 - << 'PY'
           import os
@@ -235,7 +235,11 @@ jobs:
                                   svc.setAction(ProSongService.ACTION_SEARCH_QUERY);
                                   svc.putExtra("query", query);
                                   try {
-                                      startService(svc);
+                                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                          MicTriggerActivity.this.startForegroundService(svc);
+                                      } else {
+                                          MicTriggerActivity.this.startService(svc);
+                                      }
                                   } catch (Exception ignored) {
                                   }
                               }
@@ -329,7 +333,11 @@ jobs:
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
-                          ctx.startService(svc);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              ctx.startForegroundService(svc);
+                          } else {
+                              ctx.startService(svc);
+                          }
                       } catch (Exception ignored) {
                       }
                   }
@@ -394,13 +402,20 @@ jobs:
           write(os.path.join(pkg_dir, "ProSongService.java"), """
           package com.vidofy.widgetplay;
 
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
           import android.app.Service;
+          import android.content.Context;
           import android.content.Intent;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
+          import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
           import android.os.Looper;
+          import android.os.PowerManager;
+          import androidx.core.app.NotificationCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
@@ -414,16 +429,29 @@ jobs:
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
+              private static final String CH_ID = "vidofy_song_fg_ch";
+              private static final int NOTIF_ID = 821;
 
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private MediaPlayer mp;
+              private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
               private String lastAudioUrl = "";
+              private String currentSongName = "Vidofy Song";
 
               @Override
               public void onCreate() {
                   super.onCreate();
+                  createChannel();
+                  enterForeground("Vidofy Song Player", "Ready");
+
+                  PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                  if (pm != null) {
+                      wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "vidofy:songWakeLock");
+                      wakeLock.setReferenceCounted(false);
+                  }
+
                   mp = new MediaPlayer();
                   mp.setAudioAttributes(new AudioAttributes.Builder()
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -431,12 +459,55 @@ jobs:
                           .build());
                   mp.setOnCompletionListener(p -> {
                       isPlaying = false;
+                      releaseWake();
                       ProSongWidgetProvider.pushState(this, false, false);
+                      enterForeground(currentSongName, "Completed");
                   });
+              }
+
+              private void createChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                              CH_ID, "Vidofy Song Playback", NotificationManager.IMPORTANCE_LOW);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+              }
+
+              private void enterForeground(String title, String status) {
+                  try {
+                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                              .setContentTitle(title)
+                              .setContentText(status)
+                              .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setOngoing(true)
+                              .build();
+                      startForeground(NOTIF_ID, n);
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void acquireWake() {
+                  try {
+                      if (wakeLock != null && !wakeLock.isHeld()) {
+                          wakeLock.acquire(4 * 60 * 60 * 1000L);
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void releaseWake() {
+                  try {
+                      if (wakeLock != null && wakeLock.isHeld()) {
+                          wakeLock.release();
+                      }
+                  } catch (Exception ignored) {
+                  }
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
+                  enterForeground(currentSongName, isPlaying ? "Playing" : "Active");
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
@@ -448,7 +519,7 @@ jobs:
                           togglePlayPause();
                       }
                   }
-                  return START_NOT_STICKY;
+                  return START_STICKY;
               }
 
               private void togglePlayPause() {
@@ -457,13 +528,17 @@ jobs:
                           if (mp != null && mp.isPlaying()) mp.pause();
                       } catch (Exception ignored) {}
                       isPlaying = false;
+                      releaseWake();
                       ProSongWidgetProvider.pushState(this, false, false);
+                      enterForeground(currentSongName, "Paused");
                   } else {
                       if (isPrepared && !lastAudioUrl.isEmpty()) {
                           try {
+                              acquireWake();
                               mp.start();
                               isPlaying = true;
                               ProSongWidgetProvider.pushState(this, true, false);
+                              enterForeground(currentSongName, "Playing");
                               return;
                           } catch (Exception ignored) {}
                       }
@@ -476,8 +551,11 @@ jobs:
               }
 
               private void searchAndPlay(String query) {
+                  currentSongName = query;
+                  enterForeground(currentSongName, "Searching...");
                   Executors.newSingleThreadExecutor().execute(() -> {
                       String audioUrl = "";
+                      String foundTitle = query;
                       try {
                           String encoded = URLEncoder.encode(query, "UTF-8");
                           URL url = new URL(SVN_SEARCH_API + encoded);
@@ -505,6 +583,7 @@ jobs:
                               if (results != null && results.length() > 0) {
                                   JSONObject first = results.optJSONObject(0);
                                   if (first != null) {
+                                      foundTitle = first.optString("name", first.optString("title", query));
                                       JSONArray dl = first.optJSONArray("downloadUrl");
                                       if (dl != null && dl.length() > 0) {
                                           JSONObject last = dl.optJSONObject(dl.length() - 1);
@@ -522,8 +601,11 @@ jobs:
                       } catch (Exception ignored) {
                       }
 
+                      currentSongName = foundTitle;
                       if (audioUrl.isEmpty()) {
+                          releaseWake();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          enterForeground(currentSongName, "Not found");
                           return;
                       }
 
@@ -536,6 +618,7 @@ jobs:
                   mainHandler.post(() -> {
                       try {
                           isPrepared = false;
+                          acquireWake();
                           mp.reset();
                           mp.setDataSource(url);
                           mp.setOnPreparedListener(player -> {
@@ -543,25 +626,31 @@ jobs:
                               player.start();
                               isPlaying = true;
                               ProSongWidgetProvider.pushState(ProSongService.this, true, false);
+                              enterForeground(currentSongName, "Playing");
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
                               isPrepared = false;
+                              releaseWake();
                               ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                              enterForeground(currentSongName, "Play error");
                               return true;
                           });
                           mp.prepareAsync();
                       } catch (Exception e) {
                           isPlaying = false;
+                          releaseWake();
                           ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          enterForeground(currentSongName, "Play error");
                       }
                   });
               }
 
               @Override
               public void onDestroy() {
+                  releaseWake();
                   if (mp != null) {
-                      mp.release();
+                      try { mp.release(); } catch (Exception ignored) {}
                       mp = null;
                   }
                   super.onDestroy();
@@ -581,7 +670,10 @@ jobs:
           for perm in [
               '<uses-permission android:name="android.permission.INTERNET" />',
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+              '<uses-permission android:name="android.permission.WAKE_LOCK" />'
           ]:
               if perm not in m:
                   m = m.replace("<application", perm + "\n    <application", 1)
@@ -596,7 +688,8 @@ jobs:
                   <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
-                      android:exported="false" />
+                      android:exported="false"
+                      android:foregroundServiceType="mediaPlayback" />
                   <receiver
                       android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
