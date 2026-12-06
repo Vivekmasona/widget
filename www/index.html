@@ -1,302 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real Call Flow</title>
+  <title>VFy Widget — How to Use & Add</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: #000000;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
     }
     .card {
-      width: 100%;
-      max-width: 340px;
-      background: #111116;
-      border: 1px solid #23232e;
+      background: #090c14;
+      border: 1.5px solid #1e2230;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .top-bar {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      text-align: center;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    h2 { font-size: 18px; font-weight: 600; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #000000;
+      border: 1.5px solid #2a3248;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .count-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #000000;
+      border: 1px solid #1e2230;
+      padding: 6px 10px;
       border-radius: 12px;
-      border: 1px solid #2e2e3d;
-      background: #09090d;
-      color: #ffffff;
-      font-size: 15px;
-      outline: none;
-      text-align: center;
     }
-    input:focus { border-color: #22c55e; }
-    .row { display: flex; gap: 10px; justify-content: center; }
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 12px 18px;
+    h1 { font-size: 18px; margin-bottom: 6px; }
+    h2 { font-size: 14px; color: #38bdf8; margin-bottom: 8px; }
+    p { font-size: 13px; color: #cbd5e1; }
+    .btn-add {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #60a5fa;
+      background: #1d4ed8;
+      color: #ffffff;
       font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add:active { transform: scale(0.99); }
+    .btn-sub {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #272b3b;
+      background: #000000;
+      color: #e2e8f0;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      flex: 1;
     }
-    .btn-call { background: #22c55e; color: #052e16; }
-    .btn-accept { background: #16a34a; color: #ffffff; }
-    .btn-end { background: #ef4444; color: #ffffff; }
-    .hidden { display: none; }
-    #status { font-size: 13px; color: #9ca3af; min-height: 20px; }
+    .status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #000000;
+      border: 1px solid #1e2230;
+      font-size: 12px;
+      color: #93c5fd;
+      display: none;
+    }
+    ul {
+      padding-left: 18px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    li { margin-bottom: 7px; }
+    .tag {
+      display: inline-block;
+      background: #111827;
+      border: 1px solid #2a3248;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 8px;
+    }
   </style>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h2>Direct Call</h2>
-    <input id="roomInput" type="text" value="vivek" placeholder="Default: vivek" autocomplete="off" />
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <div class="brand">
+          <span>VFy</span>
+          <span class="dot" title="Playing Indicator"></span>
+        </div>
+        <div class="count-pill">0/100 Original Queue</div>
+      </div>
 
-    <div id="idleBox" class="row">
-      <button id="callBtn" class="btn-call">Call</button>
+      <h1>VFy AMOLED Song Widget</h1>
+      <p>Home screen se hi original songs search karein, play/pause, next, random next aur queue list chalayein.</p>
+
+      <button class="btn-add" id="btnAddWidget" onclick="handleAddWidget()">
+        + Add Widget
+      </button>
+      <button class="btn-sub" onclick="copyWidgetSteps()">
+        Copy Quick Steps
+      </button>
+
+      <div class="status-box" id="statusBox"></div>
     </div>
 
-    <div id="incomingBox" class="row hidden">
-      <button id="acceptBtn" class="btn-accept">Accept</button>
-      <button id="rejectBtn" class="btn-end">Reject</button>
+    <div class="card">
+      <h2>Kaise Add Karein?</h2>
+      <ul>
+        <li>Sabse pehle <strong>VFy APK</strong> phone mein install karein.</li>
+        <li>Phone ke Home Screen par khali jagah ko <strong>Long Press</strong> karein aur <strong>Widgets</strong> par tap karein.</li>
+        <li><strong>VFy</strong> widget ko drag ya tap karke Home Screen par place karein.</li>
+        <li>Agar aap ye page VFy Capacitor app ke andar khol rahe hain, to upar <strong>+ Add Widget</strong> button native pin trigger karega; normal browser mein niche diye gaye controls ka guide follow karein.</li>
+      </ul>
     </div>
 
-    <div id="activeBox" class="row hidden">
-      <button id="endBtn" class="btn-end">End Call</button>
+    <div class="card">
+      <h2>Widget Controls & Features</h2>
+      <ul>
+        <li><span class="tag">VFy + Green Dot</span> Song play hote hi green dot glow karta hai; saath mein <strong>0/100</strong> queue count dikhta hai.</li>
+        <li><span class="tag">Mic</span> Tap karte hi green highlight hota hai aur bol kar original song search karta hai.</li>
+        <li><span class="tag">Prev</span> Pichhle track par jaane ke liye.</li>
+        <li><span class="tag">Play / Pause</span> Current song play ya pause karne ke liye.</li>
+        <li><span class="tag">Next</span> Queue mein agla original song chalane ke liye.</li>
+        <li><span class="tag">Random Next</span> Bina repeat hue random original song chalane ke liye.</li>
+        <li><span class="tag">List</span> Dropdown aur queue list kholne ke liye (jisme <strong>Developer: Vivek Masona</strong> show hota hai).</li>
+      </ul>
     </div>
-
-    <div id="status">Listening on: vivek</div>
   </div>
 
-  <audio id="remoteAudio" autoplay playsinline></audio>
-
   <script>
-    const DEFAULT_ROOM = "vivek";
+    const QUICK_STEPS =
+      "VFy Widget Kaise Lagayein: 1) VFy APK install karein 2) Home screen par long press -> Widgets -> VFy add karein 3) Mic se song bolein, Next / Random Next / List use karein.";
 
-    const roomInput = document.getElementById("roomInput");
-    const callBtn = document.getElementById("callBtn");
-    const acceptBtn = document.getElementById("acceptBtn");
-    const rejectBtn = document.getElementById("rejectBtn");
-    const endBtn = document.getElementById("endBtn");
-    const idleBox = document.getElementById("idleBox");
-    const incomingBox = document.getElementById("incomingBox");
-    const activeBox = document.getElementById("activeBox");
-    const statusEl = document.getElementById("status");
-    const remoteAudio = document.getElementById("remoteAudio");
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("room")) {
-      roomInput.value = params.get("room");
+    function showStatus(msg) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.textContent = msg;
     }
 
-    const rtcConfig = {
-      config: {
-        iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" }
-        ]
-      }
-    };
-
-    let listenerPeer = null;
-    let callerPeer = null;
-    let activeCall = null;
-    let pendingCall = null;
-    let localStream = null;
-    let currentState = "idle";
-
-    function getRoomName() {
-      return roomInput.value.trim() || DEFAULT_ROOM;
-    }
-
-    function targetPeerId(name) {
-      const clean = (name || DEFAULT_ROOM)
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]/g, "");
-      return "vfy_" + (clean || DEFAULT_ROOM);
-    }
-
-    function setUI(state) {
-      currentState = state;
-      idleBox.classList.toggle("hidden", state !== "idle");
-      incomingBox.classList.toggle("hidden", state !== "incoming");
-      activeBox.classList.toggle("hidden", state !== "active");
-      roomInput.disabled = state !== "idle";
-    }
-
-    async function getMic() {
-      if (localStream) return localStream;
-      localStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false
-      });
-      return localStream;
-    }
-
-    function stopStreamOnly() {
-      if (localStream) {
-        localStream.getTracks().forEach(t => t.stop());
-        localStream = null;
-      }
-    }
-
-    function resetCallState(msg) {
-      if (activeCall) {
-        try { activeCall.close(); } catch {}
-        activeCall = null;
-      }
-      pendingCall = null;
-      if (callerPeer) {
-        try { callerPeer.destroy(); } catch {}
-        callerPeer = null;
-      }
-      stopStreamOnly();
-      remoteAudio.srcObject = null;
-      setUI("idle");
-      statusEl.textContent = msg || `Listening on: ${getRoomName()}`;
-    }
-
-    function bindCallEvents(call) {
-      activeCall = call;
-      call.on("stream", (remoteStream) => {
-        remoteAudio.srcObject = remoteStream;
-        statusEl.textContent = `Connected (${getRoomName()}) — Baat ho rahi hai`;
-      });
-      call.on("close", () => {
-        resetCallState("Call ended");
-      });
-      call.on("error", (err) => {
-        resetCallState("Call error: " + err.message);
-      });
-    }
-
-    function bindIncomingListener() {
-      if (listenerPeer) {
-        try { listenerPeer.destroy(); } catch {}
-        listenerPeer = null;
-      }
-
-      const roomLabel = getRoomName();
-      const id = targetPeerId(roomLabel);
-      listenerPeer = new Peer(id, rtcConfig);
-
-      listenerPeer.on("open", () => {
-        if (currentState === "idle") {
-          statusEl.textContent = `Listening on: ${roomLabel}`;
-        }
-      });
-
-      listenerPeer.on("call", (incoming) => {
-        if (currentState !== "idle") {
-          try { incoming.close(); } catch {}
+    function handleAddWidget() {
+      // If hosted inside a Capacitor/Android bridge exposing requestPinWidget
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WidgetPin) {
+        try {
+          window.Capacitor.Plugins.WidgetPin.requestPinWidget();
+          showStatus("Android widget pin request bhej di gayi hai. Home screen prompt check karein.");
           return;
-        }
-        pendingCall = incoming;
-        setUI("incoming");
-        statusEl.textContent = `Incoming call on "${roomLabel}"...`;
-
-        incoming.on("close", () => {
-          if (currentState === "incoming" && pendingCall === incoming) {
-            resetCallState("Missed / Cancelled call");
-          }
-        });
-      });
-
-      listenerPeer.on("error", (err) => {
-        if (err.type === "unavailable-id") {
-          statusEl.textContent = `"${roomLabel}" busy/active • Calling mode ready`;
-        } else {
-          statusEl.textContent = "Listener note: " + err.type;
-        }
-      });
-    }
-
-    roomInput.addEventListener("input", () => {
-      if (currentState === "idle") {
-        bindIncomingListener();
+        } catch (e) {}
       }
-    });
 
-    async function triggerOutgoingCall() {
-      const roomLabel = getRoomName();
-      const destId = targetPeerId(roomLabel);
-      setUI("active");
-      statusEl.textContent = `Calling "${roomLabel}"...`;
+      if (window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.requestPinWidget === "function") {
+        try {
+          window.AndroidWidgetBridge.requestPinWidget();
+          showStatus("Widget pin prompt open kiya ja raha hai...");
+          return;
+        } catch (e) {}
+      }
 
-      try {
-        const stream = await getMic();
-        if (callerPeer) {
-          try { callerPeer.destroy(); } catch {}
-          callerPeer = null;
-        }
-
-        callerPeer = new Peer(undefined, rtcConfig);
-
-        callerPeer.on("open", () => {
-          const outgoing = callerPeer.call(destId, stream);
-          if (!outgoing) {
-            resetCallState("Call start nahi ho paya");
-            return;
-          }
-          bindCallEvents(outgoing);
-        });
-
-        callerPeer.on("error", (err) => {
-          if (err.type === "peer-unavailable") {
-            resetCallState(`"${roomLabel}" abhi offline hai (page open nahi hai)`);
-          } else {
-            resetCallState("Error: " + err.message);
-          }
-        });
-      } catch (err) {
-        resetCallState("Mic error: " + err.message);
+      // Standard mobile browser fallback
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (isAndroid) {
+        showStatus(
+          "Browser security ki wajah se web page seedha home screen widget add nahi kar sakta. " +
+          "VFy APK install karke Home Screen long-press -> Widgets se VFy widget add karein."
+        );
+      } else {
+        showStatus(
+          "Ye widget Android home screen ke liye hai. Android phone par APK install karke Widgets menu se VFy add karein."
+        );
       }
     }
 
-    callBtn.onclick = triggerOutgoingCall;
-
-    acceptBtn.onclick = async () => {
-      if (!pendingCall) return;
-      try {
-        const stream = await getMic();
-        const callToAnswer = pendingCall;
-        pendingCall = null;
-        setUI("active");
-        statusEl.textContent = "Connecting voice...";
-        callToAnswer.answer(stream);
-        bindCallEvents(callToAnswer);
-      } catch (err) {
-        resetCallState("Mic error: " + err.message);
+    function copyWidgetSteps() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(QUICK_STEPS)
+          .then(() => showStatus("Steps copy ho gaye hain."))
+          .catch(() => showStatus(QUICK_STEPS));
+      } else {
+        showStatus(QUICK_STEPS);
       }
-    };
-
-    rejectBtn.onclick = () => {
-      if (pendingCall) {
-        try { pendingCall.close(); } catch {}
-      }
-      resetCallState("Call rejected");
-    };
-
-    endBtn.onclick = () => {
-      resetCallState("Call ended");
-    };
-
-    bindIncomingListener();
-
-    if (params.get("autostart") === "1") {
-      setTimeout(() => triggerOutgoingCall(), 700);
     }
   </script>
 </body>
