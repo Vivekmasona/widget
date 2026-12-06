@@ -1,4 +1,4 @@
-name: Build Vidofy Random-Next & Queue-List Widget APK
+name: Build  Vidofy Random-Next & Queue-List Widget APK
 
 on:
   push:
