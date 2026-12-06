@@ -1,4 +1,4 @@
-name: Build Vidofy VFy Logo Widget APK
+name: Build Vidofy Random-Next & Queue-List Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject VFy Text Logo + Glowing Green Dot + AMOLED Square Controls
+      - name: Inject VFy Green Dot + Count + Random Next + Queue Dropdown Widget
         run: |
           python3 - << 'PY'
           import os
@@ -68,8 +68,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="260dp"
-              android:minHeight="68dp"
+              android:minWidth="290dp"
+              android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -153,86 +153,307 @@ jobs:
               android:background="@drawable/amoled_bar_bg"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingLeft="10dp"
-              android:paddingRight="10dp"
+              android:paddingLeft="8dp"
+              android:paddingRight="8dp"
               android:paddingTop="8dp"
               android:paddingBottom="8dp">
 
               <LinearLayout
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
-                  android:layout_height="44dp"
-                  android:layout_marginEnd="8dp"
+                  android:layout_height="42dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="10dp"
-                  android:paddingRight="10dp">
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.06"
+                      android:letterSpacing="0.05"
                       android:singleLine="true"
                       android:text="VFy"
                       android:textColor="#FFFFFF"
-                      android:textSize="15sp"
+                      android:textSize="14sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
-                      android:layout_width="9dp"
-                      android:layout_height="9dp"
-                      android:layout_marginStart="6dp"
+                      android:layout_width="8dp"
+                      android:layout_height="8dp"
+                      android:layout_marginStart="5dp"
+                      android:layout_marginEnd="6dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Playback Status Dot" />
+
+                  <TextView
+                      android:id="@+id/tv_song_count"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:singleLine="true"
+                      android:text="0/100"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
               </LinearLayout>
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="44dp"
-                  android:layout_height="44dp"
-                  android:layout_marginEnd="8dp"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="10dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:layout_marginEnd="8dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="10dp"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="48dp"
-                  android:layout_height="48dp"
-                  android:layout_marginEnd="8dp"
+                  android:layout_width="44dp"
+                  android:layout_height="44dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
-                  android:padding="11dp"
+                  android:padding="10dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
 
               <ImageButton
-                  android:id="@+id/btn_next"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
+                  android:id="@+id/btn_random_next"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Next Recommended Song"
-                  android:padding="10dp"
+                  android:contentDescription="Random Next Song"
+                  android:padding="9dp"
                   android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
+                  android:src="@android:drawable/ic_menu_rotate" />
+
+              <ImageButton
+                  android:id="@+id/btn_list"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Song Queue Dropdown"
+                  android:padding="9dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_sort_by_size" />
 
           </LinearLayout>
+          """)
+
+          write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#B3000000"
+              android:gravity="bottom|center_horizontal"
+              android:orientation="vertical"
+              android:padding="14dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:background="@drawable/amoled_bar_bg"
+                  android:orientation="vertical"
+                  android:padding="14dp">
+
+                  <TextView
+                      android:id="@+id/tv_queue_header"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:text="VFy Original Queue (0/100)"
+                      android:textColor="#FFFFFF"
+                      android:textSize="15sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_queue_now"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Tap dropdown or song to play"
+                      android:textColor="#94A3B8"
+                      android:textSize="12sp" />
+
+                  <Spinner
+                      android:id="@+id/sp_song_dropdown"
+                      android:layout_width="match_parent"
+                      android:layout_height="46dp"
+                      android:layout_marginTop="10dp"
+                      android:background="@drawable/vfy_logo_badge"
+                      android:padding="8dp" />
+
+                  <ListView
+                      android:id="@+id/lv_song_queue"
+                      android:layout_width="match_parent"
+                      android:layout_height="240dp"
+                      android:layout_marginTop="10dp"
+                      android:divider="#1E2230"
+                      android:dividerHeight="1dp" />
+
+              </LinearLayout>
+          </LinearLayout>
+          """)
+
+          write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.widget.AdapterView;
+          import android.widget.ArrayAdapter;
+          import android.widget.ListView;
+          import android.widget.Spinner;
+          import android.widget.TextView;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class SongQueueActivity extends Activity {
+
+              private boolean userDropdownSelect = false;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_song_queue);
+
+                  List<String> titles = ProSongService.getQueueTitlesSnapshot();
+                  int total = titles.size();
+                  int curIdx = ProSongService.getCurrentIndex();
+
+                  TextView header = findViewById(R.id.tv_queue_header);
+                  TextView now = findViewById(R.id.tv_queue_now);
+                  Spinner dropdown = findViewById(R.id.sp_song_dropdown);
+                  ListView listView = findViewById(R.id.lv_song_queue);
+
+                  header.setText("VFy Original Queue (" + total + "/100)");
+                  now.setText("Now: " + ProSongService.getCurrentSongName());
+
+                  if (titles.isEmpty()) {
+                      titles = new ArrayList<>();
+                      titles.add("No songs loaded yet - tap Mic or Play");
+                  }
+
+                  final List<String> displayList = titles;
+                  final int activeIndex = curIdx;
+
+                  ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                          this, android.R.layout.simple_spinner_item, displayList) {
+                      @Override
+                      public View getView(int position, View convertView, ViewGroup parent) {
+                          View view = super.getView(position, convertView, parent);
+                          if (view instanceof TextView) {
+                              ((TextView) view).setTextColor(Color.WHITE);
+                              ((TextView) view).setTextSize(13f);
+                              ((TextView) view).setSingleLine(true);
+                          }
+                          return view;
+                      }
+
+                      @Override
+                      public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                          View view = super.getDropDownView(position, convertView, parent);
+                          view.setBackgroundColor(Color.parseColor("#0B0E17"));
+                          if (view instanceof TextView) {
+                              TextView tv = (TextView) view;
+                              tv.setTextColor(position == activeIndex ? Color.parseColor("#22C55E") : Color.WHITE);
+                              tv.setTextSize(13f);
+                              tv.setPadding(24, 24, 24, 24);
+                          }
+                          return view;
+                      }
+                  };
+
+                  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                  dropdown.setAdapter(adapter);
+                  if (activeIndex >= 0 && activeIndex < displayList.size()) {
+                      dropdown.setSelection(activeIndex, false);
+                  }
+
+                  dropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                      @Override
+                      public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                          if (!userDropdownSelect) {
+                              userDropdownSelect = true;
+                              return;
+                          }
+                          if (ProSongService.getQueueSize() > 0) {
+                              playIndexAndClose(position);
+                          }
+                      }
+
+                      @Override
+                      public void onNothingSelected(AdapterView<?> parent) {}
+                  });
+
+                  ArrayAdapter<String> listAdapter = new ArrayAdapter<String>(
+                          this, android.R.layout.simple_list_item_1, displayList) {
+                      @Override
+                      public View getView(int position, View convertView, ViewGroup parent) {
+                          View view = super.getView(position, convertView, parent);
+                          view.setBackgroundColor(position == activeIndex
+                                  ? Color.parseColor("#111A2E") : Color.TRANSPARENT);
+                          if (view instanceof TextView) {
+                              TextView tv = (TextView) view;
+                              tv.setTextColor(position == activeIndex
+                                      ? Color.parseColor("#22C55E") : Color.parseColor("#E2E8F0"));
+                              tv.setTextSize(13f);
+                          }
+                          return view;
+                      }
+                  };
+
+                  listView.setAdapter(listAdapter);
+                  if (activeIndex >= 0 && activeIndex < displayList.size()) {
+                      listView.setSelection(activeIndex);
+                  }
+
+                  listView.setOnItemClickListener((parent, view, position, id) -> {
+                      if (ProSongService.getQueueSize() > 0) {
+                          playIndexAndClose(position);
+                      }
+                  });
+              }
+
+              private void playIndexAndClose(int index) {
+                  Intent svc = new Intent(this, ProSongService.class);
+                  svc.setAction(ProSongService.ACTION_PLAY_INDEX);
+                  svc.putExtra("index", index);
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(svc);
+                      } else {
+                          startService(svc);
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  finish();
+              }
+          }
           """)
 
           write(os.path.join(pkg_dir, "MicTriggerActivity.java"), """
@@ -258,7 +479,7 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  ProSongWidgetProvider.pushState(this, false, true);
+                  ProSongWidgetProvider.pushMicGreen(this, true);
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                           checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -275,7 +496,7 @@ jobs:
                       if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                           beginListening();
                       } else {
-                          ProSongWidgetProvider.pushState(this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(this, false);
                           finish();
                       }
                   }
@@ -283,7 +504,7 @@ jobs:
 
               private void beginListening() {
                   if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                      ProSongWidgetProvider.pushState(this, false, false);
+                      ProSongWidgetProvider.pushMicGreen(this, false);
                       finish();
                       return;
                   }
@@ -292,7 +513,7 @@ jobs:
                   sr.setRecognitionListener(new RecognitionListener() {
                       @Override
                       public void onReadyForSpeech(Bundle params) {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, true);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, true);
                       }
 
                       @Override
@@ -306,12 +527,12 @@ jobs:
 
                       @Override
                       public void onEndOfSpeech() {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, false);
                       }
 
                       @Override
                       public void onError(int error) {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, false);
                           cleanupAndFinish();
                       }
 
@@ -352,7 +573,7 @@ jobs:
                   try {
                       sr.startListening(ri);
                   } catch (Exception e) {
-                      ProSongWidgetProvider.pushState(this, false, false);
+                      ProSongWidgetProvider.pushMicGreen(this, false);
                       cleanupAndFinish();
                   }
               }
@@ -393,10 +614,12 @@ jobs:
               public static final String ACTION_MIC = "com.vidofy.widgetplay.CMD_MIC";
               public static final String ACTION_PREV = "com.vidofy.widgetplay.CMD_PREV";
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.CMD_PLAY_PAUSE";
-              public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
+              public static final String ACTION_RANDOM_NEXT = "com.vidofy.widgetplay.CMD_RANDOM_NEXT";
+              public static final String ACTION_OPEN_LIST = "com.vidofy.widgetplay.CMD_OPEN_LIST";
 
               private static boolean playing = false;
               private static boolean micGreen = false;
+              private static int queueCount = 0;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -421,9 +644,16 @@ jobs:
                           ctx.startActivity(ai);
                       } catch (Exception ignored) {
                       }
+                  } else if (ACTION_OPEN_LIST.equals(act)) {
+                      Intent li = new Intent(ctx, SongQueueActivity.class);
+                      li.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                      try {
+                          ctx.startActivity(li);
+                      } catch (Exception ignored) {
+                      }
                   } else if (ACTION_PREV.equals(act)
                           || ACTION_PLAY_PAUSE.equals(act)
-                          || ACTION_NEXT.equals(act)) {
+                          || ACTION_RANDOM_NEXT.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
@@ -437,9 +667,15 @@ jobs:
                   }
               }
 
-              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen) {
+              public static void pushMicGreen(Context ctx, boolean isMicGreen) {
+                  micGreen = isMicGreen;
+                  refreshAll(ctx);
+              }
+
+              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, int count) {
                   playing = isPlaying;
                   micGreen = isMicGreen;
+                  queueCount = Math.max(0, count);
                   refreshAll(ctx);
               }
 
@@ -463,6 +699,7 @@ jobs:
                           "setBackgroundResource",
                           playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
                   );
+                  v.setTextViewText(R.id.tv_song_count, queueCount + "/100");
                   v.setInt(
                           R.id.btn_mic,
                           "setBackgroundResource",
@@ -480,19 +717,23 @@ jobs:
 
                   v.setOnClickPendingIntent(
                           R.id.btn_mic,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_prev,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 2, makeBroadcast(ctx, ACTION_PREV), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_play_pause,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
+                          PendingIntent.getBroadcast(ctx, id * 40 + 3, makeBroadcast(ctx, ACTION_PLAY_PAUSE), flags)
                   );
                   v.setOnClickPendingIntent(
-                          R.id.btn_next,
-                          PendingIntent.getBroadcast(ctx, id * 30 + 4, makeBroadcast(ctx, ACTION_NEXT), flags)
+                          R.id.btn_random_next,
+                          PendingIntent.getBroadcast(ctx, id * 40 + 4, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_list,
+                          PendingIntent.getBroadcast(ctx, id * 40 + 5, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -534,6 +775,7 @@ jobs:
           import java.util.HashSet;
           import java.util.List;
           import java.util.Locale;
+          import java.util.Random;
           import java.util.Set;
           import java.util.concurrent.ExecutorService;
           import java.util.concurrent.Executors;
@@ -541,6 +783,7 @@ jobs:
           public class ProSongService extends Service {
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
+              public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String CH_ID = "vidofy_song_fg_ch";
               private static final int NOTIF_ID = 821;
@@ -566,17 +809,41 @@ jobs:
                   }
               }
 
+              private static final List<Track> SHARED_QUEUE = new ArrayList<>();
+              private static volatile int SHARED_INDEX = -1;
+              private static volatile String SHARED_SONG_NAME = "VFy";
+
+              public static synchronized int getQueueSize() {
+                  return SHARED_QUEUE.size();
+              }
+
+              public static synchronized int getCurrentIndex() {
+                  return SHARED_INDEX;
+              }
+
+              public static synchronized String getCurrentSongName() {
+                  return SHARED_SONG_NAME;
+              }
+
+              public static synchronized List<String> getQueueTitlesSnapshot() {
+                  List<String> out = new ArrayList<>();
+                  for (int i = 0; i < SHARED_QUEUE.size(); i++) {
+                      Track t = SHARED_QUEUE.get(i);
+                      out.add((i + 1) + ". " + t.title + " • " + t.artist);
+                  }
+                  return out;
+              }
+
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private final ExecutorService netPool = Executors.newSingleThreadExecutor();
-              private final List<Track> queue = new ArrayList<>();
               private final Set<String> seenKeys = new HashSet<>();
+              private final Set<Integer> playedRandomIndices = new HashSet<>();
+              private final Random random = new Random();
 
               private MediaPlayer mp;
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private int currentIndex = -1;
-              private String currentSongName = "VFy";
               private String currentArtistName = "Original Queue";
               private int searchToken = 0;
 
@@ -597,7 +864,7 @@ jobs:
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
-                  mp.setOnCompletionListener(p -> playNextTrack());
+                  mp.setOnCompletionListener(p -> playRandomNextTrack());
               }
 
               private void createChannel() {
@@ -642,7 +909,7 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(currentSongName, isPlaying ? "Playing • " + currentArtistName : "Active");
+                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentArtistName : "Active");
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
@@ -650,10 +917,17 @@ jobs:
                           if (q != null && !q.trim().isEmpty()) {
                               buildRelatedOriginalQueue(q.trim());
                           }
+                      } else if (ACTION_PLAY_INDEX.equals(act)) {
+                          int idx = intent.getIntExtra("index", -1);
+                          if (idx >= 0 && idx < SHARED_QUEUE.size()) {
+                              SHARED_INDEX = idx;
+                              playedRandomIndices.add(idx);
+                              playTrackAt(idx);
+                          }
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
-                      } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
-                          playNextTrack();
+                      } else if (ProSongWidgetProvider.ACTION_RANDOM_NEXT.equals(act)) {
+                          playRandomNextTrack();
                       } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
                           playPrevTrack();
                       }
@@ -668,44 +942,71 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      ProSongWidgetProvider.pushState(this, false, false);
-                      enterForeground(currentSongName, "Paused");
+                      ProSongWidgetProvider.pushState(this, false, false, SHARED_QUEUE.size());
+                      enterForeground(SHARED_SONG_NAME, "Paused");
                   } else {
-                      if (isPrepared && currentIndex >= 0 && currentIndex < queue.size()) {
+                      if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                           try {
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              ProSongWidgetProvider.pushState(this, true, false);
-                              enterForeground(currentSongName, "Playing (" + (currentIndex + 1) + "/" + queue.size() + ")");
+                              ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size());
+                              enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
                               return;
                           } catch (Exception ignored) {}
                       }
-                      if (!queue.isEmpty()) {
-                          if (currentIndex < 0 || currentIndex >= queue.size()) currentIndex = 0;
-                          playTrackAt(currentIndex);
+                      if (!SHARED_QUEUE.isEmpty()) {
+                          if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
+                          playTrackAt(SHARED_INDEX);
                       } else {
                           buildRelatedOriginalQueue("arijit singh");
                       }
                   }
               }
 
-              private void playNextTrack() {
-                  if (queue.isEmpty()) {
+              private void playRandomNextTrack() {
+                  int size = SHARED_QUEUE.size();
+                  if (size == 0) {
                       buildRelatedOriginalQueue("arijit singh");
                       return;
                   }
-                  currentIndex = (currentIndex + 1) % queue.size();
-                  playTrackAt(currentIndex);
+                  if (size == 1) {
+                      SHARED_INDEX = 0;
+                      playTrackAt(0);
+                      return;
+                  }
+                  if (playedRandomIndices.size() >= size) {
+                      playedRandomIndices.clear();
+                      if (SHARED_INDEX >= 0) {
+                          playedRandomIndices.add(SHARED_INDEX);
+                      }
+                  }
+                  List<Integer> candidates = new ArrayList<>();
+                  for (int i = 0; i < size; i++) {
+                      if (i != SHARED_INDEX && !playedRandomIndices.contains(i)) {
+                          candidates.add(i);
+                      }
+                  }
+                  if (candidates.isEmpty()) {
+                      for (int i = 0; i < size; i++) {
+                          if (i != SHARED_INDEX) candidates.add(i);
+                      }
+                  }
+                  int nextIdx = candidates.get(random.nextInt(candidates.size()));
+                  SHARED_INDEX = nextIdx;
+                  playedRandomIndices.add(nextIdx);
+                  playTrackAt(nextIdx);
               }
 
               private void playPrevTrack() {
-                  if (queue.isEmpty()) {
+                  int size = SHARED_QUEUE.size();
+                  if (size == 0) {
                       buildRelatedOriginalQueue("arijit singh");
                       return;
                   }
-                  currentIndex = (currentIndex - 1 + queue.size()) % queue.size();
-                  playTrackAt(currentIndex);
+                  SHARED_INDEX = (SHARED_INDEX - 1 + size) % size;
+                  playedRandomIndices.add(SHARED_INDEX);
+                  playTrackAt(SHARED_INDEX);
               }
 
               private boolean isOriginalSong(String title, String artist) {
@@ -720,20 +1021,25 @@ jobs:
 
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
-                  currentSongName = seedQuery;
-                  enterForeground(currentSongName, "Finding original songs...");
+                  SHARED_SONG_NAME = seedQuery;
+                  enterForeground(SHARED_SONG_NAME, "Finding original songs...");
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
-                      queue.clear();
+                      synchronized (ProSongService.class) {
+                          SHARED_QUEUE.clear();
+                          SHARED_INDEX = -1;
+                      }
                       seenKeys.clear();
-                      currentIndex = -1;
+                      playedRandomIndices.clear();
 
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
+                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size());
 
-                      if (!queue.isEmpty() && token == searchToken) {
-                          currentIndex = 0;
-                          final Track first = queue.get(0);
+                      if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
+                          SHARED_INDEX = 0;
+                          playedRandomIndices.add(0);
+                          final Track first = SHARED_QUEUE.get(0);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
                                   playTrackAt(0);
@@ -742,7 +1048,7 @@ jobs:
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, 0);
                           enterForeground(seedQuery, "No original songs found");
                       }
                   });
@@ -778,10 +1084,11 @@ jobs:
                   recQueries.add("khesari lal yadav hit");
 
                   for (String rq : recQueries) {
-                      if (token != searchToken || queue.size() >= MAX_SONGS) break;
+                      if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
                       fetchOriginalBatch(rq, MAX_SONGS);
-                      if (token == searchToken && !queue.isEmpty()) {
-                          enterForeground(currentSongName, "Original queue: " + queue.size() + " songs");
+                      if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
+                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size());
+                          enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
                       }
                   }
               }
@@ -812,7 +1119,7 @@ jobs:
                           }
 
                           if (results != null) {
-                              for (int i = 0; i < results.length() && queue.size() < limit; i++) {
+                              for (int i = 0; i < results.length() && SHARED_QUEUE.size() < limit; i++) {
                                   JSONObject item = results.optJSONObject(i);
                                   if (item == null) continue;
 
@@ -844,7 +1151,11 @@ jobs:
                                   if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
                                       seenKeys.add(audioUrl);
                                       seenKeys.add(key);
-                                      queue.add(new Track(title, artist, audioUrl, key));
+                                      synchronized (ProSongService.class) {
+                                          if (SHARED_QUEUE.size() < limit) {
+                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, key));
+                                          }
+                                      }
                                   }
                               }
                           }
@@ -855,11 +1166,11 @@ jobs:
               }
 
               private void playTrackAt(int index) {
-                  if (index < 0 || index >= queue.size()) return;
-                  Track track = queue.get(index);
-                  currentSongName = track.title;
+                  if (index < 0 || index >= SHARED_QUEUE.size()) return;
+                  Track track = SHARED_QUEUE.get(index);
+                  SHARED_SONG_NAME = track.title;
                   currentArtistName = track.artist;
-                  enterForeground(currentSongName, "Loading (" + (index + 1) + "/" + queue.size() + ")");
+                  enterForeground(SHARED_SONG_NAME, "Loading (" + (index + 1) + "/" + SHARED_QUEUE.size() + ")");
 
                   mainHandler.post(() -> {
                       try {
@@ -871,19 +1182,18 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              ProSongWidgetProvider.pushState(ProSongService.this, true, false);
-                              enterForeground(currentSongName, "Playing • " + currentArtistName);
+                              ProSongWidgetProvider.pushState(ProSongService.this, true, false, SHARED_QUEUE.size());
+                              enterForeground(SHARED_SONG_NAME, "Playing • " + currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
                               isPrepared = false;
-                              if (queue.size() > 1) {
-                                  currentIndex = (index + 1) % queue.size();
-                                  playTrackAt(currentIndex);
+                              if (SHARED_QUEUE.size() > 1) {
+                                  playRandomNextTrack();
                               } else {
                                   releaseWake();
-                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false);
-                                  enterForeground(currentSongName, "Play error");
+                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false, SHARED_QUEUE.size());
+                                  enterForeground(SHARED_SONG_NAME, "Play error");
                               }
                               return true;
                           });
@@ -891,8 +1201,8 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false);
-                          enterForeground(currentSongName, "Play error");
+                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, SHARED_QUEUE.size());
+                          enterForeground(SHARED_SONG_NAME, "Play error");
                       }
                   });
               }
@@ -937,6 +1247,12 @@ jobs:
                       android:exported="false"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.SongQueueActivity"
+                      android:excludeFromRecents="true"
+                      android:exported="false"
+                      android:taskAffinity=""
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
                   <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
@@ -969,5 +1285,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-vfy-logo-widget-apk
+          name: vidofy-random-dropdown-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
