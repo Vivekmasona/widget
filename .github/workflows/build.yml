@@ -567,9 +567,12 @@ jobs:
                   if (activeIdx >= 0 && activeIdx < items.size()) {
                       lv.setSelection(activeIdx);
                   }
-                  lv.setOnItemClickListener((parent, view, position, id) -> {
-                      if (DemoPlayerActivity.getTotalCount() > 0) {
-                          playAt(position);
+                  lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                      @Override
+                      public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                          if (DemoPlayerActivity.getTotalCount() > 0) {
+                              playAt(position);
+                          }
                       }
                   });
               }
@@ -733,7 +736,7 @@ jobs:
                   } else if (ProSongWidgetProvider.ACT_PLAY.equals(act)) {
                       if (ProSongWidgetProvider.isPlaying) {
                           if (wv != null) wv.loadUrl("about:blank");
-                          ProSongWidgetProvider.refresh(this, false, n);
+                          ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, n);
                       } else {
                           playAt(SHARED_IDX >= 0 ? SHARED_IDX : 0);
                       }
@@ -750,51 +753,57 @@ jobs:
                           .trim();
               }
 
-              private void loadFromApiOnly(String query) {
-                  new Thread(() -> {
-                      List<Track> fetched = new ArrayList<>();
-                      try {
-                          String enc = URLEncoder.encode(query, "UTF-8");
-                          HttpURLConnection c = (HttpURLConnection) new URL("https://self-lac.vercel.app/v3-api?q=" + enc).openConnection();
-                          c.setConnectTimeout(8000);
-                          c.setReadTimeout(8000);
-                          BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
-                          StringBuilder sb = new StringBuilder();
-                          String line;
-                          while ((line = r.readLine()) != null) sb.append(line);
-                          r.close();
+              private void loadFromApiOnly(final String query) {
+                  new Thread(new Runnable() {
+                      @Override
+                      public void run() {
+                          List<Track> fetched = new ArrayList<>();
+                          try {
+                              String enc = URLEncoder.encode(query, "UTF-8");
+                              HttpURLConnection c = (HttpURLConnection) new URL("https://self-lac.vercel.app/v3-api?q=" + enc).openConnection();
+                              c.setConnectTimeout(8000);
+                              c.setReadTimeout(8000);
+                              BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
+                              StringBuilder sb = new StringBuilder();
+                              String line;
+                              while ((line = r.readLine()) != null) sb.append(line);
+                              r.close();
 
-                          JSONArray arr = new JSONObject(sb.toString()).optJSONArray("items");
-                          if (arr != null) {
-                              for (int i = 0; i < arr.length(); i++) {
-                                  JSONObject item = arr.optJSONObject(i);
-                                  if (item == null) continue;
-                                  JSONObject idObj = item.optJSONObject("id");
-                                  String vid = idObj != null ? idObj.optString("videoId", "").trim() : "";
-                                  if (vid.isEmpty()) continue;
-                                  JSONObject snip = item.optJSONObject("snippet");
-                                  String title = snip != null ? cleanTitle(snip.optString("title", "")) : "";
-                                  if (title.isEmpty()) title = vid;
-                                  fetched.add(new Track(vid, title));
+                              JSONArray arr = new JSONObject(sb.toString()).optJSONArray("items");
+                              if (arr != null) {
+                                  for (int i = 0; i < arr.length(); i++) {
+                                      JSONObject item = arr.optJSONObject(i);
+                                      if (item == null) continue;
+                                      JSONObject idObj = item.optJSONObject("id");
+                                      String vid = idObj != null ? idObj.optString("videoId", "").trim() : "";
+                                      if (vid.isEmpty()) continue;
+                                      JSONObject snip = item.optJSONObject("snippet");
+                                      String title = snip != null ? cleanTitle(snip.optString("title", "")) : "";
+                                      if (title.isEmpty()) title = vid;
+                                      fetched.add(new Track(vid, title));
+                                  }
                               }
-                          }
-                          c.disconnect();
-                      } catch (Exception ignored) {}
+                              c.disconnect();
+                          } catch (Exception ignored) {}
 
-                      synchronized (DemoPlayerActivity.class) {
-                          SHARED_TRACKS.clear();
-                          SHARED_TRACKS.addAll(fetched);
-                          SHARED_IDX = SHARED_TRACKS.isEmpty() ? -1 : 0;
+                          synchronized (DemoPlayerActivity.class) {
+                              SHARED_TRACKS.clear();
+                              SHARED_TRACKS.addAll(fetched);
+                              SHARED_IDX = SHARED_TRACKS.isEmpty() ? -1 : 0;
+                          }
+                          skipTries = 0;
+
+                          DemoPlayerActivity.this.runOnUiThread(new Runnable() {
+                              @Override
+                              public void run() {
+                                  int total = SHARED_TRACKS.size();
+                                  ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, total);
+                                  if (total > 0) {
+                                      playAt(0);
+                                  }
+                              }
+                          });
                       }
-                      skipTries = 0;
-
-                      runOnUiThread(() -> {
-                          int total = SHARED_TRACKS.size();
-                          ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, total);
-                          if (total > 0) {
-                              playAt(0);
-                          }
-                      });
                   }).start();
               }
 
@@ -828,33 +837,44 @@ jobs:
                           + "</script></body></html>";
 
                   wv.loadDataWithBaseURL("https://live-fm.vercel.app", html, "text/html", "UTF-8", null);
-                  ProSongWidgetProvider.refresh(this, true, n);
-                  h.postDelayed(this::enterPipSafe, 1800);
+                  ProSongWidgetProvider.refresh(DemoPlayerActivity.this, true, n);
+                  h.postDelayed(new Runnable() {
+                      @Override
+                      public void run() {
+                          enterPipSafe();
+                      }
+                  }, 1800);
               }
 
               public class YtBridge {
                   @JavascriptInterface
-                  public void onState(int state) {
-                      h.post(() -> {
-                          int n = SHARED_TRACKS.size();
-                          if (state == 0 && n > 0) {
-                              skipTries = 0;
-                              playAt((SHARED_IDX + 1) % n);
-                          } else if (state == 1) {
-                              ProSongWidgetProvider.refresh(DemoPlayerActivity.this, true, n);
-                          } else if (state == 2) {
-                              ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, n);
+                  public void onState(final int state) {
+                      h.post(new Runnable() {
+                          @Override
+                          public void run() {
+                              int n = SHARED_TRACKS.size();
+                              if (state == 0 && n > 0) {
+                                  skipTries = 0;
+                                  playAt((SHARED_IDX + 1) % n);
+                              } else if (state == 1) {
+                                  ProSongWidgetProvider.refresh(DemoPlayerActivity.this, true, n);
+                              } else if (state == 2) {
+                                  ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, n);
+                              }
                           }
                       });
                   }
 
                   @JavascriptInterface
-                  public void onEmbedError(int code) {
-                      h.post(() -> {
-                          int n = SHARED_TRACKS.size();
-                          if (n == 0 || skipTries >= n) return;
-                          skipTries++;
-                          playAt((SHARED_IDX + 1) % n);
+                  public void onEmbedError(final int code) {
+                      h.post(new Runnable() {
+                          @Override
+                          public void run() {
+                              int n = SHARED_TRACKS.size();
+                              if (n == 0 || skipTries >= n) return;
+                              skipTries++;
+                              playAt((SHARED_IDX + 1) % n);
+                          }
                       });
                   }
               }
@@ -866,7 +886,7 @@ jobs:
               }
 
               private void enterPipSafe() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !isInPictureInPictureMode()) {
+                  if (Build.VERSION.SDK_INT >= 26 && !isInPictureInPictureMode()) {
                       try {
                           PictureInPictureParams params = new PictureInPictureParams.Builder()
                                   .setAspectRatio(new Rational(16, 9))
@@ -880,7 +900,7 @@ jobs:
               @Override
               protected void onDestroy() {
                   h.removeCallbacksAndMessages(null);
-                  ProSongWidgetProvider.refresh(this, false, SHARED_TRACKS.size());
+                  ProSongWidgetProvider.refresh(DemoPlayerActivity.this, false, SHARED_TRACKS.size());
                   if (wv != null) {
                       try { wv.destroy(); } catch (Exception ignored) {}
                       wv = null;
@@ -944,3 +964,4 @@ jobs:
         with:
           name: vidofy-v3-pip-full-controls-apk
           path: android/app/build/outputs/apk/debug/*.apk
+ 
