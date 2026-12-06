@@ -1,4 +1,4 @@
-name: Build Vidofy AMOLED Square Song Widget APK
+name: Build Vidofy AMOLED Art + Controls Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject AMOLED Curved-Square Song Widget + Prev/Play/Next
+      - name: Inject AMOLED Art + Mic + Prev/Play/Next + Developer Vivek Masona Widget
         run: |
           python3 - << 'PY'
           import os
@@ -68,8 +68,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="220dp"
-              android:minHeight="68dp"
+              android:minWidth="260dp"
+              android:minHeight="84dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -81,6 +81,15 @@ jobs:
               <solid android:color="#000000" />
               <corners android:radius="20dp" />
               <stroke android:width="1.5dp" android:color="#1E2230" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/sq_art_box.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#090B10" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.5dp" android:color="#2E3448" />
           </shape>
           """)
 
@@ -127,55 +136,84 @@ jobs:
               android:layout_height="wrap_content"
               android:layout_gravity="center"
               android:background="@drawable/amoled_bar_bg"
-              android:gravity="center"
-              android:orientation="horizontal"
+              android:gravity="center_horizontal"
+              android:orientation="vertical"
               android:paddingLeft="10dp"
               android:paddingRight="10dp"
               android:paddingTop="8dp"
-              android:paddingBottom="8dp">
+              android:paddingBottom="6dp">
 
-              <ImageButton
-                  android:id="@+id/btn_mic"
-                  android:layout_width="44dp"
-                  android:layout_height="44dp"
-                  android:layout_marginEnd="8dp"
-                  android:background="@drawable/sq_mic_idle"
-                  android:contentDescription="Voice Search Original Song"
-                  android:padding="10dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_btn_speak_now" />
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
 
-              <ImageButton
-                  android:id="@+id/btn_prev"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:layout_marginEnd="8dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Previous Song"
-                  android:padding="10dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_previous" />
+                  <ImageButton
+                      android:id="@+id/btn_mic"
+                      android:layout_width="44dp"
+                      android:layout_height="44dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/sq_mic_idle"
+                      android:contentDescription="Voice Search Original Song"
+                      android:padding="10dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_btn_speak_now" />
 
-              <ImageButton
-                  android:id="@+id/btn_play_pause"
-                  android:layout_width="48dp"
-                  android:layout_height="48dp"
-                  android:layout_marginEnd="8dp"
-                  android:background="@drawable/sq_play_amoled"
-                  android:contentDescription="Play or Pause"
-                  android:padding="11dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_play" />
+                  <ImageView
+                      android:id="@+id/iv_song_art"
+                      android:layout_width="44dp"
+                      android:layout_height="44dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/sq_art_box"
+                      android:contentDescription="Song Artwork"
+                      android:padding="2dp"
+                      android:scaleType="centerCrop"
+                      android:src="@android:drawable/ic_menu_gallery" />
 
-              <ImageButton
-                  android:id="@+id/btn_next"
-                  android:layout_width="42dp"
-                  android:layout_height="42dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Next Recommended Song"
-                  android:padding="10dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
+                  <ImageButton
+                      android:id="@+id/btn_prev"
+                      android:layout_width="40dp"
+                      android:layout_height="40dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Previous Song"
+                      android:padding="10dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_previous" />
+
+                  <ImageButton
+                      android:id="@+id/btn_play_pause"
+                      android:layout_width="46dp"
+                      android:layout_height="46dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/sq_play_amoled"
+                      android:contentDescription="Play or Pause"
+                      android:padding="10dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_play" />
+
+                  <ImageButton
+                      android:id="@+id/btn_next"
+                      android:layout_width="40dp"
+                      android:layout_height="40dp"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Next Recommended Song"
+                      android:padding="10dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_next" />
+
+              </LinearLayout>
+
+              <TextView
+                  android:id="@+id/tv_dev_credit"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  android:singleLine="true"
+                  android:text="Developer Vivek Masona"
+                  android:textColor="#64748B"
+                  android:textSize="10sp" />
 
           </LinearLayout>
           """)
@@ -203,7 +241,7 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  ProSongWidgetProvider.pushState(this, false, true);
+                  ProSongWidgetProvider.pushMicGreen(this, true);
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                           checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -220,7 +258,7 @@ jobs:
                       if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                           beginListening();
                       } else {
-                          ProSongWidgetProvider.pushState(this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(this, false);
                           finish();
                       }
                   }
@@ -228,7 +266,7 @@ jobs:
 
               private void beginListening() {
                   if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-                      ProSongWidgetProvider.pushState(this, false, false);
+                      ProSongWidgetProvider.pushMicGreen(this, false);
                       finish();
                       return;
                   }
@@ -237,7 +275,7 @@ jobs:
                   sr.setRecognitionListener(new RecognitionListener() {
                       @Override
                       public void onReadyForSpeech(Bundle params) {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, true);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, true);
                       }
 
                       @Override
@@ -251,12 +289,12 @@ jobs:
 
                       @Override
                       public void onEndOfSpeech() {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, false);
                       }
 
                       @Override
                       public void onError(int error) {
-                          ProSongWidgetProvider.pushState(MicTriggerActivity.this, false, false);
+                          ProSongWidgetProvider.pushMicGreen(MicTriggerActivity.this, false);
                           cleanupAndFinish();
                       }
 
@@ -297,7 +335,7 @@ jobs:
                   try {
                       sr.startListening(ri);
                   } catch (Exception e) {
-                      ProSongWidgetProvider.pushState(this, false, false);
+                      ProSongWidgetProvider.pushMicGreen(this, false);
                       cleanupAndFinish();
                   }
               }
@@ -330,6 +368,13 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Bitmap;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.PorterDuff;
+          import android.graphics.PorterDuffXfermode;
+          import android.graphics.Rect;
+          import android.graphics.RectF;
           import android.os.Build;
           import android.widget.RemoteViews;
 
@@ -342,6 +387,7 @@ jobs:
 
               private static boolean playing = false;
               private static boolean micGreen = false;
+              private static Bitmap artBitmap = null;
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -382,10 +428,35 @@ jobs:
                   }
               }
 
-              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen) {
-                  playing = isPlaying;
+              public static void pushMicGreen(Context ctx, boolean isMicGreen) {
                   micGreen = isMicGreen;
                   refreshAll(ctx);
+              }
+
+              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, Bitmap rawArt) {
+                  playing = isPlaying;
+                  micGreen = isMicGreen;
+                  if (rawArt != null) {
+                      artBitmap = makeRoundedSquare(rawArt, 144, 24f);
+                  }
+                  refreshAll(ctx);
+              }
+
+              private static Bitmap makeRoundedSquare(Bitmap src, int size, float radiusPx) {
+                  try {
+                      Bitmap scaled = Bitmap.createScaledBitmap(src, size, size, true);
+                      Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                      Canvas canvas = new Canvas(out);
+                      Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                      Rect rect = new Rect(0, 0, size, size);
+                      RectF rectF = new RectF(rect);
+                      canvas.drawRoundRect(rectF, radiusPx, radiusPx, paint);
+                      paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
+                      canvas.drawBitmap(scaled, rect, rect, paint);
+                      return out;
+                  } catch (Exception e) {
+                      return src;
+                  }
               }
 
               private static void refreshAll(Context ctx) {
@@ -412,6 +483,12 @@ jobs:
                           R.id.btn_play_pause,
                           playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
                   );
+
+                  if (artBitmap != null && !artBitmap.isRecycled()) {
+                      v.setImageViewBitmap(R.id.iv_song_art, artBitmap);
+                  } else {
+                      v.setImageViewResource(R.id.iv_song_art, android.R.drawable.ic_menu_gallery);
+                  }
 
                   int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -455,6 +532,8 @@ jobs:
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
@@ -466,6 +545,7 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
+          import java.io.InputStream;
           import java.io.InputStreamReader;
           import java.net.HttpURLConnection;
           import java.net.URL;
@@ -496,12 +576,14 @@ jobs:
                   final String title;
                   final String artist;
                   final String url;
+                  final String imageUrl;
                   final String dedupKey;
 
-                  Track(String title, String artist, String url, String dedupKey) {
+                  Track(String title, String artist, String url, String imageUrl, String dedupKey) {
                       this.title = title;
                       this.artist = artist;
                       this.url = url;
+                      this.imageUrl = imageUrl;
                       this.dedupKey = dedupKey;
                   }
               }
@@ -518,6 +600,7 @@ jobs:
               private int currentIndex = -1;
               private String currentSongName = "Vidofy AMOLED";
               private String currentArtistName = "Original Queue";
+              private Bitmap currentArtBitmap = null;
               private int searchToken = 0;
 
               @Override
@@ -608,7 +691,7 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      ProSongWidgetProvider.pushState(this, false, false);
+                      ProSongWidgetProvider.pushState(this, false, false, currentArtBitmap);
                       enterForeground(currentSongName, "Paused");
                   } else {
                       if (isPrepared && currentIndex >= 0 && currentIndex < queue.size()) {
@@ -616,7 +699,7 @@ jobs:
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              ProSongWidgetProvider.pushState(this, true, false);
+                              ProSongWidgetProvider.pushState(this, true, false, currentArtBitmap);
                               enterForeground(currentSongName, "Playing (" + (currentIndex + 1) + "/" + queue.size() + ")");
                               return;
                           } catch (Exception ignored) {}
@@ -658,6 +741,48 @@ jobs:
                   return true;
               }
 
+              private String extractImageUrl(JSONObject item) {
+                  JSONArray imgs = item.optJSONArray("image");
+                  if (imgs != null && imgs.length() > 0) {
+                      for (int i = imgs.length() - 1; i >= 0; i--) {
+                          Object entry = imgs.opt(i);
+                          if (entry instanceof JSONObject) {
+                              String u = ((JSONObject) entry).optString("link",
+                                      ((JSONObject) entry).optString("url", "")).trim();
+                              if (!u.isEmpty()) return u;
+                          } else if (entry instanceof String) {
+                              String u = ((String) entry).trim();
+                              if (!u.isEmpty()) return u;
+                          }
+                      }
+                  }
+                  return item.optString("imageUrl", item.optString("thumbnail", "")).trim();
+              }
+
+              private Bitmap fetchBitmapSync(String imgUrl) {
+                  if (imgUrl == null || imgUrl.trim().isEmpty()) return null;
+                  HttpURLConnection conn = null;
+                  try {
+                      URL url = new URL(imgUrl.trim());
+                      conn = (HttpURLConnection) url.openConnection();
+                      conn.setConnectTimeout(6000);
+                      conn.setReadTimeout(6000);
+                      conn.setRequestMethod("GET");
+                      if (conn.getResponseCode() == 200) {
+                          InputStream is = conn.getInputStream();
+                          Bitmap bmp = BitmapFactory.decodeStream(is);
+                          is.close();
+                          return bmp;
+                      }
+                  } catch (Exception ignored) {
+                  } finally {
+                      if (conn != null) {
+                          try { conn.disconnect(); } catch (Exception ignored) {}
+                      }
+                  }
+                  return null;
+              }
+
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
                   currentSongName = seedQuery;
@@ -682,7 +807,7 @@ jobs:
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, currentArtBitmap);
                           enterForeground(seedQuery, "No original songs found");
                       }
                   });
@@ -778,13 +903,14 @@ jobs:
                                   }
                                   if (audioUrl.isEmpty()) continue;
 
+                                  String imgUrl = extractImageUrl(item);
                                   String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
                                   String key = !normTitle.isEmpty() ? normTitle : audioUrl;
 
                                   if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
                                       seenKeys.add(audioUrl);
                                       seenKeys.add(key);
-                                      queue.add(new Track(title, artist, audioUrl, key));
+                                      queue.add(new Track(title, artist, audioUrl, imgUrl, key));
                                   }
                               }
                           }
@@ -801,6 +927,14 @@ jobs:
                   currentArtistName = track.artist;
                   enterForeground(currentSongName, "Loading (" + (index + 1) + "/" + queue.size() + ")");
 
+                  netPool.execute(() -> {
+                      Bitmap loadedArt = fetchBitmapSync(track.imageUrl);
+                      if (loadedArt != null) {
+                          currentArtBitmap = loadedArt;
+                      }
+                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, currentArtBitmap);
+                  });
+
                   mainHandler.post(() -> {
                       try {
                           isPrepared = false;
@@ -811,7 +945,7 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              ProSongWidgetProvider.pushState(ProSongService.this, true, false);
+                              ProSongWidgetProvider.pushState(ProSongService.this, true, false, currentArtBitmap);
                               enterForeground(currentSongName, "Playing • " + currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
@@ -822,7 +956,7 @@ jobs:
                                   playTrackAt(currentIndex);
                               } else {
                                   releaseWake();
-                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                                  ProSongWidgetProvider.pushState(ProSongService.this, false, false, currentArtBitmap);
                                   enterForeground(currentSongName, "Play error");
                               }
                               return true;
@@ -831,7 +965,7 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false);
+                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, currentArtBitmap);
                           enterForeground(currentSongName, "Play error");
                       }
                   });
@@ -909,5 +1043,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-amoled-square-widget-apk
+          name: vidofy-amoled-art-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
