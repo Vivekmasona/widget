@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Stable No-Poster Song Widget
+      - name: Inject Plain System Song Widget (No White Box)
         run: |
           python3 - << 'PY'
           import os
@@ -58,7 +58,6 @@ jobs:
           os.makedirs(pkg_dir, exist_ok=True)
           os.makedirs(os.path.join(base, "res/layout"), exist_ok=True)
           os.makedirs(os.path.join(base, "res/xml"), exist_ok=True)
-          os.makedirs(os.path.join(base, "res/drawable"), exist_ok=True)
 
           def write(path, content):
               with open(path, "w", encoding="utf-8") as f:
@@ -75,61 +74,21 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/pro_card_bg.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#101017" />
-              <corners android:radius="20dp" />
-              <stroke android:width="1.5dp" android:color="#27273A" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/pro_btn_dark.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1D1D2B" />
-              <stroke android:width="1dp" android:color="#34344C" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/pro_mic_idle.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1E293B" />
-              <stroke android:width="1.5dp" android:color="#60A5FA" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/pro_mic_green.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#16A34A" />
-              <stroke android:width="2dp" android:color="#BBF7D0" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/pro_play_accent.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#2563EB" />
-              <stroke android:width="1.5dp" android:color="#93C5FD" />
-          </shape>
-          """)
-
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="@drawable/pro_card_bg"
+              android:background="#111118"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:padding="12dp">
+              android:padding="10dp">
 
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
-                  android:layout_marginEnd="10dp"
+                  android:layout_marginEnd="8dp"
                   android:layout_weight="1"
                   android:orientation="vertical">
 
@@ -141,7 +100,7 @@ jobs:
                       android:marqueeRepeatLimit="-1"
                       android:scrollHorizontally="true"
                       android:singleLine="true"
-                      android:text="Vidofy Studio — Song bolein ya Play dabayein"
+                      android:text="Vidofy Song — Mic ya Play dabayein"
                       android:textColor="#FFFFFF"
                       android:textSize="13sp"
                       android:textStyle="bold" />
@@ -163,8 +122,8 @@ jobs:
                   android:layout_width="38dp"
                   android:layout_height="38dp"
                   android:layout_marginEnd="6dp"
-                  android:background="@drawable/pro_mic_idle"
-                  android:contentDescription="Voice Search Song"
+                  android:background="#1E293B"
+                  android:contentDescription="Mic Search"
                   android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
@@ -174,8 +133,8 @@ jobs:
                   android:layout_width="36dp"
                   android:layout_height="36dp"
                   android:layout_marginEnd="6dp"
-                  android:background="@drawable/pro_btn_dark"
-                  android:contentDescription="Previous Song"
+                  android:background="#222230"
+                  android:contentDescription="Previous"
                   android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
@@ -185,8 +144,8 @@ jobs:
                   android:layout_width="42dp"
                   android:layout_height="42dp"
                   android:layout_marginEnd="6dp"
-                  android:background="@drawable/pro_play_accent"
-                  android:contentDescription="Play or Pause"
+                  android:background="#2563EB"
+                  android:contentDescription="Play Pause"
                   android:padding="9dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
@@ -195,8 +154,8 @@ jobs:
                   android:id="@+id/btn_next"
                   android:layout_width="36dp"
                   android:layout_height="36dp"
-                  android:background="@drawable/pro_btn_dark"
-                  android:contentDescription="Next Song"
+                  android:background="#222230"
+                  android:contentDescription="Next"
                   android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
@@ -213,6 +172,7 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
@@ -223,7 +183,7 @@ jobs:
               public static final String ACTION_PLAY_PAUSE = "com.vidofy.widgetplay.PRO_PLAY_PAUSE";
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.PRO_NEXT";
 
-              private static String songTitle = "Vidofy Studio — Song bolein ya Play dabayein";
+              private static String songTitle = "Vidofy Song — Mic ya Play dabayein";
               private static String subInfo = "SVN Music • Ready";
               private static boolean playing = false;
               private static boolean micGreen = false;
@@ -249,17 +209,16 @@ jobs:
                       if (ACTION_MIC.equals(act)) {
                           micGreen = true;
                           subInfo = "Mic ON...";
-                          refreshAll(ctx);
+                      } else if (ACTION_PLAY_PAUSE.equals(act)) {
+                          playing = !playing;
+                          subInfo = playing ? "Playing..." : "Paused";
                       }
+                      refreshAll(ctx);
 
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                              ctx.startForegroundService(svc);
-                          } else {
-                              ctx.startService(svc);
-                          }
+                          ctx.startService(svc);
                       } catch (Exception ignored) {
                       }
                   }
@@ -298,8 +257,8 @@ jobs:
 
                   v.setInt(
                           R.id.btn_mic,
-                          "setBackgroundResource",
-                          micGreen ? R.drawable.pro_mic_green : R.drawable.pro_mic_idle
+                          "setBackgroundColor",
+                          micGreen ? Color.parseColor("#16A34A") : Color.parseColor("#1E293B")
                   );
 
                   v.setImageViewResource(
@@ -343,14 +302,10 @@ jobs:
           write(os.path.join(pkg_dir, "ProSongService.java"), """
           package com.vidofy.widgetplay;
 
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
           import android.app.Service;
           import android.content.Intent;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
-          import android.os.Build;
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.IBinder;
@@ -358,7 +313,6 @@ jobs:
           import android.speech.RecognitionListener;
           import android.speech.RecognizerIntent;
           import android.speech.SpeechRecognizer;
-          import androidx.core.app.NotificationCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
@@ -374,7 +328,6 @@ jobs:
           public class ProSongService extends Service {
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String CH_ID = "vidofy_pro_song_ch";
 
               private static class TrackItem {
                   final String title;
@@ -399,19 +352,12 @@ jobs:
               private boolean isPrepared = false;
               private boolean isListening = false;
 
-              private String currentTitle = "Vidofy Studio";
+              private String currentTitle = "Vidofy Song";
               private String currentArtist = "SVN Music";
 
               @Override
               public void onCreate() {
                   super.onCreate();
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "Vidofy Song Player", NotificationManager.IMPORTANCE_LOW);
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
-                  }
-
                   mp = new MediaPlayer();
                   mp.setAudioAttributes(new AudioAttributes.Builder()
                           .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -422,17 +368,6 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  try {
-                      Notification n = new NotificationCompat.Builder(this, CH_ID)
-                              .setContentTitle(currentTitle)
-                              .setContentText(currentArtist)
-                              .setSmallIcon(android.R.drawable.ic_media_play)
-                              .setOngoing(true)
-                              .build();
-                      startForeground(811, n);
-                  } catch (Exception ignored) {
-                  }
-
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ProSongWidgetProvider.ACTION_MIC.equals(act)) {
@@ -445,7 +380,7 @@ jobs:
                           playPrevTrack();
                       }
                   }
-                  return START_STICKY;
+                  return START_NOT_STICKY;
               }
 
               private void togglePlayPause() {
@@ -455,14 +390,12 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Paused", false, isListening);
-                      updateNotif("Paused");
                   } else {
                       if (isPrepared && currentIdx >= 0 && currentIdx < queue.size()) {
                           try {
                               mp.start();
                               isPlaying = true;
                               ProSongWidgetProvider.pushState(this, currentTitle, currentArtist + " • Playing", true, isListening);
-                              updateNotif("Playing");
                               return;
                           } catch (Exception ignored) {}
                       }
@@ -642,7 +575,6 @@ jobs:
                                   false,
                                   false
                           );
-                          updateNotif("Not found");
                           return;
                       }
 
@@ -681,7 +613,6 @@ jobs:
                                       true,
                                       isListening
                               );
-                              updateNotif("Playing: " + currentTitle);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
@@ -693,7 +624,6 @@ jobs:
                                       false,
                                       isListening
                               );
-                              updateNotif("Error");
                               return true;
                           });
                           mp.prepareAsync();
@@ -706,23 +636,8 @@ jobs:
                                   false,
                                   isListening
                               );
-                          updateNotif("Error");
                       }
                   });
-              }
-
-              private void updateNotif(String text) {
-                  try {
-                      Notification n = new NotificationCompat.Builder(this, CH_ID)
-                              .setContentTitle(currentTitle)
-                              .setContentText(text)
-                              .setSmallIcon(android.R.drawable.ic_media_play)
-                              .setOngoing(true)
-                              .build();
-                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                      if (nm != null) nm.notify(811, n);
-                  } catch (Exception ignored) {
-                  }
               }
 
               @Override
@@ -752,9 +667,7 @@ jobs:
           for perm in [
               '<uses-permission android:name="android.permission.INTERNET" />',
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />'
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
           ]:
               if perm not in m:
                   m = m.replace("<application", perm + "\n    <application", 1)
@@ -763,8 +676,7 @@ jobs:
                   <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
+                      android:exported="false" />
                   <receiver
                       android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
@@ -794,4 +706,3 @@ jobs:
         with:
           name: vidofy-clean-song-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
-
