@@ -1,4 +1,4 @@
-name: Build Vidofy Notification-Fixed Widget APK
+name: Build Vidofy Clean AMOLED Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Visualizer-Free Neon Border + Fixed Notification Widget
+      - name: Inject Clean Aggressive AMOLED Widget + Live Song Next to VFy + Poster Notification
         run: |
           python3 - << 'PY'
           import os
@@ -68,8 +68,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="310dp"
-              android:minHeight="72dp"
+              android:minWidth="320dp"
+              android:minHeight="76dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -79,8 +79,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#000000" />
-              <corners android:radius="20dp" />
-              <stroke android:width="1.5dp" android:color="#1E2230" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.5dp" android:color="#1E293B" />
           </shape>
           """)
 
@@ -88,7 +88,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#000000" />
-              <corners android:radius="20dp" />
+              <corners android:radius="14dp" />
               <stroke android:width="2dp" android:color="#38BDF8" />
           </shape>
           """)
@@ -97,7 +97,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#000000" />
-              <corners android:radius="20dp" />
+              <corners android:radius="14dp" />
               <stroke android:width="2dp" android:color="#22C55E" />
           </shape>
           """)
@@ -106,7 +106,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#000000" />
-              <corners android:radius="20dp" />
+              <corners android:radius="14dp" />
               <stroke android:width="2dp" android:color="#A855F7" />
           </shape>
           """)
@@ -115,24 +115,24 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#000000" />
-              <corners android:radius="20dp" />
-              <stroke android:width="2dp" android:color="#EC4899" />
+              <corners android:radius="14dp" />
+              <stroke android:width="2dp" android:color="#EF4444" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#090C14" />
-              <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#2A3248" />
+              <solid android:color="#060911" />
+              <corners android:radius="10dp" />
+              <stroke android:width="1.5dp" android:color="#25324B" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#1E293B" />
+              <solid android:color="#334155" />
           </shape>
           """)
 
@@ -140,15 +140,15 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#22C55E" />
-              <stroke android:width="1.5dp" android:color="#BBF7D0" />
+              <stroke android:width="1.5dp" android:color="#86EFAC" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0B0E17" />
-              <corners android:radius="13dp" />
+              <solid android:color="#050811" />
+              <corners android:radius="10dp" />
               <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
@@ -156,27 +156,27 @@ jobs:
           write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#16A34A" />
-              <corners android:radius="13dp" />
-              <stroke android:width="2dp" android:color="#BBF7D0" />
+              <solid android:color="#15803D" />
+              <corners android:radius="10dp" />
+              <stroke android:width="2dp" android:color="#4ADE80" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0B0C12" />
-              <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#272B3B" />
+              <solid android:color="#05070D" />
+              <corners android:radius="10dp" />
+              <stroke android:width="1.5dp" android:color="#263044" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1D4ED8" />
-              <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#60A5FA" />
+              <solid android:color="#991B1B" />
+              <corners android:radius="10dp" />
+              <stroke android:width="2dp" android:color="#F87171" />
           </shape>
           """)
 
@@ -184,123 +184,162 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/vfy_root_bar"
-              android:layout_width="wrap_content"
+              android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:layout_gravity="center"
               android:background="@drawable/amoled_bar_bg"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
+              android:orientation="vertical"
               android:paddingLeft="8dp"
               android:paddingRight="8dp"
-              android:paddingTop="8dp"
-              android:paddingBottom="8dp">
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp">
 
               <LinearLayout
-                  android:id="@+id/vfy_logo_box"
-                  android:layout_width="wrap_content"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="6dp"
-                  android:background="@drawable/vfy_logo_badge"
+                  android:id="@+id/vfy_top_row"
+                  android:layout_width="match_parent"
+                  android:layout_height="22dp"
+                  android:layout_marginBottom="6dp"
                   android:gravity="center_vertical"
-                  android:orientation="horizontal"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp">
+                  android:orientation="horizontal">
+
+                  <LinearLayout
+                      android:id="@+id/vfy_logo_box"
+                      android:layout_width="wrap_content"
+                      android:layout_height="22dp"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/vfy_logo_badge"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:paddingLeft="7dp"
+                      android:paddingRight="7dp">
+
+                      <TextView
+                          android:id="@+id/tv_vfy_logo"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:letterSpacing="0.06"
+                          android:singleLine="true"
+                          android:text="VFy"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+
+                      <ImageView
+                          android:id="@+id/iv_vfy_dot"
+                          android:layout_width="7dp"
+                          android:layout_height="7dp"
+                          android:layout_marginStart="4dp"
+                          android:background="@drawable/vfy_dot_idle"
+                          android:contentDescription="Status Indicator" />
+                  </LinearLayout>
 
                   <TextView
-                      android:id="@+id/tv_vfy_logo"
-                      android:layout_width="wrap_content"
+                      android:id="@+id/tv_now_song"
+                      android:layout_width="0dp"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.04"
+                      android:layout_weight="1"
+                      android:ellipsize="marquee"
+                      android:focusable="true"
+                      android:focusableInTouchMode="true"
+                      android:marqueeRepeatLimit="marquee_forever"
+                      android:scrollHorizontally="true"
                       android:singleLine="true"
-                      android:text="VFy"
-                      android:textColor="#FFFFFF"
-                      android:textSize="13sp"
+                      android:text="No song playing"
+                      android:textColor="#E2E8F0"
+                      android:textSize="11sp"
                       android:textStyle="bold" />
-
-                  <ImageView
-                      android:id="@+id/iv_vfy_dot"
-                      android:layout_width="8dp"
-                      android:layout_height="8dp"
-                      android:layout_marginStart="4dp"
-                      android:layout_marginEnd="5dp"
-                      android:background="@drawable/vfy_dot_idle"
-                      android:contentDescription="Playback Status Dot" />
 
                   <TextView
                       android:id="@+id/tv_song_count"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
+                      android:layout_marginStart="6dp"
                       android:singleLine="true"
                       android:text="0/100"
-                      android:textColor="#94A3B8"
+                      android:textColor="#38BDF8"
                       android:textSize="10sp"
                       android:textStyle="bold" />
               </LinearLayout>
 
-              <ImageButton
-                  android:id="@+id/btn_mic"
-                  android:layout_width="36dp"
+              <LinearLayout
+                  android:id="@+id/vfy_controls_row"
+                  android:layout_width="match_parent"
                   android:layout_height="36dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_mic_idle"
-                  android:contentDescription="Voice Search Original Song"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_btn_speak_now" />
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
 
-              <ImageButton
-                  android:id="@+id/btn_prev"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Previous Song"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_previous" />
+                  <ImageButton
+                      android:id="@+id/btn_mic"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="4dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/sq_mic_idle"
+                      android:contentDescription="Voice Search Original Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_btn_speak_now" />
 
-              <ImageButton
-                  android:id="@+id/btn_play_pause"
-                  android:layout_width="38dp"
-                  android:layout_height="38dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_play_amoled"
-                  android:contentDescription="Play or Pause"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_play" />
+                  <ImageButton
+                      android:id="@+id/btn_prev"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="4dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Previous Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_previous" />
 
-              <ImageButton
-                  android:id="@+id/btn_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Next Song"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
+                  <ImageButton
+                      android:id="@+id/btn_play_pause"
+                      android:layout_width="0dp"
+                      android:layout_height="36dp"
+                      android:layout_marginEnd="4dp"
+                      android:layout_weight="1.15"
+                      android:background="@drawable/sq_play_amoled"
+                      android:contentDescription="Play or Pause"
+                      android:padding="8dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_play" />
 
-              <ImageButton
-                  android:id="@+id/btn_random_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Random Next Song"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_menu_rotate" />
+                  <ImageButton
+                      android:id="@+id/btn_next"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="4dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Next Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_next" />
 
-              <ImageButton
-                  android:id="@+id/btn_list"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Song Queue Dropdown"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_menu_sort_by_size" />
+                  <ImageButton
+                      android:id="@+id/btn_random_next"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="4dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Random Next Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_menu_rotate" />
+
+                  <ImageButton
+                      android:id="@+id/btn_list"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/sq_step_dark"
+                      android:contentDescription="Song Queue Dropdown"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_menu_sort_by_size" />
+
+              </LinearLayout>
 
           </LinearLayout>
           """)
@@ -310,7 +349,7 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#B3000000"
+              android:background="#CC000000"
               android:gravity="bottom|center_horizontal"
               android:orientation="vertical"
               android:padding="14dp">
@@ -337,7 +376,7 @@ jobs:
                       android:layout_height="wrap_content"
                       android:layout_marginTop="2dp"
                       android:text="Developer: Vivek Masona"
-                      android:textColor="#38BDF8"
+                      android:textColor="#F87171"
                       android:textSize="11sp"
                       android:textStyle="bold" />
 
@@ -365,7 +404,7 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="230dp"
                       android:layout_marginTop="10dp"
-                      android:divider="#1E2230"
+                      android:divider="#1E293B"
                       android:dividerHeight="1dp" />
 
               </LinearLayout>
@@ -437,7 +476,7 @@ jobs:
                       @Override
                       public View getDropDownView(int position, View convertView, ViewGroup parent) {
                           View view = super.getDropDownView(position, convertView, parent);
-                          view.setBackgroundColor(Color.parseColor("#0B0E17"));
+                          view.setBackgroundColor(Color.parseColor("#050811"));
                           if (view instanceof TextView) {
                               TextView tv = (TextView) view;
                               tv.setTextColor(position == activeIndex ? Color.parseColor("#22C55E") : Color.WHITE);
@@ -695,6 +734,7 @@ jobs:
               private static boolean micGreen = false;
               private static int queueCount = 0;
               private static int borderFrame = 0;
+              private static String currentSongLabel = "No song playing";
 
               private static final int[] NEON_BORDERS = new int[]{
                       R.drawable.amoled_bar_neon_1,
@@ -755,11 +795,21 @@ jobs:
                   refreshAll(ctx);
               }
 
-              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, int count, int frame) {
+              public static void pushState(
+                      Context ctx,
+                      boolean isPlaying,
+                      boolean isMicGreen,
+                      int count,
+                      int frame,
+                      String songTitle
+              ) {
                   playing = isPlaying;
                   micGreen = isMicGreen;
                   queueCount = Math.max(0, count);
                   borderFrame = frame;
+                  if (songTitle != null && !songTitle.trim().isEmpty()) {
+                      currentSongLabel = songTitle.trim();
+                  }
                   refreshAll(ctx);
               }
 
@@ -789,6 +839,7 @@ jobs:
                           "setBackgroundResource",
                           playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
                   );
+                  v.setTextViewText(R.id.tv_now_song, currentSongLabel);
                   v.setTextViewText(R.id.tv_song_count, queueCount + "/100");
 
                   v.setInt(
@@ -853,6 +904,8 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.ServiceInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
@@ -865,6 +918,7 @@ jobs:
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
+          import java.io.InputStream;
           import java.io.InputStreamReader;
           import java.net.HttpURLConnection;
           import java.net.URL;
@@ -883,7 +937,8 @@ jobs:
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String CH_ID = "vidofy_song_fg_ch_v2";
+              private static final String DEV_NAME = "Vivek Masona";
+              private static final String CH_ID = "vidofy_song_poster_ch_v3";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -897,19 +952,20 @@ jobs:
                   final String title;
                   final String artist;
                   final String url;
-                  final String dedupKey;
+                  final String posterUrl;
 
-                  Track(String title, String artist, String url, String dedupKey) {
+                  Track(String title, String artist, String url, String posterUrl) {
                       this.title = title;
                       this.artist = artist;
                       this.url = url;
-                      this.dedupKey = dedupKey;
+                      this.posterUrl = posterUrl;
                   }
               }
 
               private static final List<Track> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
-              private static volatile String SHARED_SONG_NAME = "VFy";
+              private static volatile String SHARED_SONG_NAME = "No song playing";
+              private static volatile Bitmap SHARED_POSTER = null;
 
               public static synchronized int getQueueSize() {
                   return SHARED_QUEUE.size();
@@ -933,7 +989,7 @@ jobs:
               }
 
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
-              private final ExecutorService netPool = Executors.newSingleThreadExecutor();
+              private final ExecutorService netPool = Executors.newCachedThreadPool();
               private final Set<String> seenKeys = new HashSet<>();
               private final Set<Integer> playedRandomIndices = new HashSet<>();
               private final Random random = new Random();
@@ -942,7 +998,7 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private String currentArtistName = "Developer Vivek Masona";
+              private String currentArtistName = "";
               private int searchToken = 0;
               private int borderFrame = 0;
 
@@ -952,11 +1008,23 @@ jobs:
                       if (isPlaying) {
                           borderFrame = (borderFrame + 1) % 8;
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                                  ProSongService.this,
+                                  true,
+                                  false,
+                                  SHARED_QUEUE.size(),
+                                  borderFrame,
+                                  SHARED_SONG_NAME
+                          );
                           mainHandler.postDelayed(this, 240L);
                       } else {
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
+                                  ProSongService.this,
+                                  false,
+                                  false,
+                                  SHARED_QUEUE.size(),
+                                  0,
+                                  SHARED_SONG_NAME
+                          );
                       }
                   }
               };
@@ -969,14 +1037,21 @@ jobs:
               private void stopBorderLoop() {
                   mainHandler.removeCallbacks(borderTicker);
                   borderFrame = 0;
-                  ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
+                  ProSongWidgetProvider.pushState(
+                          this,
+                          isPlaying,
+                          false,
+                          SHARED_QUEUE.size(),
+                          0,
+                          SHARED_SONG_NAME
+                  );
               }
 
               @Override
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Developer Vivek Masona");
+                  enterForeground("VFy", "Developer: " + DEV_NAME, SHARED_POSTER);
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -995,8 +1070,8 @@ jobs:
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy Playback Notification", NotificationManager.IMPORTANCE_DEFAULT);
-                      ch.setDescription("Active song playback controls and status");
+                              CH_ID, "VFy Song Poster Notification", NotificationManager.IMPORTANCE_DEFAULT);
+                      ch.setDescription("Song poster, title, controls and developer credit");
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
@@ -1015,15 +1090,17 @@ jobs:
                   return PendingIntent.getService(this, reqCode, i, flags);
               }
 
-              private void enterForeground(String title, String status) {
+              private void enterForeground(String title, String subInfo, Bitmap poster) {
                   try {
                       createChannel();
+                      String fullSub = "Developer: " + DEV_NAME + (subInfo != null && !subInfo.isEmpty() ? " • " + subInfo : "");
                       PendingIntent playPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 911);
                       PendingIntent nextPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 912);
 
-                      Notification n = new NotificationCompat.Builder(this, CH_ID)
+                      NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
                               .setContentTitle(title)
-                              .setContentText(status)
+                              .setContentText(fullSub)
+                              .setSubText("Developer: " + DEV_NAME)
                               .setSmallIcon(android.R.drawable.ic_media_play)
                               .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                               .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
@@ -1034,9 +1111,17 @@ jobs:
                                       isPlaying ? "Pause" : "Play",
                                       playPi
                               )
-                              .addAction(android.R.drawable.ic_media_next, "Next", nextPi)
-                              .build();
+                              .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
 
+                      if (poster != null && !poster.isRecycled()) {
+                          builder.setLargeIcon(poster);
+                          builder.setStyle(new NotificationCompat.BigPictureStyle()
+                                  .bigPicture(poster)
+                                  .bigLargeIcon((Bitmap) null)
+                                  .setSummaryText(fullSub));
+                      }
+
+                      Notification n = builder.build();
                       if (Build.VERSION.SDK_INT >= 34) {
                           startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                       } else {
@@ -1049,6 +1134,37 @@ jobs:
                       }
                   } catch (Exception ignored) {
                   }
+              }
+
+              private void fetchPosterAndUpdateNotif(String posterUrl, String songTitle, String artistInfo) {
+                  if (posterUrl == null || posterUrl.trim().isEmpty()) {
+                      enterForeground(songTitle, artistInfo, SHARED_POSTER);
+                      return;
+                  }
+                  netPool.execute(() -> {
+                      Bitmap bmp = null;
+                      try {
+                          URL u = new URL(posterUrl.trim());
+                          HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                          c.setConnectTimeout(6000);
+                          c.setReadTimeout(6000);
+                          c.setRequestMethod("GET");
+                          if (c.getResponseCode() == 200) {
+                              InputStream is = c.getInputStream();
+                              bmp = BitmapFactory.decodeStream(is);
+                              is.close();
+                          }
+                          c.disconnect();
+                      } catch (Exception ignored) {
+                      }
+                      final Bitmap loaded = bmp;
+                      mainHandler.post(() -> {
+                          if (loaded != null) {
+                              SHARED_POSTER = loaded;
+                          }
+                          enterForeground(songTitle, artistInfo, SHARED_POSTER);
+                      });
+                  });
               }
 
               private void acquireWake() {
@@ -1071,7 +1187,11 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(SHARED_SONG_NAME, isPlaying ? "Playing • " + currentArtistName : "Developer Vivek Masona");
+                  enterForeground(
+                          SHARED_SONG_NAME,
+                          isPlaying ? "Playing • " + currentArtistName : "Ready",
+                          SHARED_POSTER
+                  );
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
@@ -1107,7 +1227,7 @@ jobs:
                       isPlaying = false;
                       releaseWake();
                       stopBorderLoop();
-                      enterForeground(SHARED_SONG_NAME, "Paused • Developer Vivek Masona");
+                      enterForeground(SHARED_SONG_NAME, "Paused", SHARED_POSTER);
                   } else {
                       if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                           try {
@@ -1115,7 +1235,11 @@ jobs:
                               mp.start();
                               isPlaying = true;
                               startBorderLoop();
-                              enterForeground(SHARED_SONG_NAME, "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")");
+                              enterForeground(
+                                      SHARED_SONG_NAME,
+                                      "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")",
+                                      SHARED_POSTER
+                              );
                               return;
                           } catch (Exception ignored) {}
                       }
@@ -1195,10 +1319,29 @@ jobs:
                   return true;
               }
 
+              private String extractPosterUrl(JSONObject item) {
+                  JSONArray imgs = item.optJSONArray("image");
+                  if (imgs != null && imgs.length() > 0) {
+                      JSONObject last = imgs.optJSONObject(imgs.length() - 1);
+                      if (last != null) {
+                          String u = last.optString("link", last.optString("url", "")).trim();
+                          if (!u.isEmpty()) return u;
+                      }
+                      JSONObject first = imgs.optJSONObject(0);
+                      if (first != null) {
+                          String u = first.optString("link", first.optString("url", "")).trim();
+                          if (!u.isEmpty()) return u;
+                      }
+                  }
+                  return item.optString("image", "").trim();
+              }
+
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
                   SHARED_SONG_NAME = seedQuery;
-                  enterForeground(SHARED_SONG_NAME, "Finding original songs...");
+                  ProSongWidgetProvider.pushState(
+                          this, isPlaying, false, SHARED_QUEUE.size(), borderFrame, SHARED_SONG_NAME);
+                  enterForeground(SHARED_SONG_NAME, "Searching...", SHARED_POSTER);
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
@@ -1210,7 +1353,8 @@ jobs:
                       playedRandomIndices.clear();
 
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
-                      ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      ProSongWidgetProvider.pushState(
+                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame, SHARED_SONG_NAME);
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
@@ -1225,8 +1369,9 @@ jobs:
                       } else if (token == searchToken) {
                           releaseWake();
                           stopBorderLoop();
-                          ProSongWidgetProvider.pushState(ProSongService.this, false, false, 0, 0);
-                          enterForeground(seedQuery, "No original songs found");
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, false, false, 0, 0, "No song found");
+                          enterForeground(seedQuery, "No original songs found", SHARED_POSTER);
                       }
                   });
               }
@@ -1264,8 +1409,8 @@ jobs:
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
                       fetchOriginalBatch(rq, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
-                          ProSongWidgetProvider.pushState(ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                          enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame, SHARED_SONG_NAME);
                       }
                   }
               }
@@ -1322,6 +1467,7 @@ jobs:
                                   }
                                   if (audioUrl.isEmpty()) continue;
 
+                                  String posterUrl = extractPosterUrl(item);
                                   String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
                                   String key = !normTitle.isEmpty() ? normTitle : audioUrl;
 
@@ -1330,7 +1476,7 @@ jobs:
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
                                           if (SHARED_QUEUE.size() < limit) {
-                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, key));
+                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl));
                                           }
                                       }
                                   }
@@ -1347,7 +1493,10 @@ jobs:
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
                   currentArtistName = track.artist;
-                  enterForeground(SHARED_SONG_NAME, "Loading (" + (index + 1) + "/" + SHARED_QUEUE.size() + ")");
+
+                  ProSongWidgetProvider.pushState(
+                          this, isPlaying, false, SHARED_QUEUE.size(), borderFrame, SHARED_SONG_NAME);
+                  fetchPosterAndUpdateNotif(track.posterUrl, SHARED_SONG_NAME, currentArtistName);
 
                   mainHandler.post(() -> {
                       try {
@@ -1360,7 +1509,15 @@ jobs:
                               player.start();
                               isPlaying = true;
                               startBorderLoop();
-                              enterForeground(SHARED_SONG_NAME, "Playing • " + currentArtistName);
+                              ProSongWidgetProvider.pushState(
+                                      ProSongService.this,
+                                      true,
+                                      false,
+                                      SHARED_QUEUE.size(),
+                                      borderFrame,
+                                      SHARED_SONG_NAME
+                              );
+                              fetchPosterAndUpdateNotif(track.posterUrl, SHARED_SONG_NAME, currentArtistName);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
@@ -1370,7 +1527,7 @@ jobs:
                               } else {
                                   releaseWake();
                                   stopBorderLoop();
-                                  enterForeground(SHARED_SONG_NAME, "Play error");
+                                  enterForeground(SHARED_SONG_NAME, "Play error", SHARED_POSTER);
                               }
                               return true;
                           });
@@ -1379,7 +1536,7 @@ jobs:
                           isPlaying = false;
                           releaseWake();
                           stopBorderLoop();
-                          enterForeground(SHARED_SONG_NAME, "Play error");
+                          enterForeground(SHARED_SONG_NAME, "Play error", SHARED_POSTER);
                       }
                   });
               }
@@ -1464,5 +1621,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-notif-fixed-widget-apk
+          name: vidofy-clean-amoled-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
