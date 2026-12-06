@@ -1,4 +1,4 @@
-name: Build Vidofy Curved Neon SeekBar Widget APK
+name: Build Vidofy Round Snake Seek Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Curved Edges + Bottom SeekBar + Snake Neon + All VFy Features
+      - name: Inject Round Corners + Seek Bar + Snake Neon Border + All VFy Widget Features
         run: |
           python3 - << 'PY'
           import os
@@ -68,7 +68,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="300dp"
+              android:minWidth="310dp"
               android:minHeight="96dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -110,26 +110,6 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/seek_progress_drawable.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:id="@android:id/background">
-                  <shape android:shape="rectangle">
-                      <corners android:radius="4dp" />
-                      <solid android:color="#161C2C" />
-                  </shape>
-              </item>
-              <item android:id="@android:id/progress">
-                  <clip>
-                      <shape android:shape="rectangle">
-                          <corners android:radius="4dp" />
-                          <solid android:color="#00F0FF" />
-                      </shape>
-                  </clip>
-              </item>
-          </layer-list>
-          """)
-
           write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -158,7 +138,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0E17" />
-              <corners android:radius="14dp" />
+              <corners android:radius="15dp" />
               <stroke android:width="1.5dp" android:color="#38BDF8" />
           </shape>
           """)
@@ -167,7 +147,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#16A34A" />
-              <corners android:radius="14dp" />
+              <corners android:radius="15dp" />
               <stroke android:width="2dp" android:color="#BBF7D0" />
           </shape>
           """)
@@ -176,7 +156,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0C12" />
-              <corners android:radius="14dp" />
+              <corners android:radius="15dp" />
               <stroke android:width="1.5dp" android:color="#272B3B" />
           </shape>
           """)
@@ -185,9 +165,31 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1D4ED8" />
-              <corners android:radius="15dp" />
+              <corners android:radius="16dp" />
               <stroke android:width="1.5dp" android:color="#60A5FA" />
           </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/seek_progress_drawable.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:id="@android:id/background" android:gravity="center_vertical">
+                  <shape android:shape="rectangle">
+                      <size android:height="4dp" />
+                      <solid android:color="#1E293B" />
+                      <corners android:radius="2dp" />
+                  </shape>
+              </item>
+              <item android:id="@android:id/progress" android:gravity="center_vertical">
+                  <clip>
+                      <shape android:shape="rectangle">
+                          <size android:height="4dp" />
+                          <solid android:color="#00F0FF" />
+                          <corners android:radius="2dp" />
+                      </shape>
+                  </clip>
+              </item>
+          </layer-list>
           """)
 
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
@@ -209,8 +211,8 @@ jobs:
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="3dp"
-                  android:layout_marginLeft="16dp"
-                  android:layout_marginRight="16dp"
+                  android:layout_marginLeft="18dp"
+                  android:layout_marginRight="18dp"
                   android:layout_marginBottom="3dp"
                   android:orientation="horizontal">
 
@@ -417,17 +419,17 @@ jobs:
 
               <!-- SEEK BAR ROW -->
               <LinearLayout
-                  android:id="@+id/vfy_seek_row"
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginLeft="12dp"
-                  android:layout_marginRight="12dp"
-                  android:layout_marginTop="5dp"
+                  android:layout_height="22dp"
+                  android:layout_marginLeft="10dp"
+                  android:layout_marginRight="10dp"
+                  android:layout_marginTop="4dp"
+                  android:layout_marginBottom="2dp"
                   android:gravity="center_vertical"
                   android:orientation="horizontal">
 
                   <TextView
-                      android:id="@+id/tv_seek_elapsed"
+                      android:id="@+id/tv_seek_cur"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:layout_marginEnd="6dp"
@@ -438,18 +440,16 @@ jobs:
                       android:textStyle="bold" />
 
                   <SeekBar
-                      android:id="@+id/seek_song_progress"
+                      android:id="@+id/sb_song_seek"
                       android:layout_width="0dp"
-                      android:layout_height="14dp"
+                      android:layout_height="18dp"
                       android:layout_weight="1"
                       android:max="100"
                       android:progress="0"
-                      android:progressDrawable="@drawable/seek_progress_drawable"
-                      android:splitTrack="false"
-                      android:thumbTint="#00F0FF" />
+                      android:progressDrawable="@drawable/seek_progress_drawable" />
 
                   <TextView
-                      android:id="@+id/tv_seek_total"
+                      android:id="@+id/tv_seek_dur"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:layout_marginStart="6dp"
@@ -464,9 +464,9 @@ jobs:
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="3dp"
-                  android:layout_marginLeft="16dp"
-                  android:layout_marginRight="16dp"
-                  android:layout_marginTop="4dp"
+                  android:layout_marginLeft="18dp"
+                  android:layout_marginRight="18dp"
+                  android:layout_marginTop="2dp"
                   android:orientation="horizontal">
 
                   <ImageView
@@ -860,6 +860,145 @@ jobs:
           }
           """)
 
+          write(os.path.join(pkg_dir, "SeekControlActivity.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.SeekBar;
+          import android.widget.TextView;
+
+          public class SeekControlActivity extends Activity {
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  LinearLayout root = new LinearLayout(this);
+                  root.setLayoutParams(new ViewGroup.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                  root.setBackgroundColor(Color.parseColor("#B3000000"));
+                  root.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                  root.setPadding(36, 36, 36, 64);
+
+                  LinearLayout card = new LinearLayout(this);
+                  card.setLayoutParams(new LinearLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                  card.setBackgroundResource(R.drawable.amoled_bar_bg);
+                  card.setOrientation(LinearLayout.VERTICAL);
+                  card.setPadding(42, 36, 42, 36);
+
+                  TextView title = new TextView(this);
+                  title.setText("Seek • " + ProSongService.getCurrentSongName());
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(15f);
+                  title.setSingleLine(true);
+
+                  int durMs = Math.max(1000, ProSongService.getDurationMs());
+                  int posMs = Math.max(0, Math.min(durMs, ProSongService.getPositionMs()));
+
+                  TextView timeTv = new TextView(this);
+                  timeTv.setText(fmt(posMs) + " / " + fmt(durMs));
+                  timeTv.setTextColor(Color.parseColor("#00F0FF"));
+                  timeTv.setTextSize(12f);
+                  timeTv.setPadding(0, 8, 0, 16);
+
+                  SeekBar seekBar = new SeekBar(this);
+                  seekBar.setLayoutParams(new LinearLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                  seekBar.setMax(1000);
+                  seekBar.setProgress((int) ((posMs * 1000L) / durMs));
+                  seekBar.setProgressDrawable(getResources().getDrawable(R.drawable.seek_progress_drawable, getTheme()));
+
+                  seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                      @Override
+                      public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                          if (fromUser) {
+                              int target = (int) ((progress * 1L * durMs) / 1000L);
+                              timeTv.setText(fmt(target) + " / " + fmt(durMs));
+                              sendSeek(target);
+                          }
+                      }
+
+                      @Override
+                      public void onStartTrackingTouch(SeekBar sb) {}
+
+                      @Override
+                      public void onStopTrackingTouch(SeekBar sb) {
+                          int target = (int) ((sb.getProgress() * 1L * durMs) / 1000L);
+                          sendSeek(target);
+                          finish();
+                      }
+                  });
+
+                  LinearLayout btnRow = new LinearLayout(this);
+                  btnRow.setOrientation(LinearLayout.HORIZONTAL);
+                  btnRow.setGravity(Gravity.CENTER);
+                  btnRow.setPadding(0, 20, 0, 0);
+
+                  Button rewBtn = new Button(this);
+                  rewBtn.setText("-10s");
+                  rewBtn.setTextColor(Color.WHITE);
+                  rewBtn.setBackgroundResource(R.drawable.sq_step_dark);
+                  rewBtn.setOnClickListener(v -> {
+                      sendSeek(Math.max(0, ProSongService.getPositionMs() - 10000));
+                      finish();
+                  });
+
+                  Button fwdBtn = new Button(this);
+                  fwdBtn.setText("+10s");
+                  fwdBtn.setTextColor(Color.WHITE);
+                  fwdBtn.setBackgroundResource(R.drawable.sq_step_dark);
+                  LinearLayout.LayoutParams lpFwd = new LinearLayout.LayoutParams(
+                          ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                  lpFwd.setMargins(24, 0, 0, 0);
+                  fwdBtn.setLayoutParams(lpFwd);
+                  fwdBtn.setOnClickListener(v -> {
+                      sendSeek(Math.min(ProSongService.getDurationMs(), ProSongService.getPositionMs() + 10000));
+                      finish();
+                  });
+
+                  btnRow.addView(rewBtn);
+                  btnRow.addView(fwdBtn);
+
+                  card.addView(title);
+                  card.addView(timeTv);
+                  card.addView(seekBar);
+                  card.addView(btnRow);
+                  root.addView(card);
+                  setContentView(root);
+              }
+
+              private void sendSeek(int targetMs) {
+                  Intent svc = new Intent(this, ProSongService.class);
+                  svc.setAction(ProSongService.ACTION_SEEK_TO);
+                  svc.putExtra("seek_ms", targetMs);
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(svc);
+                      } else {
+                          startService(svc);
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private static String fmt(int ms) {
+                  int totalSec = Math.max(0, ms / 1000);
+                  int min = totalSec / 60;
+                  int sec = totalSec % 60;
+                  return min + ":" + (sec < 10 ? "0" : "") + sec;
+              }
+          }
+          """)
+
           write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), """
           package com.vidofy.widgetplay;
 
@@ -880,15 +1019,15 @@ jobs:
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
               public static final String ACTION_RANDOM_NEXT = "com.vidofy.widgetplay.CMD_RANDOM_NEXT";
               public static final String ACTION_OPEN_LIST = "com.vidofy.widgetplay.CMD_OPEN_LIST";
-              public static final String ACTION_SEEK_STEP = "com.vidofy.widgetplay.CMD_SEEK_STEP";
+              public static final String ACTION_OPEN_SEEK = "com.vidofy.widgetplay.CMD_OPEN_SEEK";
 
               private static boolean playing = false;
               private static boolean micGreen = false;
               private static int queueCount = 0;
               private static int snakeStep = 0;
               private static int seekPercent = 0;
-              private static String elapsedText = "0:00";
-              private static String totalText = "0:00";
+              private static String curTimeStr = "0:00";
+              private static String durTimeStr = "0:00";
 
               private static final int[] SNAKE_PALETTE = new int[]{
                       R.drawable.snake_cyan,
@@ -929,11 +1068,17 @@ jobs:
                           ctx.startActivity(li);
                       } catch (Exception ignored) {
                       }
+                  } else if (ACTION_OPEN_SEEK.equals(act)) {
+                      Intent si = new Intent(ctx, SeekControlActivity.class);
+                      si.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                      try {
+                          ctx.startActivity(si);
+                      } catch (Exception ignored) {
+                      }
                   } else if (ACTION_PREV.equals(act)
                           || ACTION_PLAY_PAUSE.equals(act)
                           || ACTION_NEXT.equals(act)
-                          || ACTION_RANDOM_NEXT.equals(act)
-                          || ACTION_SEEK_STEP.equals(act)) {
+                          || ACTION_RANDOM_NEXT.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
@@ -953,14 +1098,14 @@ jobs:
               }
 
               public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen,
-                                           int count, int step, int pct, String elapsed, String total) {
+                                           int count, int step, int progressPct, String curStr, String durStr) {
                   playing = isPlaying;
                   micGreen = isMicGreen;
                   queueCount = Math.max(0, count);
                   snakeStep = step;
-                  seekPercent = Math.max(0, Math.min(100, pct));
-                  elapsedText = elapsed != null ? elapsed : "0:00";
-                  totalText = total != null ? total : "0:00";
+                  seekPercent = Math.max(0, Math.min(100, progressPct));
+                  curTimeStr = curStr != null ? curStr : "0:00";
+                  durTimeStr = durStr != null ? durStr : "0:00";
                   refreshAll(ctx);
               }
 
@@ -1012,9 +1157,9 @@ jobs:
                           playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
                   );
                   v.setTextViewText(R.id.tv_song_count, queueCount + "/100");
-                  v.setTextViewText(R.id.tv_seek_elapsed, elapsedText);
-                  v.setTextViewText(R.id.tv_seek_total, totalText);
-                  v.setProgressBar(R.id.seek_song_progress, 100, seekPercent, false);
+                  v.setTextViewText(R.id.tv_seek_cur, curTimeStr);
+                  v.setTextViewText(R.id.tv_seek_dur, durTimeStr);
+                  v.setProgressBar(R.id.sb_song_seek, 100, seekPercent, false);
 
                   v.setInt(
                           R.id.btn_mic,
@@ -1056,8 +1201,16 @@ jobs:
                           PendingIntent.getBroadcast(ctx, id * 50 + 6, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
                   );
                   v.setOnClickPendingIntent(
-                          R.id.vfy_seek_row,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 7, makeBroadcast(ctx, ACTION_SEEK_STEP), flags)
+                          R.id.sb_song_seek,
+                          PendingIntent.getBroadcast(ctx, id * 50 + 7, makeBroadcast(ctx, ACTION_OPEN_SEEK), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.tv_seek_cur,
+                          PendingIntent.getBroadcast(ctx, id * 50 + 8, makeBroadcast(ctx, ACTION_OPEN_SEEK), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.tv_seek_dur,
+                          PendingIntent.getBroadcast(ctx, id * 50 + 9, makeBroadcast(ctx, ACTION_OPEN_SEEK), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -1108,6 +1261,7 @@ jobs:
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
+              public static final String ACTION_SEEK_TO = "com.vidofy.widgetplay.SEEK_TO";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String CH_ID = "vidofy_song_fg_ch";
               private static final int NOTIF_ID = 821;
@@ -1136,6 +1290,8 @@ jobs:
               private static final List<Track> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
               private static volatile String SHARED_SONG_NAME = "VFy";
+              private static volatile int SHARED_POS_MS = 0;
+              private static volatile int SHARED_DUR_MS = 0;
 
               public static synchronized int getQueueSize() {
                   return SHARED_QUEUE.size();
@@ -1147,6 +1303,14 @@ jobs:
 
               public static synchronized String getCurrentSongName() {
                   return SHARED_SONG_NAME;
+              }
+
+              public static int getPositionMs() {
+                  return SHARED_POS_MS;
+              }
+
+              public static int getDurationMs() {
+                  return SHARED_DUR_MS;
               }
 
               public static synchronized List<String> getQueueTitlesSnapshot() {
@@ -1172,39 +1336,35 @@ jobs:
               private int searchToken = 0;
               private int snakeStep = 0;
 
-              private String formatTime(int ms) {
-                  if (ms <= 0) return "0:00";
-                  int totalSec = ms / 1000;
+              private static String formatTime(int ms) {
+                  int totalSec = Math.max(0, ms / 1000);
                   int min = totalSec / 60;
                   int sec = totalSec % 60;
-                  return min + ":" + (sec < 10 ? "0" + sec : sec);
+                  return min + ":" + (sec < 10 ? "0" : "") + sec;
               }
 
-              private void pushCurrentWidgetState() {
-                  int pct = 0;
-                  String elapsed = "0:00";
-                  String total = "0:00";
+              private void syncWidgetNow() {
+                  int pos = 0;
+                  int dur = 0;
                   if (mp != null && isPrepared) {
                       try {
-                          int dur = mp.getDuration();
-                          int pos = mp.getCurrentPosition();
-                          if (dur > 0) {
-                              pct = (int) ((pos * 100L) / dur);
-                              elapsed = formatTime(pos);
-                              total = formatTime(dur);
-                          }
+                          pos = Math.max(0, mp.getCurrentPosition());
+                          dur = Math.max(0, mp.getDuration());
                       } catch (Exception ignored) {
                       }
                   }
+                  SHARED_POS_MS = pos;
+                  SHARED_DUR_MS = dur;
+                  int pct = dur > 0 ? (int) ((pos * 100L) / dur) : 0;
                   ProSongWidgetProvider.pushState(
-                          ProSongService.this,
+                          this,
                           isPlaying,
                           false,
                           SHARED_QUEUE.size(),
-                          isPlaying ? snakeStep : 0,
+                          snakeStep,
                           pct,
-                          elapsed,
-                          total
+                          formatTime(pos),
+                          formatTime(dur)
                   );
               }
 
@@ -1213,11 +1373,10 @@ jobs:
                   public void run() {
                       if (isPlaying) {
                           snakeStep = (snakeStep + 1) % 12;
-                          pushCurrentWidgetState();
-                          mainHandler.postDelayed(this, 200L);
+                          syncWidgetNow();
+                          mainHandler.postDelayed(this, 220L);
                       } else {
-                          snakeStep = 0;
-                          pushCurrentWidgetState();
+                          syncWidgetNow();
                       }
                   }
               };
@@ -1230,22 +1389,7 @@ jobs:
               private void stopSnakeLoop() {
                   mainHandler.removeCallbacks(snakeTicker);
                   snakeStep = 0;
-                  pushCurrentWidgetState();
-              }
-
-              private void seekForward15Sec() {
-                  if (mp != null && isPrepared) {
-                      try {
-                          int dur = mp.getDuration();
-                          int pos = mp.getCurrentPosition();
-                          if (dur > 0) {
-                              int target = Math.min(dur - 500, pos + 15000);
-                              mp.seekTo(Math.max(0, target));
-                              pushCurrentWidgetState();
-                          }
-                      } catch (Exception ignored) {
-                      }
-                  }
+                  syncWidgetNow();
               }
 
               @Override
@@ -1325,6 +1469,17 @@ jobs:
                               playedRandomIndices.add(idx);
                               playTrackAt(idx);
                           }
+                      } else if (ACTION_SEEK_TO.equals(act)) {
+                          int targetMs = intent.getIntExtra("seek_ms", 0);
+                          if (mp != null && isPrepared) {
+                              try {
+                                  int dur = Math.max(0, mp.getDuration());
+                                  int clamped = Math.max(0, Math.min(dur > 0 ? dur : targetMs, targetMs));
+                                  mp.seekTo(clamped);
+                                  syncWidgetNow();
+                              } catch (Exception ignored) {
+                              }
+                          }
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
                       } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
@@ -1333,8 +1488,6 @@ jobs:
                           playRandomNextTrack();
                       } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
                           playPrevTrack();
-                      } else if (ProSongWidgetProvider.ACTION_SEEK_STEP.equals(act)) {
-                          seekForward15Sec();
                       }
                   }
                   return START_STICKY;
@@ -1451,7 +1604,7 @@ jobs:
                       playedRandomIndices.clear();
 
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
-                      pushCurrentWidgetState();
+                      syncWidgetNow();
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
@@ -1466,6 +1619,7 @@ jobs:
                       } else if (token == searchToken) {
                           releaseWake();
                           stopSnakeLoop();
+                          syncWidgetNow();
                           enterForeground(seedQuery, "No original songs found");
                       }
                   });
@@ -1504,7 +1658,7 @@ jobs:
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
                       fetchOriginalBatch(rq, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
-                          pushCurrentWidgetState();
+                          syncWidgetNow();
                           enterForeground(SHARED_SONG_NAME, "Original queue: " + SHARED_QUEUE.size() + " songs");
                       }
                   }
@@ -1587,6 +1741,8 @@ jobs:
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
                   currentArtistName = track.artist;
+                  SHARED_POS_MS = 0;
+                  SHARED_DUR_MS = 0;
                   enterForeground(SHARED_SONG_NAME, "Loading (" + (index + 1) + "/" + SHARED_QUEUE.size() + ")");
 
                   mainHandler.post(() -> {
@@ -1597,6 +1753,7 @@ jobs:
                           mp.setDataSource(track.url);
                           mp.setOnPreparedListener(player -> {
                               isPrepared = true;
+                              SHARED_DUR_MS = Math.max(0, player.getDuration());
                               player.start();
                               isPlaying = true;
                               startSnakeLoop();
@@ -1671,6 +1828,12 @@ jobs:
                       android:exported="false"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.SeekControlActivity"
+                      android:excludeFromRecents="true"
+                      android:exported="false"
+                      android:taskAffinity=""
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
                   <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
@@ -1703,5 +1866,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-curved-neon-seekbar-apk
+          name: vidofy-round-snake-seek-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
