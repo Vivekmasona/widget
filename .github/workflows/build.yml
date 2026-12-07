@@ -1068,24 +1068,24 @@ jobs:
               public static void sendCommandToWeb(String cmd) {
                   WebView wv = webViewRef.get();
                   if (wv == null) return;
-                  String safeCmd = cmd == null ? "" : cmd.replace("'", "");
-                  String js = "(function(){"
-                          + "var c='" + safeCmd + "';"
-                          + "var el=null;"
-                          + "var mediaList=Array.from(document.querySelectorAll('audio,video'));"
-                          + "for(var i=0;i<mediaList.length;i++){if(!mediaList[i].paused||mediaList[i].currentTime>0){el=mediaList[i];break;}}"
-                          + "if(!el&&mediaList.length>0){el=mediaList[0];}"
-                          + "var frames=Array.from(document.querySelectorAll('iframe'));"
-                          + "for(var f=0;f<frames.length;f++){"
-                          + "  try{frames[f].contentWindow.postMessage({type:'VFY_MEDIA_CMD',cmd:c},'*');}catch(e){}"
-                          + "}"
-                          + "if(!el)return;"
-                          + "if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}"
-                          + "else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}"
-                          + "else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}"
-                          + "else if(c==='NEXT'){if(typeof navigator!=='undefined'&&navigator.mediaSession){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}}"
-                          + "else if(c==='PREV'){el.currentTime=Math.max(0,(el.currentTime||0)-15);}"
-                          + "})();";
+                  String safeCmd = (cmd == null ? "" : cmd).replaceAll("[^A-Z_]", "");
+                  String js = String.join("\\n",
+                          "(function(){",
+                          "var c='" + safeCmd + "';",
+                          "var mediaList=Array.from(document.querySelectorAll('audio,video'));",
+                          "var el=null;",
+                          "for(var i=0;i<mediaList.length;i++){if(!mediaList[i].paused||mediaList[i].currentTime>0){el=mediaList[i];break;}}",
+                          "if(!el&&mediaList.length>0){el=mediaList[0];}",
+                          "var frames=Array.from(document.querySelectorAll('iframe'));",
+                          "for(var f=0;f<frames.length;f++){try{frames[f].contentWindow.postMessage({type:'VFY_MEDIA_CMD',cmd:c},'*');}catch(e){}}",
+                          "if(!el)return;",
+                          "if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}",
+                          "else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}",
+                          "else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}",
+                          "else if(c==='NEXT'){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}",
+                          "else if(c==='PREV'){el.currentTime=Math.max(0,(el.currentTime||0)-15);}",
+                          "})();"
+                  );
 
                   uiHandler.post(() -> {
                       try {
@@ -1096,53 +1096,55 @@ jobs:
               }
 
               public static String buildHookScript() {
-                  return "(function(){"
-                          + "if(window.__vfyBridgeInstalled)return;"
-                          + "window.__vfyBridgeInstalled=true;"
-                          + "function pickPoster(el){"
-                          + "  if(el&&el.dataset&&el.dataset.poster)return el.dataset.poster;"
-                          + "  if(el&&el.poster)return el.poster;"
-                          + "  var imgs=Array.from(document.querySelectorAll('img'));"
-                          + "  for(var i=0;i<imgs.length;i++){"
-                          + "    var s=imgs[i].currentSrc||imgs[i].src||'';"
-                          + "    if(s&&s.indexOf('data:image')!==0&&imgs[i].width>=48&&imgs[i].height>=48)return s;"
-                          + "  }"
-                          + "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.artwork&&navigator.mediaSession.metadata.artwork.length>0){"
-                          + "    return navigator.mediaSession.metadata.artwork[navigator.mediaSession.metadata.artwork.length-1].src||'';"
-                          + "  }"
-                          + "  return '';"
-                          + "}"
-                          + "function pickTitle(el){"
-                          + "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title){"
-                          + "    return navigator.mediaSession.metadata.title;"
-                          + "  }"
-                          + "  if(el&&el.dataset&&el.dataset.title)return el.dataset.title;"
-                          + "  var active=document.querySelector('[data-playing=\"true\"],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');"
-                          + "  if(active&&active.textContent&&active.textContent.trim().length>0){"
-                          + "    return active.textContent.trim().slice(0,80);"
-                          + "  }"
-                          + "  return document.title||'Vidofy Track';"
-                          + "}"
-                          + "function reportNow(){"
-                          + "  if(!window.VidofyBridge||!window.VidofyBridge.syncMediaState)return;"
-                          + "  var list=Array.from(document.querySelectorAll('audio,video'));"
-                          + "  var target=null;"
-                          + "  for(var i=0;i<list.length;i++){if(!list[i].paused){target=list[i];break;}}"
-                          + "  if(!target){for(var j=0;j<list.length;j++){if(list[j].currentTime>0){target=list[j];break;}}}"
-                          + "  if(!target&&list.length>0){target=list[0];}"
-                          + "  if(!target)return;"
-                          + "  var playing=!target.paused&&!target.ended;"
-                          + "  var curMs=Math.max(0,Math.floor((target.currentTime||0)*1000));"
-                          + "  var durMs=isFinite(target.duration)&&target.duration>0?Math.floor(target.duration*1000):0;"
-                          + "  var title=pickTitle(target);"
-                          + "  var poster=pickPoster(target);"
-                          + "  try{window.VidofyBridge.syncMediaState(title,'',poster,playing,curMs,durMs);}catch(e){}"
-                          + "}"
-                          + "setInterval(reportNow,800);"
-                          + "document.addEventListener('play',reportNow,true);"
-                          + "document.addEventListener('pause',reportNow,true);"
-                          + "document.addEventListener('timeupdate',reportNow,true);"
-                          + "})();";
+                  return String.join("\\n",
+                          "(function(){",
+                          "if(window.__vfyBridgeInstalled)return;",
+                          "window.__vfyBridgeInstalled=true;",
+                          "function pickPoster(el){",
+                          "  if(el&&el.dataset&&el.dataset.poster)return el.dataset.poster;",
+                          "  if(el&&el.poster)return el.poster;",
+                          "  var imgs=Array.from(document.querySelectorAll('img'));",
+                          "  for(var i=0;i<imgs.length;i++){",
+                          "    var s=imgs[i].currentSrc||imgs[i].src||'';",
+                          "    if(s&&s.indexOf('data:image')!==0&&imgs[i].width>=48&&imgs[i].height>=48)return s;",
+                          "  }",
+                          "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.artwork&&navigator.mediaSession.metadata.artwork.length>0){",
+                          "    return navigator.mediaSession.metadata.artwork[navigator.mediaSession.metadata.artwork.length-1].src||'';",
+                          "  }",
+                          "  return '';",
+                          "}",
+                          "function pickTitle(el){",
+                          "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title){",
+                          "    return navigator.mediaSession.metadata.title;",
+                          "  }",
+                          "  if(el&&el.dataset&&el.dataset.title)return el.dataset.title;",
+                          "  var active=document.querySelector('[data-playing=\"true\"],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');",
+                          "  if(active&&active.textContent&&active.textContent.trim().length>0){",
+                          "    return active.textContent.trim().slice(0,80);",
+                          "  }",
+                          "  return document.title||'Vidofy Track';",
+                          "}",
+                          "function reportNow(){",
+                          "  if(!window.VidofyBridge||!window.VidofyBridge.syncMediaState)return;",
+                          "  var list=Array.from(document.querySelectorAll('audio,video'));",
+                          "  var target=null;",
+                          "  for(var i=0;i<list.length;i++){if(!list[i].paused){target=list[i];break;}}",
+                          "  if(!target){for(var j=0;j<list.length;j++){if(list[j].currentTime>0){target=list[j];break;}}}",
+                          "  if(!target&&list.length>0){target=list[0];}",
+                          "  if(!target)return;",
+                          "  var playing=!target.paused&&!target.ended;",
+                          "  var curMs=Math.max(0,Math.floor((target.currentTime||0)*1000));",
+                          "  var durMs=isFinite(target.duration)&&target.duration>0?Math.floor(target.duration*1000):0;",
+                          "  var title=pickTitle(target);",
+                          "  var poster=pickPoster(target);",
+                          "  try{window.VidofyBridge.syncMediaState(title,'',poster,playing,curMs,durMs);}catch(e){}",
+                          "}",
+                          "setInterval(reportNow,800);",
+                          "document.addEventListener('play',reportNow,true);",
+                          "document.addEventListener('pause',reportNow,true);",
+                          "document.addEventListener('timeupdate',reportNow,true);",
+                          "})();"
+                  );
               }
           }
           """)
@@ -1914,7 +1916,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v15";
+              private static final String CH_ID = "vidofy_original_popular_ch_v16";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -2984,7 +2986,13 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --stacktrace | tee /tmp/gradle.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ]; then
+            echo "=== JAVAC / COMPILER ERROR SUMMARY ==="
+            grep -E "\.java:[0-9]+: error:|error:" /tmp/gradle.log -C 2 | head -n 60 || true
+            exit "$RC"
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
