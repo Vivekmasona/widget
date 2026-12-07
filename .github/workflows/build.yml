@@ -1268,7 +1268,13 @@ jobs:
                               String disp = cursor.getString(dispCol);
 
                               if (title == null || title.trim().isEmpty()) {
-                                  title = disp != null ? disp.replaceFirst("\\.[^.]+$", "") : "Local Song";
+                                  if (disp != null && !disp.trim().isEmpty()) {
+                                      String cleanDisp = disp.trim();
+                                      int dotIdx = cleanDisp.lastIndexOf('.');
+                                      title = dotIdx > 0 ? cleanDisp.substring(0, dotIdx) : cleanDisp;
+                                  } else {
+                                      title = "Local Song";
+                                  }
                               }
                               title = title.trim();
                               if (artist == null || artist.trim().isEmpty() || "<unknown>".equalsIgnoreCase(artist.trim())) {
