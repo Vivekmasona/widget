@@ -1,4 +1,4 @@
-name: Build Vidofy Glossy Widget & LockScreen Round Poster APK
+name: Build Vidofy Pro Media Notification Widget APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + LockScreen Round Rotating Poster Notification
+      - name: Inject Glossy VFy Widget + Pro Notification (Right Round Spin + Curved Square + Seek/Skip)
         run: |
           python3 - << 'PY'
           import os
@@ -77,19 +77,15 @@ jobs:
 
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item>
-                  <shape android:shape="rectangle">
-                      <gradient
-                          android:angle="270"
-                          android:endColor="#020306"
-                          android:centerColor="#070B14"
-                          android:startColor="#162238" />
-                      <corners android:radius="18dp" />
-                      <stroke android:width="1.5dp" android:color="#263652" />
-                  </shape>
-              </item>
-          </layer-list>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#020306"
+                  android:centerColor="#070B14"
+                  android:startColor="#162238" />
+              <corners android:radius="18dp" />
+              <stroke android:width="1.5dp" android:color="#263652" />
+          </shape>
           """)
 
           write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
@@ -226,6 +222,37 @@ jobs:
           </shape>
           """)
 
+          write(os.path.join(base, "res/drawable/notif_card_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#03050A"
+                  android:centerColor="#09101E"
+                  android:startColor="#13223D" />
+              <corners android:radius="16dp" />
+              <stroke android:width="1.5dp" android:color="#2563EB" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0E172A" />
+              <corners android:radius="9dp" />
+              <stroke android:width="1dp" android:color="#334155" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#2563EB" />
+              <corners android:radius="9dp" />
+              <stroke android:width="1dp" android:color="#93C5FD" />
+          </shape>
+          """)
+
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -351,6 +378,270 @@ jobs:
           </LinearLayout>
           """)
 
+          write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@drawable/notif_card_bg"
+              android:gravity="center_vertical"
+              android:orientation="horizontal"
+              android:padding="10dp">
+
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_marginEnd="10dp"
+                  android:layout_weight="1"
+                  android:orientation="vertical">
+
+                  <TextView
+                      android:id="@+id/tv_notif_title"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:ellipsize="marquee"
+                      android:marqueeRepeatLimit="marquee_forever"
+                      android:scrollHorizontally="true"
+                      android:singleLine="true"
+                      android:text="VFy Track"
+                      android:textColor="#FFFFFF"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_notif_dev"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="2dp"
+                      android:singleLine="true"
+                      android:text="Developer: Vivek Kushwaha"
+                      android:textColor="#38BDF8"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="30dp"
+                      android:layout_marginTop="6dp"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <Button
+                          android:id="@+id/btn_n_seek_back"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_marginEnd="4dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:padding="0dp"
+                          android:text="-10s"
+                          android:textColor="#E2E8F0"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+
+                      <ImageButton
+                          android:id="@+id/btn_n_prev"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_marginEnd="4dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:contentDescription="Previous"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_previous" />
+
+                      <ImageButton
+                          android:id="@+id/btn_n_play"
+                          android:layout_width="0dp"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="4dp"
+                          android:layout_weight="1.2"
+                          android:background="@drawable/notif_btn_play_bg"
+                          android:contentDescription="Play or Pause"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_play" />
+
+                      <ImageButton
+                          android:id="@+id/btn_n_next"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_marginEnd="4dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:contentDescription="Next"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_next" />
+
+                      <Button
+                          android:id="@+id/btn_n_seek_fwd"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:padding="0dp"
+                          android:text="+10s"
+                          android:textColor="#E2E8F0"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+              </LinearLayout>
+
+              <ImageView
+                  android:id="@+id/iv_round_poster"
+                  android:layout_width="64dp"
+                  android:layout_height="64dp"
+                  android:contentDescription="Rotating Round Song Art"
+                  android:scaleType="centerInside" />
+
+          </LinearLayout>
+          """)
+
+          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@drawable/notif_card_bg"
+              android:orientation="vertical"
+              android:padding="12dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <ImageView
+                      android:id="@+id/iv_curved_sq_poster"
+                      android:layout_width="76dp"
+                      android:layout_height="76dp"
+                      android:layout_marginEnd="10dp"
+                      android:contentDescription="Curved Square Song Poster"
+                      android:scaleType="centerCrop" />
+
+                  <LinearLayout
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_marginEnd="10dp"
+                      android:layout_weight="1"
+                      android:orientation="vertical">
+
+                      <TextView
+                          android:id="@+id/tv_big_title"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:ellipsize="end"
+                          android:maxLines="2"
+                          android:text="VFy Track"
+                          android:textColor="#FFFFFF"
+                          android:textSize="15sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:id="@+id/tv_big_dev"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="3dp"
+                          android:singleLine="true"
+                          android:text="Developer: Vivek Kushwaha"
+                          android:textColor="#38BDF8"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:id="@+id/tv_big_time"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="3dp"
+                          android:singleLine="true"
+                          android:text="00:00 / 00:00"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp" />
+                  </LinearLayout>
+
+                  <ImageView
+                      android:id="@+id/iv_big_round_poster"
+                      android:layout_width="64dp"
+                      android:layout_height="64dp"
+                      android:contentDescription="Rotating Round Art"
+                      android:scaleType="centerInside" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="34dp"
+                  android:layout_marginTop="10dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <Button
+                      android:id="@+id/btn_b_seek_back"
+                      android:layout_width="0dp"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="5dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/notif_btn_bg"
+                      android:padding="0dp"
+                      android:text="-10s"
+                      android:textColor="#E2E8F0"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+
+                  <ImageButton
+                      android:id="@+id/btn_b_prev"
+                      android:layout_width="0dp"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="5dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/notif_btn_bg"
+                      android:contentDescription="Previous"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_previous" />
+
+                  <ImageButton
+                      android:id="@+id/btn_b_play"
+                      android:layout_width="0dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="5dp"
+                      android:layout_weight="1.25"
+                      android:background="@drawable/notif_btn_play_bg"
+                      android:contentDescription="Play or Pause"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_play" />
+
+                  <ImageButton
+                      android:id="@+id/btn_b_next"
+                      android:layout_width="0dp"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="5dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/notif_btn_bg"
+                      android:contentDescription="Next"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_next" />
+
+                  <Button
+                      android:id="@+id/btn_b_seek_fwd"
+                      android:layout_width="0dp"
+                      android:layout_height="32dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/notif_btn_bg"
+                      android:padding="0dp"
+                      android:text="+10s"
+                      android:textColor="#E2E8F0"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+          </LinearLayout>
+          """)
+
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -382,7 +673,7 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:layout_marginTop="2dp"
-                      android:text="Developer: Vivek Masona"
+                      android:text="Developer: Vivek Kushwaha"
                       android:textColor="#38BDF8"
                       android:textSize="11sp"
                       android:textStyle="bold" />
@@ -456,7 +747,7 @@ jobs:
                   ListView listView = findViewById(R.id.lv_song_queue);
 
                   header.setText("VFy Original Queue (" + total + "/100)");
-                  dev.setText("Developer: Vivek Masona");
+                  dev.setText("Developer: Vivek Kushwaha");
                   now.setText("Now: " + ProSongService.getCurrentSongName());
 
                   if (titles.isEmpty()) {
@@ -905,6 +1196,7 @@ jobs:
           import android.graphics.Canvas;
           import android.graphics.Matrix;
           import android.graphics.Paint;
+          import android.graphics.RectF;
           import android.graphics.Shader;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
@@ -913,6 +1205,7 @@ jobs:
           import android.os.IBinder;
           import android.os.Looper;
           import android.os.PowerManager;
+          import android.widget.RemoteViews;
           import androidx.core.app.NotificationCompat;
           import androidx.core.app.NotificationManagerCompat;
           import org.json.JSONArray;
@@ -936,9 +1229,12 @@ jobs:
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
+              public static final String ACTION_SEEK_BACK = "com.vidofy.widgetplay.SEEK_BACK";
+              public static final String ACTION_SEEK_FWD = "com.vidofy.widgetplay.SEEK_FWD";
+
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_lockscreen_round_ch_v4";
+              private static final String DEV_NAME = "Vivek Kushwaha";
+              private static final String CH_ID = "vidofy_pro_media_ch_v5";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -966,6 +1262,7 @@ jobs:
               private static volatile int SHARED_INDEX = -1;
               private static volatile String SHARED_SONG_NAME = "VFy";
               private static volatile Bitmap ROUND_BASE_POSTER = null;
+              private static volatile Bitmap CURVED_SQ_POSTER = null;
 
               public static synchronized int getQueueSize() {
                   return SHARED_QUEUE.size();
@@ -998,26 +1295,19 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private String currentArtistName = "Original Song";
               private int searchToken = 0;
               private int borderFrame = 0;
               private float spinAngle = 0f;
 
-              private final Runnable borderTicker = new Runnable() {
+              private final Runnable mediaTicker = new Runnable() {
                   @Override
                   public void run() {
                       if (isPlaying) {
                           borderFrame = (borderFrame + 1) % 8;
-                          spinAngle = (spinAngle + 24f) % 360f;
+                          spinAngle = (spinAngle + 28f) % 360f;
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
-                          Bitmap spinning = getRotatingRoundPoster(spinAngle);
-                          enterForeground(
-                                  SHARED_SONG_NAME,
-                                  currentArtistName,
-                                  isPlaying ? "Playing" : "Paused",
-                                  spinning
-                          );
+                          pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                           mainHandler.postDelayed(this, 260L);
                       } else {
                           ProSongWidgetProvider.pushState(
@@ -1026,29 +1316,22 @@ jobs:
                   }
               };
 
-              private void startBorderLoop() {
-                  mainHandler.removeCallbacks(borderTicker);
-                  mainHandler.post(borderTicker);
+              private void startMediaLoop() {
+                  mainHandler.removeCallbacks(mediaTicker);
+                  mainHandler.post(mediaTicker);
               }
 
-              private void stopBorderLoop() {
-                  mainHandler.removeCallbacks(borderTicker);
+              private void stopMediaLoop() {
+                  mainHandler.removeCallbacks(mediaTicker);
                   borderFrame = 0;
                   ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
-                  enterForeground(
-                          SHARED_SONG_NAME,
-                          currentArtistName,
-                          "Paused",
-                          getRotatingRoundPoster(spinAngle)
-                  );
+                  pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
               }
 
-              private Bitmap makeRoundPoster(Bitmap raw) {
+              private Bitmap makeSquareCropped(Bitmap raw, int outSize) {
                   if (raw == null || raw.isRecycled()) return null;
                   int size = Math.min(raw.getWidth(), raw.getHeight());
                   if (size <= 0) return null;
-
-                  int outSize = 256;
                   Bitmap square = Bitmap.createBitmap(
                           raw,
                           Math.max(0, (raw.getWidth() - size) / 2),
@@ -1056,14 +1339,18 @@ jobs:
                           size,
                           size
                   );
-                  Bitmap scaled = Bitmap.createScaledBitmap(square, outSize, outSize, true);
+                  return Bitmap.createScaledBitmap(square, outSize, outSize, true);
+              }
 
-                  Bitmap circle = Bitmap.createBitmap(outSize, outSize, Bitmap.Config.ARGB_8888);
+              private Bitmap makeRoundPoster(Bitmap raw) {
+                  Bitmap scaled = makeSquareCropped(raw, 220);
+                  if (scaled == null) return null;
+
+                  Bitmap circle = Bitmap.createBitmap(220, 220, Bitmap.Config.ARGB_8888);
                   Canvas canvas = new Canvas(circle);
                   Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                  BitmapShader shader = new BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                  paint.setShader(shader);
-                  float radius = outSize / 2f;
+                  paint.setShader(new BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                  float radius = 110f;
                   canvas.drawCircle(radius, radius, radius - 3f, paint);
 
                   Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1072,6 +1359,25 @@ jobs:
                   ring.setColor(0xFF38BDF8);
                   canvas.drawCircle(radius, radius, radius - 4f, ring);
                   return circle;
+              }
+
+              private Bitmap makeCurvedSquarePoster(Bitmap raw) {
+                  Bitmap scaled = makeSquareCropped(raw, 240);
+                  if (scaled == null) return null;
+
+                  Bitmap rounded = Bitmap.createBitmap(240, 240, Bitmap.Config.ARGB_8888);
+                  Canvas canvas = new Canvas(rounded);
+                  Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  paint.setShader(new BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                  RectF rect = new RectF(2f, 2f, 238f, 238f);
+                  canvas.drawRoundRect(rect, 36f, 36f, paint);
+
+                  Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  stroke.setStyle(Paint.Style.STROKE);
+                  stroke.setStrokeWidth(3f);
+                  stroke.setColor(0xFF60A5FA);
+                  canvas.drawRoundRect(rect, 36f, 36f, stroke);
+                  return rounded;
               }
 
               private Bitmap getRotatingRoundPoster(float degrees) {
@@ -1088,11 +1394,32 @@ jobs:
                   return rotated;
               }
 
+              private String formatTime(int ms) {
+                  if (ms < 0) ms = 0;
+                  int totalSec = ms / 1000;
+                  int min = totalSec / 60;
+                  int sec = totalSec % 60;
+                  return String.format(Locale.ROOT, "%02d:%02d", min, sec);
+              }
+
+              private String buildTimeLabel() {
+                  int cur = 0;
+                  int dur = 0;
+                  try {
+                      if (mp != null && isPrepared) {
+                          cur = Math.max(0, mp.getCurrentPosition());
+                          dur = Math.max(0, mp.getDuration());
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  return formatTime(cur) + " / " + formatTime(dur);
+              }
+
               @Override
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Ready", "Developer: " + DEV_NAME, null);
+                  pushNotification(null, null);
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -1111,8 +1438,8 @@ jobs:
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy LockScreen Player", NotificationManager.IMPORTANCE_HIGH);
-                      ch.setDescription("Lock screen & notification playback with rotating poster");
+                              CH_ID, "VFy Pro Media Player", NotificationManager.IMPORTANCE_HIGH);
+                      ch.setDescription("Lock screen & shade media player with rotating round and curved square art");
                       ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
@@ -1132,43 +1459,101 @@ jobs:
                   return PendingIntent.getService(this, reqCode, i, flags);
               }
 
-              private void enterForeground(String title, String artistLine, String stateLine, Bitmap roundPoster) {
+              private void bindCompactControls(RemoteViews rv, Bitmap roundPoster) {
+                  rv.setTextViewText(R.id.tv_notif_title, SHARED_SONG_NAME);
+                  rv.setTextViewText(R.id.tv_notif_dev, "Developer: " + DEV_NAME);
+                  rv.setImageViewResource(
+                          R.id.btn_n_play,
+                          isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                  );
+                  if (roundPoster != null && !roundPoster.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.iv_round_poster, roundPoster);
+                  } else {
+                      rv.setImageViewResource(R.id.iv_round_poster, android.R.drawable.ic_menu_gallery);
+                  }
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_n_seek_back,
+                          makeServiceActionPendingIntent(ACTION_SEEK_BACK, 921)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_n_prev,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PREV, 922)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_n_play,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 923)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_n_next,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 924)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_n_seek_fwd,
+                          makeServiceActionPendingIntent(ACTION_SEEK_FWD, 925)
+                  );
+              }
+
+              private void bindExpandedControls(RemoteViews rv, Bitmap roundPoster, Bitmap curvedSquare) {
+                  rv.setTextViewText(R.id.tv_big_title, SHARED_SONG_NAME);
+                  rv.setTextViewText(R.id.tv_big_dev, "Developer: " + DEV_NAME);
+                  rv.setTextViewText(R.id.tv_big_time, buildTimeLabel());
+                  rv.setImageViewResource(
+                          R.id.btn_b_play,
+                          isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                  );
+                  if (curvedSquare != null && !curvedSquare.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.iv_curved_sq_poster, curvedSquare);
+                  } else {
+                      rv.setImageViewResource(R.id.iv_curved_sq_poster, android.R.drawable.ic_menu_gallery);
+                  }
+                  if (roundPoster != null && !roundPoster.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.iv_big_round_poster, roundPoster);
+                  } else {
+                      rv.setImageViewResource(R.id.iv_big_round_poster, android.R.drawable.ic_menu_gallery);
+                  }
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_b_seek_back,
+                          makeServiceActionPendingIntent(ACTION_SEEK_BACK, 931)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_b_prev,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PREV, 932)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_b_play,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 933)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_b_next,
+                          makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 934)
+                  );
+                  rv.setOnClickPendingIntent(
+                          R.id.btn_b_seek_fwd,
+                          makeServiceActionPendingIntent(ACTION_SEEK_FWD, 935)
+                  );
+              }
+
+              private void pushNotification(Bitmap roundPoster, Bitmap curvedSquare) {
                   try {
                       createChannel();
-                      String devLine = "Developer: " + DEV_NAME;
-                      String summaryText = (artistLine != null && !artistLine.isEmpty() ? artistLine : "VFy")
-                              + "  •  " + (stateLine != null && !stateLine.isEmpty() ? stateLine : "Active");
+                      RemoteViews compactView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player);
+                      RemoteViews bigView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player_big);
 
-                      PendingIntent playPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 911);
-                      PendingIntent nextPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 912);
-
-                      NotificationCompat.InboxStyle stylishLines = new NotificationCompat.InboxStyle()
-                              .setBigContentTitle(title)
-                              .addLine(summaryText)
-                              .addLine(devLine)
-                              .setSummaryText(devLine);
+                      bindCompactControls(compactView, roundPoster);
+                      bindExpandedControls(bigView, roundPoster, curvedSquare);
 
                       NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
-                              .setContentTitle(title)
-                              .setContentText(summaryText)
-                              .setSubText(devLine)
                               .setSmallIcon(android.R.drawable.ic_media_play)
+                              .setContentTitle(SHARED_SONG_NAME)
+                              .setContentText("Developer: " + DEV_NAME)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
                               .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                               .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                               .setOnlyAlertOnce(true)
                               .setOngoing(true)
-                              .setStyle(stylishLines)
-                              .addAction(
-                                      isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-                                      isPlaying ? "Pause" : "Play",
-                                      playPi
-                              )
-                              .addAction(android.R.drawable.ic_media_next, "Next", nextPi);
-
-                      if (roundPoster != null && !roundPoster.isRecycled()) {
-                          builder.setLargeIcon(roundPoster);
-                      }
+                              .setCustomContentView(compactView)
+                              .setCustomBigContentView(bigView)
+                              .setStyle(new NotificationCompat.DecoratedCustomViewStyle());
 
                       Notification n = builder.build();
                       if (Build.VERSION.SDK_INT >= 34) {
@@ -1185,13 +1570,14 @@ jobs:
                   }
               }
 
-              private void fetchPosterAndUpdateNotif(String posterUrl, String songTitle, String artistInfo, String stateText) {
+              private void fetchPosterAndUpdateNotif(String posterUrl) {
                   if (posterUrl == null || posterUrl.trim().isEmpty()) {
-                      enterForeground(songTitle, artistInfo, stateText, getRotatingRoundPoster(spinAngle));
+                      pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                       return;
                   }
                   netPool.execute(() -> {
                       Bitmap round = null;
+                      Bitmap curved = null;
                       try {
                           URL u = new URL(posterUrl.trim());
                           HttpURLConnection c = (HttpURLConnection) u.openConnection();
@@ -1203,18 +1589,35 @@ jobs:
                               Bitmap decoded = BitmapFactory.decodeStream(is);
                               is.close();
                               round = makeRoundPoster(decoded);
+                              curved = makeCurvedSquarePoster(decoded);
                           }
                           c.disconnect();
                       } catch (Exception ignored) {
                       }
-                      final Bitmap loadedRound = round;
+                      final Bitmap rBmp = round;
+                      final Bitmap cBmp = curved;
                       mainHandler.post(() -> {
-                          if (loadedRound != null) {
-                              ROUND_BASE_POSTER = loadedRound;
-                          }
-                          enterForeground(songTitle, artistInfo, stateText, getRotatingRoundPoster(spinAngle));
+                          if (rBmp != null) ROUND_BASE_POSTER = rBmp;
+                          if (cBmp != null) CURVED_SQ_POSTER = cBmp;
+                          pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                       });
                   });
+              }
+
+              private void seekByOffset(int deltaMs) {
+                  try {
+                      if (mp != null && isPrepared) {
+                          int cur = Math.max(0, mp.getCurrentPosition());
+                          int dur = Math.max(0, mp.getDuration());
+                          int target = Math.max(0, cur + deltaMs);
+                          if (dur > 0) {
+                              target = Math.min(target, Math.max(0, dur - 500));
+                          }
+                          mp.seekTo(target);
+                          pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
+                      }
+                  } catch (Exception ignored) {
+                  }
               }
 
               private void acquireWake() {
@@ -1237,12 +1640,7 @@ jobs:
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  enterForeground(
-                          SHARED_SONG_NAME,
-                          currentArtistName,
-                          isPlaying ? "Playing" : "Active",
-                          getRotatingRoundPoster(spinAngle)
-                  );
+                  pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
                       if (ACTION_SEARCH_QUERY.equals(act)) {
@@ -1257,6 +1655,10 @@ jobs:
                               playedRandomIndices.add(idx);
                               playTrackAt(idx);
                           }
+                      } else if (ACTION_SEEK_BACK.equals(act)) {
+                          seekByOffset(-10000);
+                      } else if (ACTION_SEEK_FWD.equals(act)) {
+                          seekByOffset(10000);
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
                       } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
@@ -1277,20 +1679,15 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      stopBorderLoop();
+                      stopMediaLoop();
                   } else {
                       if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                           try {
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              startBorderLoop();
-                              enterForeground(
-                                      SHARED_SONG_NAME,
-                                      currentArtistName,
-                                      "Playing (" + (SHARED_INDEX + 1) + "/" + SHARED_QUEUE.size() + ")",
-                                      getRotatingRoundPoster(spinAngle)
-                              );
+                              startMediaLoop();
+                              pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                               return;
                           } catch (Exception ignored) {}
                       }
@@ -1390,7 +1787,7 @@ jobs:
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
                   SHARED_SONG_NAME = seedQuery;
-                  enterForeground(SHARED_SONG_NAME, "Searching", "Loading queue", getRotatingRoundPoster(spinAngle));
+                  pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
@@ -1417,10 +1814,10 @@ jobs:
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          stopBorderLoop();
+                          stopMediaLoop();
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, 0, 0);
-                          enterForeground(seedQuery, "No original songs found", "Idle", getRotatingRoundPoster(spinAngle));
+                          pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                       }
                   });
               }
@@ -1541,16 +1938,10 @@ jobs:
                   if (index < 0 || index >= SHARED_QUEUE.size()) return;
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
-                  currentArtistName = track.artist;
 
                   ProSongWidgetProvider.pushState(
                           this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                  fetchPosterAndUpdateNotif(
-                          track.posterUrl,
-                          SHARED_SONG_NAME,
-                          currentArtistName,
-                          "Loading (" + (index + 1) + "/" + SHARED_QUEUE.size() + ")"
-                  );
+                  fetchPosterAndUpdateNotif(track.posterUrl);
 
                   mainHandler.post(() -> {
                       try {
@@ -1562,15 +1953,10 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              startBorderLoop();
+                              startMediaLoop();
                               ProSongWidgetProvider.pushState(
                                       ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
-                              fetchPosterAndUpdateNotif(
-                                      track.posterUrl,
-                                      SHARED_SONG_NAME,
-                                      currentArtistName,
-                                      "Playing"
-                              );
+                              fetchPosterAndUpdateNotif(track.posterUrl);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
@@ -1579,8 +1965,8 @@ jobs:
                                   playSequentialNextTrack();
                               } else {
                                   releaseWake();
-                                  stopBorderLoop();
-                                  enterForeground(SHARED_SONG_NAME, currentArtistName, "Play error", getRotatingRoundPoster(spinAngle));
+                                  stopMediaLoop();
+                                  pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                               }
                               return true;
                           });
@@ -1588,15 +1974,15 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          stopBorderLoop();
-                          enterForeground(SHARED_SONG_NAME, currentArtistName, "Play error", getRotatingRoundPoster(spinAngle));
+                          stopMediaLoop();
+                          pushNotification(getRotatingRoundPoster(spinAngle), CURVED_SQ_POSTER);
                       }
                   });
               }
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(borderTicker);
+                  mainHandler.removeCallbacks(mediaTicker);
                   releaseWake();
                   try { netPool.shutdownNow(); } catch (Exception ignored) {}
                   if (mp != null) {
@@ -1674,5 +2060,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-glossy-lockscreen-round-poster-apk
+          name: vidofy-pro-media-notification-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
