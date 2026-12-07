@@ -1,4 +1,4 @@
-name: Build Vidofy Auto-Start Mic Search APK
+name: Build Vidofy Auto-Year Latest-Top APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Instant First-Song Auto-Start
+      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Auto-Detected Year Ranking
         run: |
           python3 - << 'PY'
           import os
@@ -1225,6 +1225,7 @@ jobs:
           import java.net.URL;
           import java.net.URLEncoder;
           import java.util.ArrayList;
+          import java.util.Calendar;
           import java.util.Collections;
           import java.util.HashSet;
           import java.util.List;
@@ -1243,7 +1244,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_single_poster_live_ch_v8";
+              private static final String CH_ID = "vidofy_auto_year_ch_v10";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1285,23 +1286,33 @@ jobs:
                       "Darshan Raval"
               };
 
+              private static int getCurrentYear() {
+                  int y = Calendar.getInstance().get(Calendar.YEAR);
+                  return (y >= 2020 && y <= 2100) ? y : 2026;
+              }
+
               private static class Track implements Comparable<Track> {
                   final String title;
                   final String artist;
                   final String url;
                   final String posterUrl;
+                  final int releaseYear;
                   final double rankScore;
 
-                  Track(String title, String artist, String url, String posterUrl, double rankScore) {
+                  Track(String title, String artist, String url, String posterUrl, int releaseYear, double rankScore) {
                       this.title = title;
                       this.artist = artist;
                       this.url = url;
                       this.posterUrl = posterUrl;
+                      this.releaseYear = releaseYear;
                       this.rankScore = rankScore;
                   }
 
                   @Override
                   public int compareTo(Track other) {
+                      if (this.releaseYear != other.releaseYear) {
+                          return Integer.compare(other.releaseYear, this.releaseYear);
+                      }
                       return Double.compare(other.rankScore, this.rankScore);
                   }
               }
@@ -1777,25 +1788,51 @@ jobs:
                   return false;
               }
 
-              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight) {
-                  double viewsScore = 0.0;
-                  long playCount = item.optLong("playCount", item.optLong("views", 0L));
-                  if (playCount > 0) {
-                      viewsScore = Math.log10(playCount + 10.0) * 12.0;
-                  } else {
-                      viewsScore = Math.max(1.0, 25.0 - resultIndex);
-                  }
-
-                  double yearScore = 0.0;
+              private int extractYear(JSONObject item, int fallbackYear) {
                   int year = item.optInt("year", 0);
                   if (year <= 0 && item.optJSONObject("album") != null) {
                       year = item.optJSONObject("album").optInt("year", 0);
                   }
-                  if (year >= 2000 && year <= 2030) {
-                      yearScore = (year - 2010) * 3.5;
+                  if (year <= 0) {
+                      String relDate = item.optString("releaseDate", "");
+                      if (relDate.length() >= 4) {
+                          try {
+                              year = Integer.parseInt(relDate.substring(0, 4));
+                          } catch (Exception ignored) {
+                          }
+                      }
+                  }
+                  if (year < 1980 || year > getCurrentYear() + 1) {
+                      return fallbackYear - 3;
+                  }
+                  return year;
+              }
+
+              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int year) {
+                  int curYear = getCurrentYear();
+                  double viewsScore = 0.0;
+                  long playCount = item.optLong("playCount", item.optLong("views", 0L));
+                  if (playCount > 0) {
+                      viewsScore = Math.log10(playCount + 10.0) * 14.0;
+                  } else {
+                      viewsScore = Math.max(2.0, 30.0 - resultIndex);
                   }
 
-                  return seedWeight + yearScore + viewsScore;
+                  int age = Math.max(0, curYear - year);
+                  double yearBonus;
+                  if (age == 0) {
+                      yearBonus = 150.0;
+                  } else if (age == 1) {
+                      yearBonus = 120.0;
+                  } else if (age == 2) {
+                      yearBonus = 85.0;
+                  } else if (age == 3) {
+                      yearBonus = 50.0;
+                  } else {
+                      yearBonus = Math.max(-60.0, -(age - 3) * 15.0 - 45.0);
+                  }
+
+                  return seedWeight + yearBonus + viewsScore;
               }
 
               private String extractPosterUrl(JSONObject item) {
@@ -1829,7 +1866,11 @@ jobs:
                       seenKeys.clear();
                       playedRandomIndices.clear();
 
-                      fetchOriginalBatch(seedQuery, 150.0, MAX_SONGS);
+                      int curYear = getCurrentYear();
+                      String cleanSeed = seedQuery.trim();
+                      fetchOriginalBatch(cleanSeed + " " + curYear, 170.0, MAX_SONGS);
+                      fetchOriginalBatch(cleanSeed + " latest", 155.0, MAX_SONGS);
+                      fetchOriginalBatch(cleanSeed, 140.0, MAX_SONGS);
 
                       synchronized (ProSongService.class) {
                           Collections.sort(SHARED_QUEUE);
@@ -1846,7 +1887,7 @@ jobs:
                                   playTrackAt(0);
                               }
                           });
-                          expandQueueInBackground(seedQuery, token);
+                          expandQueueInBackground(cleanSeed, curYear, token);
                       } else if (token == searchToken) {
                           releaseWake();
                           stopMediaLoop();
@@ -1857,28 +1898,30 @@ jobs:
                   });
               }
 
-              private void expandQueueInBackground(String seedQuery, int token) {
-                  boolean bhojpuriMode = isBhojpuriContext(seedQuery, "", "", "");
+              private void expandQueueInBackground(String cleanSeed, int curYear, int token) {
+                  int prevYear = curYear - 1;
+                  boolean bhojpuriMode = isBhojpuriContext(cleanSeed, "", "", "");
                   List<String> seeds = new ArrayList<>();
-                  String cleanSeed = seedQuery.trim();
-                  seeds.add(cleanSeed + " latest hit");
-                  seeds.add(cleanSeed + " super hit");
+                  seeds.add(cleanSeed + " " + prevYear);
+                  seeds.add(cleanSeed + " new song");
 
                   if (bhojpuriMode) {
-                      seeds.add("bhojpuri latest hit song");
+                      seeds.add("bhojpuri latest song " + curYear);
+                      seeds.add("bhojpuri new hit song");
                       for (String singer : BHOJPURI_SEED_ARTISTS) {
-                          seeds.add(singer + " bhojpuri hit");
+                          seeds.add(singer + " latest bhojpuri song");
                       }
                   } else {
-                      seeds.add("hindi latest hit song");
+                      seeds.add("hindi latest song " + curYear);
+                      seeds.add("hindi new hit song");
                       for (String singer : HINDI_SEED_ARTISTS) {
-                          seeds.add(singer + " hindi hit");
+                          seeds.add(singer + " latest hindi song");
                       }
                   }
 
                   for (int i = 0; i < seeds.size(); i++) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      double w = Math.max(30.0, 95.0 - (i * 2.5));
+                      double w = Math.max(30.0, 100.0 - (i * 2.5));
                       fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
                       if (token == searchToken) {
                           synchronized (ProSongService.class) {
@@ -1895,6 +1938,7 @@ jobs:
 
               private void fetchOriginalBatch(String query, double seedWeight, int limit) {
                   try {
+                      int curYear = getCurrentYear();
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
                       HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -1948,13 +1992,14 @@ jobs:
                                   String posterUrl = extractPosterUrl(item);
                                   String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
                                   String key = !normTitle.isEmpty() ? normTitle : audioUrl;
-                                  double score = computeRankScore(item, i, seedWeight);
+                                  int year = extractYear(item, curYear);
+                                  double score = computeRankScore(item, i, seedWeight, year);
 
                                   if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
                                       seenKeys.add(audioUrl);
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
-                                          SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl, score));
+                                          SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl, year, score));
                                       }
                                   }
                               }
@@ -2091,5 +2136,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-auto-start-mic-search-apk
+          name: vidofy-auto-year-latest-top-apk
           path: android/app/build/outputs/apk/debug/*.apk
