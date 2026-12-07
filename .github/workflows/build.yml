@@ -1,4 +1,4 @@
-name: Build Vidofy Strict Latest MonthDay APK
+name: Build Vidofy Stric t Latest MonthDay APK
 
 on:
   push:
