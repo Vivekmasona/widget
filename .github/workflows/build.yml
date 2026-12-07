@@ -1,4 +1,4 @@
-name: Build Vidofy Simple Notification & Glossy Widget APK
+name: Build Vidofy Single Poster Live Time & Smart Hits APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + Simple Static Poster Notification & Stylish Dev Font
+      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Smart Bhojpuri/Hindi Ranking
         run: |
           python3 - << 'PY'
           import os
@@ -384,23 +384,49 @@ jobs:
               android:orientation="horizontal"
               android:padding="10dp">
 
+              <ImageView
+                  android:id="@+id/iv_curved_sq_poster"
+                  android:layout_width="64dp"
+                  android:layout_height="64dp"
+                  android:layout_marginEnd="10dp"
+                  android:contentDescription="Curved Song Poster"
+                  android:scaleType="centerCrop" />
+
               <LinearLayout
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
-                  android:layout_marginEnd="10dp"
                   android:layout_weight="1"
                   android:orientation="vertical">
 
-                  <TextView
-                      android:id="@+id/tv_notif_title"
+                  <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:ellipsize="end"
-                      android:singleLine="true"
-                      android:text="VFy Track"
-                      android:textColor="#FFFFFF"
-                      android:textSize="14sp"
-                      android:textStyle="bold" />
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <TextView
+                          android:id="@+id/tv_notif_title"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:ellipsize="end"
+                          android:singleLine="true"
+                          android:text="VFy Track"
+                          android:textColor="#FFFFFF"
+                          android:textSize="14sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          android:id="@+id/tv_notif_time"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:singleLine="true"
+                          android:text="00:00 / 00:00"
+                          android:textColor="#94A3B8"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
 
                   <TextView
                       android:id="@+id/tv_notif_dev"
@@ -484,13 +510,6 @@ jobs:
                   </LinearLayout>
               </LinearLayout>
 
-              <ImageView
-                  android:id="@+id/iv_round_poster"
-                  android:layout_width="60dp"
-                  android:layout_height="60dp"
-                  android:contentDescription="Static Round Song Poster"
-                  android:scaleType="centerInside" />
-
           </LinearLayout>
           """)
 
@@ -510,17 +529,16 @@ jobs:
                   android:orientation="horizontal">
 
                   <ImageView
-                      android:id="@+id/iv_curved_sq_poster"
-                      android:layout_width="72dp"
-                      android:layout_height="72dp"
-                      android:layout_marginEnd="10dp"
+                      android:id="@+id/iv_big_curved_sq_poster"
+                      android:layout_width="76dp"
+                      android:layout_height="76dp"
+                      android:layout_marginEnd="12dp"
                       android:contentDescription="Curved Square Song Poster"
                       android:scaleType="centerCrop" />
 
                   <LinearLayout
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
-                      android:layout_marginEnd="10dp"
                       android:layout_weight="1"
                       android:orientation="vertical">
 
@@ -532,7 +550,7 @@ jobs:
                           android:maxLines="2"
                           android:text="VFy Track"
                           android:textColor="#FFFFFF"
-                          android:textSize="14sp"
+                          android:textSize="15sp"
                           android:textStyle="bold" />
 
                       <TextView
@@ -555,15 +573,9 @@ jobs:
                           android:singleLine="true"
                           android:text="00:00 / 00:00"
                           android:textColor="#94A3B8"
-                          android:textSize="11sp" />
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
                   </LinearLayout>
-
-                  <ImageView
-                      android:id="@+id/iv_big_round_poster"
-                      android:layout_width="60dp"
-                      android:layout_height="60dp"
-                      android:contentDescription="Static Round Song Poster"
-                      android:scaleType="centerInside" />
               </LinearLayout>
 
               <LinearLayout
@@ -1213,6 +1225,7 @@ jobs:
           import java.net.URL;
           import java.net.URLEncoder;
           import java.util.ArrayList;
+          import java.util.Collections;
           import java.util.HashSet;
           import java.util.List;
           import java.util.Locale;
@@ -1230,35 +1243,73 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_simple_notif_ch_v6";
+              private static final String CH_ID = "vidofy_single_poster_live_ch_v7";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
               private static final String[] BLOCKED_TERMS = new String[]{
                       "dj", "remix", "mashup", "reverb", "slowed", "lofi", "lo-fi",
                       "bass boost", "club mix", "extended", "instrumental", "karaoke",
-                      "cover", "unplugged", "ringtone", "whatsapp status"
+                      "cover", "unplugged", "ringtone", "whatsapp status", "8d audio"
               };
 
-              private static class Track {
+              private static final String[] BHOJPURI_SEED_ARTISTS = new String[]{
+                      "Khesari Lal Yadav",
+                      "Pramod Premi Yadav",
+                      "Pawan Singh",
+                      "Neelkamal Singh",
+                      "Arvind Akela Kallu",
+                      "Chandan Chanchal",
+                      "Shilpi Raj",
+                      "Priyanka Singh",
+                      "Indu Sonali",
+                      "Kalpana Patowary",
+                      "Akshara Singh",
+                      "Shivani Singh"
+              };
+
+              private static final String[] HINDI_SEED_ARTISTS = new String[]{
+                      "Yo Yo Honey Singh",
+                      "Badshah",
+                      "Neha Kakkar",
+                      "Mika Singh",
+                      "Arijit Singh",
+                      "Shreya Ghoshal",
+                      "Sonu Nigam",
+                      "Atif Aslam",
+                      "Jubin Nautiyal",
+                      "Sunidhi Chauhan",
+                      "Shaan",
+                      "Armaan Malik",
+                      "Vishal Mishra",
+                      "Darshan Raval"
+              };
+
+              private static class Track implements Comparable<Track> {
                   final String title;
                   final String artist;
                   final String url;
                   final String posterUrl;
+                  final double rankScore;
 
-                  Track(String title, String artist, String url, String posterUrl) {
+                  Track(String title, String artist, String url, String posterUrl, double rankScore) {
                       this.title = title;
                       this.artist = artist;
                       this.url = url;
                       this.posterUrl = posterUrl;
+                      this.rankScore = rankScore;
+                  }
+
+                  @Override
+                  public int compareTo(Track other) {
+                      return Double.compare(other.rankScore, this.rankScore);
                   }
               }
 
               private static final List<Track> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
               private static volatile String SHARED_SONG_NAME = "VFy";
-              private static volatile Bitmap ROUND_POSTER = null;
-              private static volatile Bitmap CURVED_SQ_POSTER = null;
+              private static volatile Bitmap CURVED_POSTER = null;
 
               public static synchronized int getQueueSize() {
                   return SHARED_QUEUE.size();
@@ -1294,14 +1345,15 @@ jobs:
               private int searchToken = 0;
               private int borderFrame = 0;
 
-              private final Runnable borderTicker = new Runnable() {
+              private final Runnable mediaTicker = new Runnable() {
                   @Override
                   public void run() {
                       if (isPlaying) {
                           borderFrame = (borderFrame + 1) % 8;
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
-                          mainHandler.postDelayed(this, 260L);
+                          pushNotification();
+                          mainHandler.postDelayed(this, 750L);
                       } else {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
@@ -1309,21 +1361,23 @@ jobs:
                   }
               };
 
-              private void startBorderLoop() {
-                  mainHandler.removeCallbacks(borderTicker);
-                  mainHandler.post(borderTicker);
+              private void startMediaLoop() {
+                  mainHandler.removeCallbacks(mediaTicker);
+                  mainHandler.post(mediaTicker);
               }
 
-              private void stopBorderLoop() {
-                  mainHandler.removeCallbacks(borderTicker);
+              private void stopMediaLoop() {
+                  mainHandler.removeCallbacks(mediaTicker);
                   borderFrame = 0;
                   ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
+                  pushNotification();
               }
 
-              private Bitmap makeSquareCropped(Bitmap raw, int outSize) {
+              private Bitmap makeCurvedSquarePoster(Bitmap raw) {
                   if (raw == null || raw.isRecycled()) return null;
                   int size = Math.min(raw.getWidth(), raw.getHeight());
                   if (size <= 0) return null;
+
                   Bitmap square = Bitmap.createBitmap(
                           raw,
                           Math.max(0, (raw.getWidth() - size) / 2),
@@ -1331,44 +1385,20 @@ jobs:
                           size,
                           size
                   );
-                  return Bitmap.createScaledBitmap(square, outSize, outSize, true);
-              }
-
-              private Bitmap makeRoundPoster(Bitmap raw) {
-                  Bitmap scaled = makeSquareCropped(raw, 220);
-                  if (scaled == null) return null;
-
-                  Bitmap circle = Bitmap.createBitmap(220, 220, Bitmap.Config.ARGB_8888);
-                  Canvas canvas = new Canvas(circle);
-                  Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                  paint.setShader(new BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
-                  float radius = 110f;
-                  canvas.drawCircle(radius, radius, radius - 3f, paint);
-
-                  Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-                  ring.setStyle(Paint.Style.STROKE);
-                  ring.setStrokeWidth(4f);
-                  ring.setColor(0xFF38BDF8);
-                  canvas.drawCircle(radius, radius, radius - 3.5f, ring);
-                  return circle;
-              }
-
-              private Bitmap makeCurvedSquarePoster(Bitmap raw) {
-                  Bitmap scaled = makeSquareCropped(raw, 240);
-                  if (scaled == null) return null;
+                  Bitmap scaled = Bitmap.createScaledBitmap(square, 240, 240, true);
 
                   Bitmap rounded = Bitmap.createBitmap(240, 240, Bitmap.Config.ARGB_8888);
                   Canvas canvas = new Canvas(rounded);
                   Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   paint.setShader(new BitmapShader(scaled, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
                   RectF rect = new RectF(2f, 2f, 238f, 238f);
-                  canvas.drawRoundRect(rect, 36f, 36f, paint);
+                  canvas.drawRoundRect(rect, 38f, 38f, paint);
 
                   Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
                   stroke.setStyle(Paint.Style.STROKE);
                   stroke.setStrokeWidth(3f);
                   stroke.setColor(0xFF60A5FA);
-                  canvas.drawRoundRect(rect, 36f, 36f, stroke);
+                  canvas.drawRoundRect(rect, 38f, 38f, stroke);
                   return rounded;
               }
 
@@ -1416,8 +1446,8 @@ jobs:
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy Simple Player", NotificationManager.IMPORTANCE_HIGH);
-                      ch.setDescription("Simple lock screen & shade player with static poster");
+                              CH_ID, "VFy Live Player", NotificationManager.IMPORTANCE_HIGH);
+                      ch.setDescription("Lock screen & shade media player with curved poster and live time");
                       ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
@@ -1437,17 +1467,18 @@ jobs:
                   return PendingIntent.getService(this, reqCode, i, flags);
               }
 
-              private void bindCompactControls(RemoteViews rv) {
+              private void bindCompactControls(RemoteViews rv, String liveTime) {
                   rv.setTextViewText(R.id.tv_notif_title, SHARED_SONG_NAME);
+                  rv.setTextViewText(R.id.tv_notif_time, liveTime);
                   rv.setTextViewText(R.id.tv_notif_dev, "Developer: " + DEV_NAME);
                   rv.setImageViewResource(
                           R.id.btn_n_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
                   );
-                  if (ROUND_POSTER != null && !ROUND_POSTER.isRecycled()) {
-                      rv.setImageViewBitmap(R.id.iv_round_poster, ROUND_POSTER);
+                  if (CURVED_POSTER != null && !CURVED_POSTER.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.iv_curved_sq_poster, CURVED_POSTER);
                   } else {
-                      rv.setImageViewResource(R.id.iv_round_poster, android.R.drawable.ic_menu_gallery);
+                      rv.setImageViewResource(R.id.iv_curved_sq_poster, android.R.drawable.ic_menu_gallery);
                   }
                   rv.setOnClickPendingIntent(
                           R.id.btn_n_seek_back,
@@ -1471,23 +1502,18 @@ jobs:
                   );
               }
 
-              private void bindExpandedControls(RemoteViews rv) {
+              private void bindExpandedControls(RemoteViews rv, String liveTime) {
                   rv.setTextViewText(R.id.tv_big_title, SHARED_SONG_NAME);
                   rv.setTextViewText(R.id.tv_big_dev, "Developer: " + DEV_NAME);
-                  rv.setTextViewText(R.id.tv_big_time, buildTimeLabel());
+                  rv.setTextViewText(R.id.tv_big_time, liveTime);
                   rv.setImageViewResource(
                           R.id.btn_b_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
                   );
-                  if (CURVED_SQ_POSTER != null && !CURVED_SQ_POSTER.isRecycled()) {
-                      rv.setImageViewBitmap(R.id.iv_curved_sq_poster, CURVED_SQ_POSTER);
+                  if (CURVED_POSTER != null && !CURVED_POSTER.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.iv_big_curved_sq_poster, CURVED_POSTER);
                   } else {
-                      rv.setImageViewResource(R.id.iv_curved_sq_poster, android.R.drawable.ic_menu_gallery);
-                  }
-                  if (ROUND_POSTER != null && !ROUND_POSTER.isRecycled()) {
-                      rv.setImageViewBitmap(R.id.iv_big_round_poster, ROUND_POSTER);
-                  } else {
-                      rv.setImageViewResource(R.id.iv_big_round_poster, android.R.drawable.ic_menu_gallery);
+                      rv.setImageViewResource(R.id.iv_big_curved_sq_poster, android.R.drawable.ic_menu_gallery);
                   }
                   rv.setOnClickPendingIntent(
                           R.id.btn_b_seek_back,
@@ -1514,11 +1540,12 @@ jobs:
               private void pushNotification() {
                   try {
                       createChannel();
+                      String liveTime = buildTimeLabel();
                       RemoteViews compactView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player);
                       RemoteViews bigView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player_big);
 
-                      bindCompactControls(compactView);
-                      bindExpandedControls(bigView);
+                      bindCompactControls(compactView, liveTime);
+                      bindExpandedControls(bigView, liveTime);
 
                       NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
                               .setSmallIcon(android.R.drawable.ic_media_play)
@@ -1554,7 +1581,6 @@ jobs:
                       return;
                   }
                   netPool.execute(() -> {
-                      Bitmap round = null;
                       Bitmap curved = null;
                       try {
                           URL u = new URL(posterUrl.trim());
@@ -1566,17 +1592,14 @@ jobs:
                               InputStream is = c.getInputStream();
                               Bitmap decoded = BitmapFactory.decodeStream(is);
                               is.close();
-                              round = makeRoundPoster(decoded);
                               curved = makeCurvedSquarePoster(decoded);
                           }
                           c.disconnect();
                       } catch (Exception ignored) {
                       }
-                      final Bitmap rBmp = round;
                       final Bitmap cBmp = curved;
                       mainHandler.post(() -> {
-                          if (rBmp != null) ROUND_POSTER = rBmp;
-                          if (cBmp != null) CURVED_SQ_POSTER = cBmp;
+                          if (cBmp != null) CURVED_POSTER = cBmp;
                           pushNotification();
                       });
                   });
@@ -1657,15 +1680,14 @@ jobs:
                       } catch (Exception ignored) {}
                       isPlaying = false;
                       releaseWake();
-                      stopBorderLoop();
-                      pushNotification();
+                      stopMediaLoop();
                   } else {
                       if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                           try {
                               acquireWake();
                               mp.start();
                               isPlaying = true;
-                              startBorderLoop();
+                              startMediaLoop();
                               pushNotification();
                               return;
                           } catch (Exception ignored) {}
@@ -1746,6 +1768,36 @@ jobs:
                   return true;
               }
 
+              private boolean isBhojpuriContext(String query, String title, String artist, String language) {
+                  String text = (query + " " + title + " " + artist + " " + language).toLowerCase(Locale.ROOT);
+                  if (text.contains("bhojpuri")) return true;
+                  for (String s : BHOJPURI_SEED_ARTISTS) {
+                      if (text.contains(s.toLowerCase(Locale.ROOT))) return true;
+                  }
+                  return false;
+              }
+
+              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight) {
+                  double viewsScore = 0.0;
+                  long playCount = item.optLong("playCount", item.optLong("views", 0L));
+                  if (playCount > 0) {
+                      viewsScore = Math.log10(playCount + 10.0) * 12.0;
+                  } else {
+                      viewsScore = Math.max(1.0, 25.0 - resultIndex);
+                  }
+
+                  double yearScore = 0.0;
+                  int year = item.optInt("year", 0);
+                  if (year <= 0 && item.optJSONObject("album") != null) {
+                      year = item.optJSONObject("album").optInt("year", 0);
+                  }
+                  if (year >= 2000 && year <= 2030) {
+                      yearScore = (year - 2010) * 3.5;
+                  }
+
+                  return seedWeight + yearScore + viewsScore;
+              }
+
               private String extractPosterUrl(JSONObject item) {
                   JSONArray imgs = item.optJSONArray("image");
                   if (imgs != null && imgs.length() > 0) {
@@ -1777,23 +1829,55 @@ jobs:
                       seenKeys.clear();
                       playedRandomIndices.clear();
 
-                      fetchOriginalBatch(seedQuery, MAX_SONGS);
-                      ProSongWidgetProvider.pushState(
-                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      fetchOriginalBatch(seedQuery, 120.0, MAX_SONGS);
+
+                      boolean bhojpuriMode = isBhojpuriContext(seedQuery, "", "", "");
+                      List<String> seeds = new ArrayList<>();
+                      String cleanSeed = seedQuery.trim();
+                      seeds.add(cleanSeed + " latest hit");
+                      seeds.add(cleanSeed + " super hit");
+
+                      if (bhojpuriMode) {
+                          seeds.add("bhojpuri latest hit song");
+                          for (String singer : BHOJPURI_SEED_ARTISTS) {
+                              seeds.add(singer + " bhojpuri hit");
+                          }
+                      } else {
+                          seeds.add("hindi latest hit song");
+                          for (String singer : HINDI_SEED_ARTISTS) {
+                              seeds.add(singer + " hindi hit");
+                          }
+                      }
+
+                      for (int i = 0; i < seeds.size(); i++) {
+                          if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
+                          double w = Math.max(30.0, 95.0 - (i * 2.5));
+                          fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
+                      }
+
+                      synchronized (ProSongService.class) {
+                          Collections.sort(SHARED_QUEUE);
+                          while (SHARED_QUEUE.size() > MAX_SONGS) {
+                              SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                          }
+                      }
+
+                      if (token == searchToken) {
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      }
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
                           playedRandomIndices.add(0);
-                          final Track first = SHARED_QUEUE.get(0);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
                                   playTrackAt(0);
                               }
                           });
-                          expandRecommendedOriginalSongs(seedQuery, first.artist, token);
                       } else if (token == searchToken) {
                           releaseWake();
-                          stopBorderLoop();
+                          stopMediaLoop();
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, 0, 0);
                           pushNotification();
@@ -1801,46 +1885,7 @@ jobs:
                   });
               }
 
-              private void expandRecommendedOriginalSongs(String seedQuery, String primaryArtist, int token) {
-                  List<String> recQueries = new ArrayList<>();
-                  String cleanSeed = seedQuery.trim();
-                  recQueries.add(cleanSeed + " official");
-                  recQueries.add(cleanSeed + " super hit");
-                  recQueries.add(cleanSeed + " melody");
-                  recQueries.add(cleanSeed + " romantic");
-                  recQueries.add(cleanSeed + " sad song");
-                  recQueries.add(cleanSeed + " evergreen");
-
-                  if (primaryArtist != null && !primaryArtist.trim().isEmpty()) {
-                      String mainArtist = primaryArtist.split(",")[0].trim();
-                      if (!mainArtist.isEmpty() && !mainArtist.equalsIgnoreCase(cleanSeed)) {
-                          recQueries.add(mainArtist);
-                          recQueries.add(mainArtist + " super hit");
-                          recQueries.add(mainArtist + " romantic");
-                          recQueries.add(mainArtist + " latest");
-                      }
-                  }
-
-                  recQueries.add("arijit singh hits");
-                  recQueries.add("shreya ghoshal hits");
-                  recQueries.add("atif aslam hits");
-                  recQueries.add("jubin nautiyal hits");
-                  recQueries.add("sonu nigam hits");
-                  recQueries.add("pawan singh super hit");
-                  recQueries.add("ankush raja hit song");
-                  recQueries.add("khesari lal yadav hit");
-
-                  for (String rq : recQueries) {
-                      if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      fetchOriginalBatch(rq, MAX_SONGS);
-                      if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                      }
-                  }
-              }
-
-              private void fetchOriginalBatch(String query, int limit) {
+              private void fetchOriginalBatch(String query, double seedWeight, int limit) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
@@ -1866,7 +1911,7 @@ jobs:
                           }
 
                           if (results != null) {
-                              for (int i = 0; i < results.length() && SHARED_QUEUE.size() < limit; i++) {
+                              for (int i = 0; i < results.length(); i++) {
                                   JSONObject item = results.optJSONObject(i);
                                   if (item == null) continue;
 
@@ -1895,13 +1940,18 @@ jobs:
                                   String posterUrl = extractPosterUrl(item);
                                   String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
                                   String key = !normTitle.isEmpty() ? normTitle : audioUrl;
+                                  double score = computeRankScore(item, i, seedWeight);
 
                                   if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
                                       seenKeys.add(audioUrl);
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
-                                          if (SHARED_QUEUE.size() < limit) {
-                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl));
+                                          SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl, score));
+                                          if (SHARED_QUEUE.size() > limit * 2) {
+                                              Collections.sort(SHARED_QUEUE);
+                                              while (SHARED_QUEUE.size() > limit) {
+                                                  SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                                              }
                                           }
                                       }
                                   }
@@ -1932,7 +1982,7 @@ jobs:
                               isPrepared = true;
                               player.start();
                               isPlaying = true;
-                              startBorderLoop();
+                              startMediaLoop();
                               ProSongWidgetProvider.pushState(
                                       ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
                               fetchPosterAndUpdateNotif(track.posterUrl);
@@ -1944,7 +1994,7 @@ jobs:
                                   playSequentialNextTrack();
                               } else {
                                   releaseWake();
-                                  stopBorderLoop();
+                                  stopMediaLoop();
                                   pushNotification();
                               }
                               return true;
@@ -1953,7 +2003,7 @@ jobs:
                       } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
-                          stopBorderLoop();
+                          stopMediaLoop();
                           pushNotification();
                       }
                   });
@@ -1961,7 +2011,7 @@ jobs:
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(borderTicker);
+                  mainHandler.removeCallbacks(mediaTicker);
                   releaseWake();
                   try { netPool.shutdownNow(); } catch (Exception ignored) {}
                   if (mp != null) {
@@ -2039,5 +2089,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-simple-notif-glossy-widget-apk
+          name: vidofy-single-poster-live-time-apk
           path: android/app/build/outputs/apk/debug/*.apk
