@@ -1,4 +1,4 @@
-name: Build Vidofy Single Poster Live Time & Smart Hits APK
+name: Build Vidofy Auto-Start Mic Search APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Smart Bhojpuri/Hindi Ranking
+      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Instant First-Song Auto-Start
         run: |
           python3 - << 'PY'
           import os
@@ -1243,7 +1243,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_single_poster_live_ch_v7";
+              private static final String CH_ID = "vidofy_single_poster_live_ch_v8";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1829,52 +1829,24 @@ jobs:
                       seenKeys.clear();
                       playedRandomIndices.clear();
 
-                      fetchOriginalBatch(seedQuery, 120.0, MAX_SONGS);
-
-                      boolean bhojpuriMode = isBhojpuriContext(seedQuery, "", "", "");
-                      List<String> seeds = new ArrayList<>();
-                      String cleanSeed = seedQuery.trim();
-                      seeds.add(cleanSeed + " latest hit");
-                      seeds.add(cleanSeed + " super hit");
-
-                      if (bhojpuriMode) {
-                          seeds.add("bhojpuri latest hit song");
-                          for (String singer : BHOJPURI_SEED_ARTISTS) {
-                              seeds.add(singer + " bhojpuri hit");
-                          }
-                      } else {
-                          seeds.add("hindi latest hit song");
-                          for (String singer : HINDI_SEED_ARTISTS) {
-                              seeds.add(singer + " hindi hit");
-                          }
-                      }
-
-                      for (int i = 0; i < seeds.size(); i++) {
-                          if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                          double w = Math.max(30.0, 95.0 - (i * 2.5));
-                          fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
-                      }
+                      fetchOriginalBatch(seedQuery, 150.0, MAX_SONGS);
 
                       synchronized (ProSongService.class) {
                           Collections.sort(SHARED_QUEUE);
-                          while (SHARED_QUEUE.size() > MAX_SONGS) {
-                              SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
-                          }
-                      }
-
-                      if (token == searchToken) {
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                       }
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
                           SHARED_INDEX = 0;
                           playedRandomIndices.add(0);
+                          SHARED_SONG_NAME = SHARED_QUEUE.get(0).title;
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
                                   playTrackAt(0);
                               }
                           });
+                          expandQueueInBackground(seedQuery, token);
                       } else if (token == searchToken) {
                           releaseWake();
                           stopMediaLoop();
@@ -1885,13 +1857,49 @@ jobs:
                   });
               }
 
+              private void expandQueueInBackground(String seedQuery, int token) {
+                  boolean bhojpuriMode = isBhojpuriContext(seedQuery, "", "", "");
+                  List<String> seeds = new ArrayList<>();
+                  String cleanSeed = seedQuery.trim();
+                  seeds.add(cleanSeed + " latest hit");
+                  seeds.add(cleanSeed + " super hit");
+
+                  if (bhojpuriMode) {
+                      seeds.add("bhojpuri latest hit song");
+                      for (String singer : BHOJPURI_SEED_ARTISTS) {
+                          seeds.add(singer + " bhojpuri hit");
+                      }
+                  } else {
+                      seeds.add("hindi latest hit song");
+                      for (String singer : HINDI_SEED_ARTISTS) {
+                          seeds.add(singer + " hindi hit");
+                      }
+                  }
+
+                  for (int i = 0; i < seeds.size(); i++) {
+                      if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
+                      double w = Math.max(30.0, 95.0 - (i * 2.5));
+                      fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
+                      if (token == searchToken) {
+                          synchronized (ProSongService.class) {
+                              Collections.sort(SHARED_QUEUE);
+                              while (SHARED_QUEUE.size() > MAX_SONGS) {
+                                  SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                              }
+                          }
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      }
+                  }
+              }
+
               private void fetchOriginalBatch(String query, double seedWeight, int limit) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
                       HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                      conn.setConnectTimeout(8000);
-                      conn.setReadTimeout(8000);
+                      conn.setConnectTimeout(7000);
+                      conn.setReadTimeout(7000);
                       conn.setRequestMethod("GET");
 
                       if (conn.getResponseCode() == 200) {
@@ -1947,12 +1955,6 @@ jobs:
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
                                           SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl, score));
-                                          if (SHARED_QUEUE.size() > limit * 2) {
-                                              Collections.sort(SHARED_QUEUE);
-                                              while (SHARED_QUEUE.size() > limit) {
-                                                  SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
-                                              }
-                                          }
                                       }
                                   }
                               }
@@ -2089,5 +2091,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-single-poster-live-time-apk
+          name: vidofy-auto-start-mic-search-apk
           path: android/app/build/outputs/apk/debug/*.apk
