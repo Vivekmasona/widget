@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject 2 Dark Widgets (Bar + Round with All Controls) + Smooth Bridge + Local JSON
+      - name: Inject Pure Dark Bar + Round Widgets (No Brand Name, No Poster Image) + Bridge + Local JSON
         run: |
           python3 - << 'PY'
           import os
@@ -345,7 +345,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="320dp"
+              android:minWidth="300dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -357,24 +357,24 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_round_song"
-              android:minWidth="180dp"
-              android:minHeight="180dp"
+              android:minWidth="176dp"
+              android:minHeight="176dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          # Dark Theme Drawables (No hardcoded Vivo brand, Cyan #00F0FF + Mint #34D399 + Dark Charcoal)
+          # Pure Dark Drawables
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#101215"
-                  android:centerColor="#16191F"
-                  android:startColor="#222731" />
+                  android:endColor="#0D0F12"
+                  android:centerColor="#14171D"
+                  android:startColor="#1E232C" />
               <corners android:radius="18dp" />
-              <stroke android:width="1.5dp" android:color="#2E3543" />
+              <stroke android:width="1.5dp" android:color="#2A303D" />
           </shape>
           """)
 
@@ -383,9 +383,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0F1216"
-                  android:centerColor="#151D26"
-                  android:startColor="#203145" />
+                  android:endColor="#0C0E12"
+                  android:centerColor="#121922"
+                  android:startColor="#1C2B3D" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#00F0FF" />
           </shape>
@@ -396,9 +396,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0F1412"
-                  android:centerColor="#13241E"
-                  android:startColor="#1C3D31" />
+                  android:endColor="#0C110F"
+                  android:centerColor="#101F1A"
+                  android:startColor="#173429" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#34D399" />
           </shape>
@@ -409,9 +409,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#111318"
-                  android:centerColor="#191E29"
-                  android:startColor="#273042" />
+                  android:endColor="#0E1015"
+                  android:centerColor="#151A24"
+                  android:startColor="#212A3A" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#38BDF8" />
           </shape>
@@ -422,9 +422,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0F1413"
-                  android:centerColor="#142721"
-                  android:startColor="#1E4537" />
+                  android:endColor="#0C1110"
+                  android:centerColor="#11221C"
+                  android:startColor="#193B2F" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#6EE7B7" />
           </shape>
@@ -435,9 +435,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <gradient
                   android:angle="270"
-                  android:endColor="#0E1014"
-                  android:centerColor="#161A21"
-                  android:startColor="#252B36" />
+                  android:endColor="#0A0C0F"
+                  android:centerColor="#12151B"
+                  android:startColor="#1D222C" />
               <stroke android:width="2.5dp" android:color="#00F0FF" />
           </shape>
           """)
@@ -447,9 +447,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <gradient
                   android:angle="270"
-                  android:endColor="#0E1512"
-                  android:centerColor="#132821"
-                  android:startColor="#1D4437" />
+                  android:endColor="#0A110E"
+                  android:centerColor="#10211B"
+                  android:startColor="#18382D" />
               <stroke android:width="2.5dp" android:color="#34D399" />
           </shape>
           """)
@@ -459,27 +459,27 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#121418"
-                  android:centerColor="#1A1D24"
-                  android:startColor="#262B36" />
+                  android:endColor="#0F1115"
+                  android:centerColor="#161920"
+                  android:startColor="#212630" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/device_pill_badge.xml"), """
+          write(os.path.join(base, "res/drawable/count_pill_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1E2430" />
-              <corners android:radius="7dp" />
-              <stroke android:width="1dp" android:color="#34D399" />
+              <solid android:color="#161A22" />
+              <corners android:radius="8dp" />
+              <stroke android:width="1dp" android:color="#2E3646" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#475569" />
+              <solid android:color="#334155" />
           </shape>
           """)
 
@@ -489,8 +489,8 @@ jobs:
               <gradient
                   android:angle="270"
                   android:endColor="#059669"
-                  android:startColor="#6EE7B7" />
-              <stroke android:width="1.5dp" android:color="#ECFDF5" />
+                  android:startColor="#34D399" />
+              <stroke android:width="1.5dp" android:color="#A7F3D0" />
           </shape>
           """)
 
@@ -499,9 +499,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0D2922"
-                  android:centerColor="#123A30"
-                  android:startColor="#195446" />
+                  android:endColor="#0A221B"
+                  android:centerColor="#0F3128"
+                  android:startColor="#154639" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
@@ -513,9 +513,9 @@ jobs:
               <gradient
                   android:angle="270"
                   android:endColor="#059669"
-                  android:startColor="#6EE7B7" />
+                  android:startColor="#34D399" />
               <corners android:radius="13dp" />
-              <stroke android:width="2dp" android:color="#ECFDF5" />
+              <stroke android:width="2dp" android:color="#A7F3D0" />
           </shape>
           """)
 
@@ -524,11 +524,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#14161B"
-                  android:centerColor="#1C2028"
-                  android:startColor="#282E3A" />
+                  android:endColor="#111318"
+                  android:centerColor="#181C23"
+                  android:startColor="#222731" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#374151" />
+              <stroke android:width="1.5dp" android:color="#2E3646" />
           </shape>
           """)
 
@@ -537,19 +537,19 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0A3B47"
-                  android:centerColor="#0E6375"
-                  android:startColor="#00F0FF" />
+                  android:endColor="#09323C"
+                  android:centerColor="#0C5463"
+                  android:startColor="#00B8D4" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#A5F3FC" />
+              <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/round_btn_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#CC171B22" />
-              <stroke android:width="1.2dp" android:color="#38BDF8" />
+              <solid android:color="#151920" />
+              <stroke android:width="1.2dp" android:color="#2E3A4D" />
           </shape>
           """)
 
@@ -558,16 +558,16 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <gradient
                   android:angle="270"
-                  android:endColor="#065F46"
-                  android:startColor="#34D399" />
-              <stroke android:width="1.5dp" android:color="#A7F3D0" />
+                  android:endColor="#064E3B"
+                  android:startColor="#10B981" />
+              <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/notif_card_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#14161A" />
+              <solid android:color="#121418" />
               <corners android:radius="14dp" />
               <stroke android:width="1.2dp" android:color="#00F0FF" />
           </shape>
@@ -576,22 +576,22 @@ jobs:
           write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#22262E" />
+              <solid android:color="#1D2129" />
               <corners android:radius="8dp" />
-              <stroke android:width="1dp" android:color="#374151" />
+              <stroke android:width="1dp" android:color="#333B4B" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0E6375" />
+              <solid android:color="#0C5463" />
               <corners android:radius="8dp" />
               <stroke android:width="1dp" android:color="#00F0FF" />
           </shape>
           """)
 
-          # Widget 1 Layout: Dark Bar with Dynamic Device Brand
+          # Widget 1 Layout: Pure Dark Bar (No Brand Name)
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -615,44 +615,26 @@ jobs:
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="7dp"
-                  android:paddingRight="7dp">
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.06"
+                      android:letterSpacing="0.08"
                       android:singleLine="true"
                       android:text="VFY"
-                      android:textColor="#FFFFFF"
+                      android:textColor="#E2E8F0"
                       android:textSize="12sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/tv_device_pill"
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:layout_marginStart="4dp"
-                      android:background="@drawable/device_pill_badge"
-                      android:ellipsize="end"
-                      android:maxWidth="64dp"
-                      android:paddingLeft="5dp"
-                      android:paddingRight="5dp"
-                      android:paddingTop="1dp"
-                      android:paddingBottom="1dp"
-                      android:singleLine="true"
-                      android:text="Device"
-                      android:textColor="#A7F3D0"
-                      android:textSize="9sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
                       android:layout_width="7dp"
                       android:layout_height="7dp"
-                      android:layout_marginStart="4dp"
-                      android:layout_marginEnd="4dp"
+                      android:layout_marginStart="5dp"
+                      android:layout_marginEnd="5dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Status Dot" />
 
@@ -735,7 +717,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Round Disc Widget with All Controls
+          # Widget 2 Layout: Pure Dark Round Widget with All Controls (No Poster Image)
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -745,26 +727,12 @@ jobs:
               android:layout_gravity="center"
               android:background="@drawable/round_widget_ring_bg">
 
-              <ImageView
-                  android:id="@+id/iv_round_poster"
-                  android:layout_width="164dp"
-                  android:layout_height="164dp"
-                  android:layout_gravity="center"
-                  android:contentDescription="Round Song Poster"
-                  android:scaleType="centerCrop" />
-
-              <View
-                  android:layout_width="164dp"
-                  android:layout_height="164dp"
-                  android:layout_gravity="center"
-                  android:background="#660B0E14" />
-
               <!-- Top Row: Mic & Queue -->
               <LinearLayout
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:layout_gravity="top|center_horizontal"
-                  android:layout_marginTop="12dp"
+                  android:layout_marginTop="14dp"
                   android:gravity="center_vertical"
                   android:orientation="horizontal">
 
@@ -836,7 +804,7 @@ jobs:
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:layout_gravity="bottom|center_horizontal"
-                  android:layout_marginBottom="12dp"
+                  android:layout_marginBottom="14dp"
                   android:gravity="center_vertical"
                   android:orientation="horizontal">
 
@@ -855,11 +823,11 @@ jobs:
                       android:id="@+id/tv_r_count"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:background="@drawable/device_pill_badge"
-                      android:paddingLeft="6dp"
-                      android:paddingRight="6dp"
-                      android:paddingTop="2dp"
-                      android:paddingBottom="2dp"
+                      android:background="@drawable/count_pill_dark"
+                      android:paddingLeft="7dp"
+                      android:paddingRight="7dp"
+                      android:paddingTop="3dp"
+                      android:paddingBottom="3dp"
                       android:singleLine="true"
                       android:text="0/100"
                       android:textColor="#00F0FF"
@@ -908,7 +876,7 @@ jobs:
                           android:ellipsize="end"
                           android:singleLine="true"
                           android:text="Vidofy Track"
-                          android:textColor="#FFFFFF"
+                          android:textColor="#E2E8F0"
                           android:textSize="14sp"
                           android:textStyle="bold" />
 
@@ -1045,7 +1013,7 @@ jobs:
                           android:ellipsize="end"
                           android:maxLines="2"
                           android:text="Vidofy Track"
-                          android:textColor="#FFFFFF"
+                          android:textColor="#E2E8F0"
                           android:textSize="15sp"
                           android:textStyle="bold" />
 
@@ -1219,7 +1187,7 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#CC000000"
+              android:background="#E6000000"
               android:gravity="bottom|center_horizontal"
               android:orientation="vertical"
               android:padding="12dp">
@@ -1243,7 +1211,7 @@ jobs:
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
                           android:text="VFY Queue (0/100)"
-                          android:textColor="#FFFFFF"
+                          android:textColor="#E2E8F0"
                           android:textSize="14sp"
                           android:textStyle="bold" />
 
@@ -1257,7 +1225,7 @@ jobs:
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="Queue"
-                          android:textColor="#FFFFFF"
+                          android:textColor="#E2E8F0"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
@@ -1798,7 +1766,7 @@ jobs:
                       public View getView(int position, View convertView, ViewGroup parent) {
                           View view = super.getView(position, convertView, parent);
                           if (view instanceof TextView) {
-                              ((TextView) view).setTextColor(Color.WHITE);
+                              ((TextView) view).setTextColor(Color.parseColor("#E2E8F0"));
                               ((TextView) view).setTextSize(12f);
                               ((TextView) view).setSingleLine(true);
                           }
@@ -1811,7 +1779,7 @@ jobs:
                           view.setBackgroundColor(Color.parseColor("#14161A"));
                           if (view instanceof TextView) {
                               TextView tv = (TextView) view;
-                              tv.setTextColor(Color.WHITE);
+                              tv.setTextColor(Color.parseColor("#E2E8F0"));
                               tv.setTextSize(12f);
                               tv.setPadding(20, 20, 20, 20);
                           }
@@ -2210,10 +2178,8 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Bitmap;
           import android.os.Build;
           import android.widget.RemoteViews;
-          import java.util.Locale;
 
           public class ProSongWidgetProvider extends AppWidgetProvider {
 
@@ -2235,14 +2201,6 @@ jobs:
                       R.drawable.amoled_bar_neon_3,
                       R.drawable.amoled_bar_neon_4
               };
-
-              public static String getCurrentDeviceBrandLabel() {
-                  String m = Build.MANUFACTURER == null ? "Device" : Build.MANUFACTURER.trim();
-                  if (m.isEmpty()) return "Device";
-                  String first = m.split("\\\\s+")[0];
-                  if (first.length() > 10) first = first.substring(0, 10);
-                  return first.substring(0, 1).toUpperCase(Locale.ROOT) + first.substring(1);
-              }
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -2347,7 +2305,6 @@ jobs:
                           ? NEON_BORDERS[Math.abs(borderFrame) % NEON_BORDERS.length]
                           : R.drawable.amoled_bar_bg;
                   v.setInt(R.id.vfy_root_bar, "setBackgroundResource", borderRes);
-                  v.setTextViewText(R.id.tv_device_pill, getCurrentDeviceBrandLabel());
 
                   v.setInt(
                           R.id.iv_vfy_dot,
@@ -2416,7 +2373,7 @@ jobs:
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
           import android.content.Context;
-          import android.graphics.Bitmap;
+          import android.os.Build;
           import android.widget.RemoteViews;
 
           public class RoundSongWidgetProvider extends AppWidgetProvider {
@@ -2440,13 +2397,6 @@ jobs:
                           "setBackgroundResource",
                           playing ? R.drawable.round_widget_ring_active : R.drawable.round_widget_ring_bg
                   );
-
-                  Bitmap poster = ProSongService.getCurrentPosterBitmap();
-                  if (poster != null && !poster.isRecycled()) {
-                      v.setImageViewBitmap(R.id.iv_round_poster, poster);
-                  } else {
-                      v.setImageViewResource(R.id.iv_round_poster, R.drawable.vidofy_app_logo);
-                  }
 
                   v.setInt(
                           R.id.btn_r_mic,
@@ -2665,10 +2615,6 @@ jobs:
 
               public static synchronized String getCurrentSongName() {
                   return SHARED_SONG_NAME;
-              }
-
-              public static Bitmap getCurrentPosterBitmap() {
-                  return CURVED_POSTER;
               }
 
               public static synchronized List<JSONObject> getQueueJsonSnapshot() {
@@ -2979,7 +2925,6 @@ jobs:
                       mainHandler.post(() -> {
                           if (cBmp != null) {
                               CURVED_POSTER = cBmp;
-                              ProSongWidgetProvider.refreshAll(ProSongService.this);
                           }
                           pushNotification();
                       });
