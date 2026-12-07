@@ -587,7 +587,7 @@ jobs:
 
                       currentEntries = ProSongService.getOnlineEntriesSnapshot();
                       String q = ProSongService.getLastMicQuery();
-                      String qLabel = q.isEmpty() ? "Mic Search" : "Mic: \"" + q + "\"";
+                      String qLabel = q.isEmpty() ? "Mic Search" : "Mic: \\"" + q + "\\"";
                       header.setText("VFy Online Mic (" + currentEntries.size() + ")");
                       now.setText(qLabel + " • Now: " + ProSongService.getCurrentSongName());
                   }
@@ -1137,7 +1137,7 @@ jobs:
               public static final String ACTION_SYNC_LOCAL = "com.vidofy.widgetplay.SYNC_LOCAL";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_two_mode_ch_v7";
+              private static final String CH_ID = "vidofy_two_mode_ch_v8";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
