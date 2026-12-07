@@ -1,219 +1,157 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VFy Widget — How to Use & Add</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#020306" />
+  <title>Vidofy</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #000000;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 18px;
-      line-height: 1.55;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .wrap {
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .card {
-      background: #090c14;
-      border: 1.5px solid #1e2230;
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #000000;
-      border: 1.5px solid #2a3248;
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.5px;
-    }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 10px #22c55e;
-    }
-    .count-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-      background: #000000;
-      border: 1px solid #1e2230;
-      padding: 6px 10px;
-      border-radius: 12px;
-    }
-    h1 { font-size: 18px; margin-bottom: 6px; }
-    h2 { font-size: 14px; color: #38bdf8; margin-bottom: 8px; }
-    p { font-size: 13px; color: #cbd5e1; }
-    .btn-add {
+
+    html, body {
       width: 100%;
-      margin-top: 12px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 1.5px solid #60a5fa;
-      background: #1d4ed8;
+      height: 100%;
+      background: #020306;
       color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
     }
-    .btn-add:active { transform: scale(0.99); }
-    .btn-sub {
+
+    #webview-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #020306;
+    }
+
+    iframe#vidofy-frame {
       width: 100%;
-      margin-top: 8px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1.5px solid #272b3b;
-      background: #000000;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #020306;
+    }
+
+    #status-bar {
+      position: fixed;
+      top: env(safe-area-inset-top, 8px);
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      opacity: 0.85;
+    }
+
+    .mini-btn {
+      background: rgba(10, 16, 30, 0.85);
       color: #e2e8f0;
-      font-size: 13px;
+      border: 1px solid #263652;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
-    .status-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #000000;
-      border: 1px solid #1e2230;
-      font-size: 12px;
-      color: #93c5fd;
+
+    #offline-screen {
       display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #020306;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
     }
-    ul {
-      padding-left: 18px;
+
+    #offline-screen.show {
+      display: flex;
+    }
+
+    #offline-screen h2 {
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    #offline-screen p {
       font-size: 13px;
-      color: #e2e8f0;
+      color: #94a3b8;
+      max-width: 300px;
     }
-    li { margin-bottom: 7px; }
-    .tag {
-      display: inline-block;
-      background: #111827;
-      border: 1px solid #2a3248;
-      color: #f8fafc;
+
+    #retry-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
       font-weight: 700;
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 8px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <div class="top-bar">
-        <div class="brand">
-          <span>VFy</span>
-          <span class="dot" title="Playing Indicator"></span>
-        </div>
-        <div class="count-pill">0/100 Original Queue</div>
-      </div>
+  <div id="status-bar">
+    <button class="mini-btn" id="reload-btn" type="button">Reload</button>
+  </div>
 
-      <h1>VFy AMOLED Song Widget</h1>
-      <p>Home screen se hi original songs search karein, play/pause, next, random next aur queue list chalayein.</p>
+  <div id="webview-wrap">
+    <iframe
+      id="vidofy-frame"
+      src="https://vidofy.vercel.app/"
+      allow="camera; microphone; autoplay; clipboard-read; clipboard-write; fullscreen; display-capture; encrypted-media"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
 
-      <button class="btn-add" id="btnAddWidget" onclick="handleAddWidget()">
-        + Add Widget
-      </button>
-      <button class="btn-sub" onclick="copyWidgetSteps()">
-        Copy Quick Steps
-      </button>
-
-      <div class="status-box" id="statusBox"></div>
-    </div>
-
-    <div class="card">
-      <h2>Kaise Add Karein?</h2>
-      <ul>
-        <li>Sabse pehle <strong>VFy APK</strong> phone mein install karein.</li>
-        <li>Phone ke Home Screen par khali jagah ko <strong>Long Press</strong> karein aur <strong>Widgets</strong> par tap karein.</li>
-        <li><strong>VFy</strong> widget ko drag ya tap karke Home Screen par place karein.</li>
-        <li>Agar aap ye page VFy Capacitor app ke andar khol rahe hain, to upar <strong>+ Add Widget</strong> button native pin trigger karega; normal browser mein niche diye gaye controls ka guide follow karein.</li>
-      </ul>
-    </div>
-
-    <div class="card">
-      <h2>Widget Controls & Features</h2>
-      <ul>
-        <li><span class="tag">VFy + Green Dot</span> Song play hote hi green dot glow karta hai; saath mein <strong>0/100</strong> queue count dikhta hai.</li>
-        <li><span class="tag">Mic</span> Tap karte hi green highlight hota hai aur bol kar original song search karta hai.</li>
-        <li><span class="tag">Prev</span> Pichhle track par jaane ke liye.</li>
-        <li><span class="tag">Play / Pause</span> Current song play ya pause karne ke liye.</li>
-        <li><span class="tag">Next</span> Queue mein agla original song chalane ke liye.</li>
-        <li><span class="tag">Random Next</span> Bina repeat hue random original song chalane ke liye.</li>
-        <li><span class="tag">List</span> Dropdown aur queue list kholne ke liye (jisme <strong>Developer: Vivek Masona</strong> show hota hai).</li>
-      </ul>
-    </div>
+  <div id="offline-screen">
+    <h2>Connection Interrupted</h2>
+    <p>vidofy.vercel.app load nahi ho paya. Internet check karke dobara try karein.</p>
+    <button id="retry-btn" type="button">Retry</button>
   </div>
 
   <script>
-    const QUICK_STEPS =
-      "VFy Widget Kaise Lagayein: 1) VFy APK install karein 2) Home screen par long press -> Widgets -> VFy add karein 3) Mic se song bolein, Next / Random Next / List use karein.";
+    (function () {
+      const TARGET_URL = "https://vidofy.vercel.app/";
+      const frame = document.getElementById("vidofy-frame");
+      const offline = document.getElementById("offline-screen");
+      const reloadBtn = document.getElementById("reload-btn");
+      const retryBtn = document.getElementById("retry-btn");
 
-    function showStatus(msg) {
-      const box = document.getElementById("statusBox");
-      box.style.display = "block";
-      box.textContent = msg;
-    }
-
-    function handleAddWidget() {
-      // If hosted inside a Capacitor/Android bridge exposing requestPinWidget
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WidgetPin) {
-        try {
-          window.Capacitor.Plugins.WidgetPin.requestPinWidget();
-          showStatus("Android widget pin request bhej di gayi hai. Home screen prompt check karein.");
-          return;
-        } catch (e) {}
+      function loadVidofy() {
+        offline.classList.remove("show");
+        frame.src = TARGET_URL;
       }
 
-      if (window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.requestPinWidget === "function") {
-        try {
-          window.AndroidWidgetBridge.requestPinWidget();
-          showStatus("Widget pin prompt open kiya ja raha hai...");
-          return;
-        } catch (e) {}
-      }
+      frame.addEventListener("load", function () {
+        offline.classList.remove("show");
+      });
 
-      // Standard mobile browser fallback
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid) {
-        showStatus(
-          "Browser security ki wajah se web page seedha home screen widget add nahi kar sakta. " +
-          "VFy APK install karke Home Screen long-press -> Widgets se VFy widget add karein."
-        );
-      } else {
-        showStatus(
-          "Ye widget Android home screen ke liye hai. Android phone par APK install karke Widgets menu se VFy add karein."
-        );
-      }
-    }
+      frame.addEventListener("error", function () {
+        offline.classList.add("show");
+      });
 
-    function copyWidgetSteps() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(QUICK_STEPS)
-          .then(() => showStatus("Steps copy ho gaye hain."))
-          .catch(() => showStatus(QUICK_STEPS));
-      } else {
-        showStatus(QUICK_STEPS);
-      }
-    }
+      window.addEventListener("offline", function () {
+        offline.classList.add("show");
+      });
+
+      window.addEventListener("online", function () {
+        loadVidofy();
+      });
+
+      reloadBtn.addEventListener("click", loadVidofy);
+      retryBtn.addEventListener("click", loadVidofy);
+    })();
   </script>
 </body>
 </html>
