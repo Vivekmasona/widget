@@ -1,4 +1,4 @@
-name: Build Vidofy MonthDay Recency & Local JSON Playlist APK
+name: Build Vidofy Strict Latest MonthDay APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + MonthDay Recency + Local JSON Storage
+      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Strict Latest MonthDay Ranking + Local JSON Storage
         run: |
           python3 - << 'PY'
           import os
@@ -1104,7 +1104,9 @@ jobs:
                           currentItems.add(obj);
                           String t = obj.optString("title", "Track");
                           String a = obj.optString("artist", "");
-                          labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
+                          String dt = obj.optString("releaseDate", "");
+                          String tag = dt.isEmpty() ? "" : " [" + dt + "]";
+                          labels.add((i + 1) + ". " + t + tag + (a.isEmpty() ? "" : " • " + a));
                       }
                       headerTv.setText("VFy Queue (" + currentItems.size() + "/100)");
                   } else if (mode == Mode.SAVED_ALL) {
@@ -1760,6 +1762,7 @@ jobs:
           import java.net.HttpURLConnection;
           import java.net.URL;
           import java.net.URLEncoder;
+          import java.text.DateFormatSymbols;
           import java.util.ArrayList;
           import java.util.Calendar;
           import java.util.Collections;
@@ -1781,7 +1784,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_monthday_json_ch_v11";
+              private static final String CH_ID = "vidofy_strict_recency_ch_v12";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1826,6 +1829,26 @@ jobs:
               private static int getCurrentYear() {
                   int y = Calendar.getInstance().get(Calendar.YEAR);
                   return (y >= 2020 && y <= 2100) ? y : 2026;
+              }
+
+              private static String getCurrentMonthLower() {
+                  int m = Calendar.getInstance().get(Calendar.MONTH);
+                  String[] months = new DateFormatSymbols(Locale.ENGLISH).getMonths();
+                  if (m >= 0 && m < months.length && !months[m].isEmpty()) {
+                      return months[m].toLowerCase(Locale.ROOT);
+                  }
+                  return "december";
+              }
+
+              private static String cleanHtml(String s) {
+                  if (s == null) return "";
+                  return s.replace("&quot;", "\"")
+                          .replace("&#039;", "'")
+                          .replace("&apos;", "'")
+                          .replace("&amp;", "&")
+                          .replace("&lt;", "<")
+                          .replace("&gt;", ">")
+                          .trim();
               }
 
               private static class Track implements Comparable<Track> {
@@ -1878,10 +1901,9 @@ jobs:
 
                   @Override
                   public int compareTo(Track other) {
-                      if (this.ageDays != other.ageDays) {
-                          return Integer.compare(this.ageDays, other.ageDays);
-                      }
-                      return Double.compare(other.rankScore, this.rankScore);
+                      int cmp = Double.compare(other.rankScore, this.rankScore);
+                      if (cmp != 0) return cmp;
+                      return Integer.compare(this.ageDays, other.ageDays);
                   }
               }
 
@@ -2273,8 +2295,8 @@ jobs:
               private void playFromSavedJson(String jsonStr) {
                   try {
                       JSONObject obj = new JSONObject(jsonStr);
-                      String title = obj.optString("title", obj.optString("name", "VFy Track")).trim();
-                      String artist = obj.optString("artist", obj.optString("primaryArtists", "")).trim();
+                      String title = cleanHtml(obj.optString("title", obj.optString("name", "VFy Track")));
+                      String artist = cleanHtml(obj.optString("artist", obj.optString("primaryArtists", "")));
                       String url = obj.optString("url", "").trim();
                       String posterUrl = obj.optString("posterUrl", obj.optString("image", "")).trim();
                       int year = obj.optInt("releaseYear", obj.optInt("year", getCurrentYear()));
@@ -2282,7 +2304,7 @@ jobs:
                       String id = obj.optString("id", title);
                       if (url.isEmpty()) return;
 
-                      Track t = new Track(id, title, artist, url, posterUrl, year, relDate, 0, 999.0, jsonStr);
+                      Track t = new Track(id, title, artist, url, posterUrl, year, relDate, 0, 9999.0, jsonStr);
                       synchronized (ProSongService.class) {
                           if (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
                               SHARED_QUEUE.add(SHARED_INDEX, t);
@@ -2408,7 +2430,14 @@ jobs:
                   if (raw.length() >= 7) {
                       return raw.substring(0, 7) + "-01";
                   }
-                  return fallbackYear + "-01-01";
+                  int y = extractYearFromDate(null, item, fallbackYear);
+                  if (y < fallbackYear) {
+                      return y + "-01-01";
+                  }
+                  Calendar now = Calendar.getInstance();
+                  int m = Math.max(1, now.get(Calendar.MONTH) + 1);
+                  int d = Math.max(1, Math.min(28, now.get(Calendar.DAY_OF_MONTH)));
+                  return String.format(Locale.ROOT, "%04d-%02d-%02d", y, m, d);
               }
 
               private int extractYearFromDate(String dateStr, JSONObject item, int fallbackYear) {
@@ -2423,7 +2452,7 @@ jobs:
                       }
                   }
                   if (y < 1980 || y > getCurrentYear() + 1) {
-                      return fallbackYear - 3;
+                      return fallbackYear - 4;
                   }
                   return y;
               }
@@ -2441,9 +2470,6 @@ jobs:
                       }
                       if (dateStr != null && dateStr.length() >= 10) {
                           d = Math.max(1, Math.min(28, Integer.parseInt(dateStr.substring(8, 10))));
-                      } else {
-                          m = Math.max(1, 12 - (resultIndex / 2));
-                          d = Math.max(1, 28 - (resultIndex % 28));
                       }
 
                       Calendar songCal = Calendar.getInstance();
@@ -2464,35 +2490,30 @@ jobs:
                       long diffMs = nowCal.getTimeInMillis() - songCal.getTimeInMillis();
                       long days = diffMs / (24L * 60L * 60L * 1000L);
                       if (days < 0) return 0;
-                      return (int) Math.min(36500L, days);
+                      return (int) Math.min(36500L, days) + Math.min(15, resultIndex);
                   } catch (Exception ignored) {
-                      return 365 + resultIndex;
+                      return 900 + resultIndex;
                   }
               }
 
-              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int ageDays) {
-                  double viewsScore = 0.0;
-                  long playCount = item.optLong("playCount", item.optLong("views", 0L));
-                  if (playCount > 0) {
-                      viewsScore = Math.log10(playCount + 10.0) * 14.0;
-                  } else {
-                      viewsScore = Math.max(2.0, 30.0 - resultIndex);
-                  }
-
-                  double recencyBonus;
-                  if (ageDays <= 7) {
-                      recencyBonus = 220.0 - (ageDays * 3.0);
-                  } else if (ageDays <= 31) {
-                      recencyBonus = 190.0 - ((ageDays - 7) * 1.5);
+              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int year, int ageDays) {
+                  int curYear = getCurrentYear();
+                  double recencyScore;
+                  if (year < curYear) {
+                      int yearGap = curYear - year;
+                      recencyScore = -450.0 - (yearGap * 120.0);
+                  } else if (ageDays <= 14) {
+                      recencyScore = 500.0 - (ageDays * 6.0);
+                  } else if (ageDays <= 35) {
+                      recencyScore = 390.0 - ((ageDays - 14) * 3.0);
                   } else if (ageDays <= 90) {
-                      recencyBonus = 150.0 - ((ageDays - 31) * 0.6);
-                  } else if (ageDays <= 365) {
-                      recencyBonus = 110.0 - ((ageDays - 90) * 0.15);
+                      recencyScore = 310.0 - ((ageDays - 35) * 1.5);
                   } else {
-                      recencyBonus = Math.max(-60.0, 60.0 - ((ageDays - 365) * 0.05));
+                      recencyScore = 180.0 - Math.min(120.0, (ageDays - 90) * 0.4);
                   }
 
-                  return seedWeight + recencyBonus + viewsScore;
+                  double freshBoost = (year >= curYear) ? Math.max(0.0, 25.0 - resultIndex) : 0.0;
+                  return seedWeight + recencyScore + freshBoost;
               }
 
               private String extractPosterUrl(JSONObject item) {
@@ -2532,7 +2553,7 @@ jobs:
 
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
-                  SHARED_SONG_NAME = seedQuery;
+                  SHARED_SONG_NAME = cleanHtml(seedQuery);
                   pushNotification();
 
                   netPool.execute(() -> {
@@ -2545,10 +2566,11 @@ jobs:
                       playedRandomIndices.clear();
 
                       int curYear = getCurrentYear();
+                      String curMonth = getCurrentMonthLower();
                       String cleanSeed = seedQuery.trim();
-                      fetchOriginalBatch(cleanSeed + " " + curYear, 170.0, MAX_SONGS);
-                      fetchOriginalBatch(cleanSeed + " latest", 155.0, MAX_SONGS);
-                      fetchOriginalBatch(cleanSeed, 140.0, MAX_SONGS);
+                      fetchOriginalBatch(cleanSeed + " " + curMonth + " " + curYear, 220.0, MAX_SONGS);
+                      fetchOriginalBatch(cleanSeed + " " + curYear, 190.0, MAX_SONGS);
+                      fetchOriginalBatch(cleanSeed, 120.0, MAX_SONGS);
 
                       synchronized (ProSongService.class) {
                           Collections.sort(SHARED_QUEUE);
@@ -2565,7 +2587,7 @@ jobs:
                                   playTrackAt(0);
                               }
                           });
-                          expandQueueInBackground(cleanSeed, curYear, token);
+                          expandQueueInBackground(cleanSeed, curYear, curMonth, token);
                       } else if (token == searchToken) {
                           releaseWake();
                           stopMediaLoop();
@@ -2576,30 +2598,28 @@ jobs:
                   });
               }
 
-              private void expandQueueInBackground(String cleanSeed, int curYear, int token) {
-                  int prevYear = curYear - 1;
+              private void expandQueueInBackground(String cleanSeed, int curYear, String curMonth, int token) {
                   boolean bhojpuriMode = isBhojpuriContext(cleanSeed, "", "", "");
                   List<String> seeds = new ArrayList<>();
-                  seeds.add(cleanSeed + " " + prevYear);
-                  seeds.add(cleanSeed + " new song");
+                  seeds.add(cleanSeed + " new " + curYear);
 
                   if (bhojpuriMode) {
-                      seeds.add("bhojpuri latest song " + curYear);
-                      seeds.add("bhojpuri new hit song");
+                      seeds.add("bhojpuri " + curMonth + " " + curYear);
+                      seeds.add("bhojpuri song " + curYear);
                       for (String singer : BHOJPURI_SEED_ARTISTS) {
-                          seeds.add(singer + " latest bhojpuri song");
+                          seeds.add(singer + " " + curYear);
                       }
                   } else {
-                      seeds.add("hindi latest song " + curYear);
-                      seeds.add("hindi new hit song");
+                      seeds.add("hindi " + curMonth + " " + curYear);
+                      seeds.add("hindi song " + curYear);
                       for (String singer : HINDI_SEED_ARTISTS) {
-                          seeds.add(singer + " latest hindi song");
+                          seeds.add(singer + " " + curYear);
                       }
                   }
 
                   for (int i = 0; i < seeds.size(); i++) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      double w = Math.max(30.0, 100.0 - (i * 2.5));
+                      double w = Math.max(40.0, 140.0 - (i * 4.0));
                       fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
                       if (token == searchToken) {
                           synchronized (ProSongService.class) {
@@ -2645,9 +2665,9 @@ jobs:
                                   JSONObject item = results.optJSONObject(i);
                                   if (item == null) continue;
 
-                                  String title = item.optString("name", item.optString("title", "")).trim();
-                                  String artist = item.optString("primaryArtists",
-                                          item.optString("artist", "Original Artist")).trim();
+                                  String title = cleanHtml(item.optString("name", item.optString("title", "")));
+                                  String artist = cleanHtml(item.optString("primaryArtists",
+                                          item.optString("artist", "Original Artist")));
                                   if (title.isEmpty()) continue;
 
                                   if (!isOriginalSong(title, artist)) {
@@ -2671,7 +2691,7 @@ jobs:
                                   String relDate = extractReleaseDateString(item, curYear);
                                   int year = extractYearFromDate(relDate, item, curYear);
                                   int ageDays = computeAgeDays(relDate, year, i);
-                                  double score = computeRankScore(item, i, seedWeight, ageDays);
+                                  double score = computeRankScore(item, i, seedWeight, year, ageDays);
 
                                   String id = item.optString("id", audioUrl);
                                   String payload = buildTrackJsonPayload(
@@ -2823,5 +2843,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-monthday-local-json-playlist-apk
+          name: vidofy-strict-latest-monthday-apk
           path: android/app/build/outputs/apk/debug/*.apk
