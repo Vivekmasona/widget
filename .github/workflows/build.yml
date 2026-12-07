@@ -48,35 +48,29 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Download & Apply Vidofy Logo + Set App Name Vidofy
+      - name: Apply Vidofy Logo (img/vido.png) + Set App Name Vidofy
         run: |
+          python3 -m pip install --quiet --upgrade pip pillow || true
           python3 - << 'PY'
+          import json
           import os
+          import re
+          import shutil
           import urllib.request
-          from PIL import Image
 
-          logo_url = "https://raw.githubusercontent.com/Vivekmasona/vidofy/refs/heads/main/1796637622134.png"
           base = "android/app/src/main"
+          repo_logo = "img/vido.png"
+          fallback_url = "https://raw.githubusercontent.com/Vivekmasona/vidofy/refs/heads/main/1796637622134.png"
           raw_logo_path = "/tmp/vidofy_raw_logo.png"
 
-          urllib.request.urlretrieve(logo_url, raw_logo_path)
-          src_img = Image.open(raw_logo_path).convert("RGBA")
+          if os.path.exists(repo_logo):
+              shutil.copyfile(repo_logo, raw_logo_path)
+          else:
+              urllib.request.urlretrieve(fallback_url, raw_logo_path)
 
-          # Crop square from center
-          w, h = src_img.size
-          side = min(w, h)
-          left = (w - side) // 2
-          top = (h - side) // 2
-          sq_img = src_img.crop((left, top, left + side, top + side))
-
-          # Save drawable logo for notification / UI fallback
           drawable_dir = os.path.join(base, "res/drawable")
           os.makedirs(drawable_dir, exist_ok=True)
-          sq_img.resize((512, 512), Image.Resampling.LANCZOS).save(
-              os.path.join(drawable_dir, "vidofy_app_logo.png"), format="PNG"
-          )
 
-          # Generate mipmap launcher icons across all densities
           densities = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -84,15 +78,36 @@ jobs:
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192,
           }
-          for folder, px in densities.items():
-              out_dir = os.path.join(base, "res", folder)
-              os.makedirs(out_dir, exist_ok=True)
-              resized = sq_img.resize((px, px), Image.Resampling.LANCZOS)
-              resized.save(os.path.join(out_dir, "ic_launcher.png"), format="PNG")
-              resized.save(os.path.join(out_dir, "ic_launcher_round.png"), format="PNG")
-              resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"), format="PNG")
 
-          # Set app_name to Vidofy in strings.xml
+          try:
+              from PIL import Image
+              src_img = Image.open(raw_logo_path).convert("RGBA")
+              w, h = src_img.size
+              side = min(w, h)
+              left = (w - side) // 2
+              top = (h - side) // 2
+              sq_img = src_img.crop((left, top, left + side, top + side))
+
+              sq_img.resize((512, 512), Image.Resampling.LANCZOS).save(
+                  os.path.join(drawable_dir, "vidofy_app_logo.png"), format="PNG"
+              )
+
+              for folder, px in densities.items():
+                  out_dir = os.path.join(base, "res", folder)
+                  os.makedirs(out_dir, exist_ok=True)
+                  resized = sq_img.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(os.path.join(out_dir, "ic_launcher.png"), format="PNG")
+                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"), format="PNG")
+                  resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"), format="PNG")
+          except Exception:
+              shutil.copyfile(raw_logo_path, os.path.join(drawable_dir, "vidofy_app_logo.png"))
+              for folder in densities:
+                  out_dir = os.path.join(base, "res", folder)
+                  os.makedirs(out_dir, exist_ok=True)
+                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher.png"))
+                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_round.png"))
+                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_foreground.png"))
+
           values_dir = os.path.join(base, "res/values")
           os.makedirs(values_dir, exist_ok=True)
           strings_path = os.path.join(values_dir, "strings.xml")
@@ -100,7 +115,6 @@ jobs:
               with open(strings_path, "r", encoding="utf-8") as f:
                   s_xml = f.read()
               if '<string name="app_name">' in s_xml:
-                  import re
                   s_xml = re.sub(
                       r'<string name="app_name">.*?</string>',
                       '<string name="app_name">Vidofy</string>',
@@ -118,22 +132,18 @@ jobs:
               with open(strings_path, "w", encoding="utf-8") as f:
                   f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">Vidofy</string>\n</resources>\n')
 
-          # Ensure AndroidManifest uses @mipmap/ic_launcher and @string/app_name
           manifest_path = os.path.join(base, "AndroidManifest.xml")
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
                   m_xml = f.read()
-              import re
               m_xml = re.sub(r'android:label="[^"]*"', 'android:label="@string/app_name"', m_xml, count=1)
               m_xml = re.sub(r'android:icon="[^"]*"', 'android:icon="@mipmap/ic_launcher"', m_xml, count=1)
               m_xml = re.sub(r'android:roundIcon="[^"]*"', 'android:roundIcon="@mipmap/ic_launcher_round"', m_xml, count=1)
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(m_xml)
 
-          # Also update capacitor.config.json if present
           cap_cfg = "capacitor.config.json"
           if os.path.exists(cap_cfg):
-              import json
               with open(cap_cfg, "r", encoding="utf-8") as f:
                   cfg = json.load(f)
               cfg["appName"] = "Vidofy"
