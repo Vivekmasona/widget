@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject VFY Vivo Styled Widget + Smooth Bridge + Live Notification + Local JSON Storage
+      - name: Inject 2 Dark Widgets (Bar + Round with All Controls) + Smooth Bridge + Local JSON
         run: |
           python3 - << 'PY'
           import os
@@ -340,6 +340,7 @@ jobs:
               with open(path, "w", encoding="utf-8") as f:
                   f.write(content.strip() + "\n")
 
+          # Widget 1: Bar Widget Provider XML
           write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
@@ -351,17 +352,29 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # VFY Vivo Theme Drawables: Dark Charcoal (#141414/#1E1E1E), Cyan Glow (#00F0FF), Vivo Crimson (#E11D2A), Mint Green (#34D399)
+          # Widget 2: Round Widget Provider XML
+          write(os.path.join(base, "res/xml/round_song_widget_info.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/widget_round_song"
+              android:minWidth="180dp"
+              android:minHeight="180dp"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="0"
+              android:widgetCategory="home_screen" />
+          """)
+
+          # Dark Theme Drawables (No hardcoded Vivo brand, Cyan #00F0FF + Mint #34D399 + Dark Charcoal)
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#111214"
-                  android:centerColor="#181A1F"
-                  android:startColor="#242830" />
+                  android:endColor="#101215"
+                  android:centerColor="#16191F"
+                  android:startColor="#222731" />
               <corners android:radius="18dp" />
-              <stroke android:width="1.5dp" android:color="#2E3440" />
+              <stroke android:width="1.5dp" android:color="#2E3543" />
           </shape>
           """)
 
@@ -370,9 +383,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#101215"
-                  android:centerColor="#161C24"
-                  android:startColor="#223042" />
+                  android:endColor="#0F1216"
+                  android:centerColor="#151D26"
+                  android:startColor="#203145" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#00F0FF" />
           </shape>
@@ -383,9 +396,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#101413"
-                  android:centerColor="#13221D"
-                  android:startColor="#1C3B30" />
+                  android:endColor="#0F1412"
+                  android:centerColor="#13241E"
+                  android:startColor="#1C3D31" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#34D399" />
           </shape>
@@ -396,11 +409,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#141013"
-                  android:centerColor="#241218"
-                  android:startColor="#3B1822" />
+                  android:endColor="#111318"
+                  android:centerColor="#191E29"
+                  android:startColor="#273042" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#E11D2A" />
+              <stroke android:width="2dp" android:color="#38BDF8" />
           </shape>
           """)
 
@@ -409,11 +422,35 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#101316"
-                  android:centerColor="#15222B"
-                  android:startColor="#1E394A" />
+                  android:endColor="#0F1413"
+                  android:centerColor="#142721"
+                  android:startColor="#1E4537" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#38BDF8" />
+              <stroke android:width="2dp" android:color="#6EE7B7" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#0E1014"
+                  android:centerColor="#161A21"
+                  android:startColor="#252B36" />
+              <stroke android:width="2.5dp" android:color="#00F0FF" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#0E1512"
+                  android:centerColor="#132821"
+                  android:startColor="#1D4437" />
+              <stroke android:width="2.5dp" android:color="#34D399" />
           </shape>
           """)
 
@@ -422,19 +459,20 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#141518"
-                  android:centerColor="#1C1E24"
-                  android:startColor="#292D36" />
+                  android:endColor="#121418"
+                  android:centerColor="#1A1D24"
+                  android:startColor="#262B36" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vivo_pill_badge.xml"), """
+          write(os.path.join(base, "res/drawable/device_pill_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#E11D2A" />
+              <solid android:color="#1E2430" />
               <corners android:radius="7dp" />
+              <stroke android:width="1dp" android:color="#34D399" />
           </shape>
           """)
 
@@ -461,9 +499,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0D2B24"
-                  android:centerColor="#123D32"
-                  android:startColor="#195949" />
+                  android:endColor="#0D2922"
+                  android:centerColor="#123A30"
+                  android:startColor="#195446" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
@@ -486,9 +524,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#15171C"
-                  android:centerColor="#1E2128"
-                  android:startColor="#2B2F3A" />
+                  android:endColor="#14161B"
+                  android:centerColor="#1C2028"
+                  android:startColor="#282E3A" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#374151" />
           </shape>
@@ -499,11 +537,30 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#991B1B"
-                  android:centerColor="#E11D2A"
-                  android:startColor="#FB7185" />
+                  android:endColor="#0A3B47"
+                  android:centerColor="#0E6375"
+                  android:startColor="#00F0FF" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#00F0FF" />
+              <stroke android:width="1.5dp" android:color="#A5F3FC" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/round_btn_dark.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#CC171B22" />
+              <stroke android:width="1.2dp" android:color="#38BDF8" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/round_btn_play.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#065F46"
+                  android:startColor="#34D399" />
+              <stroke android:width="1.5dp" android:color="#A7F3D0" />
           </shape>
           """)
 
@@ -528,12 +585,13 @@ jobs:
           write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#E11D2A" />
+              <solid android:color="#0E6375" />
               <corners android:radius="8dp" />
               <stroke android:width="1dp" android:color="#00F0FF" />
           </shape>
           """)
 
+          # Widget 1 Layout: Dark Bar with Dynamic Device Brand
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -572,19 +630,21 @@ jobs:
                       android:textStyle="bold" />
 
                   <TextView
-                      android:id="@+id/tv_vivo_pill"
+                      android:id="@+id/tv_device_pill"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:layout_marginStart="4dp"
-                      android:background="@drawable/vivo_pill_badge"
+                      android:background="@drawable/device_pill_badge"
+                      android:ellipsize="end"
+                      android:maxWidth="64dp"
                       android:paddingLeft="5dp"
                       android:paddingRight="5dp"
                       android:paddingTop="1dp"
                       android:paddingBottom="1dp"
                       android:singleLine="true"
-                      android:text="Vivo"
-                      android:textColor="#FFFFFF"
-                      android:textSize="10sp"
+                      android:text="Device"
+                      android:textColor="#A7F3D0"
+                      android:textSize="9sp"
                       android:textStyle="bold" />
 
                   <ImageView
@@ -602,7 +662,7 @@ jobs:
                       android:layout_height="wrap_content"
                       android:singleLine="true"
                       android:text="0/100"
-                      android:textColor="#6EE7B7"
+                      android:textColor="#00F0FF"
                       android:textSize="10sp"
                       android:textStyle="bold" />
               </LinearLayout>
@@ -673,6 +733,141 @@ jobs:
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
           </LinearLayout>
+          """)
+
+          # Widget 2 Layout: Round Disc Widget with All Controls
+          write(os.path.join(base, "res/layout/widget_round_song.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/round_root_frame"
+              android:layout_width="176dp"
+              android:layout_height="176dp"
+              android:layout_gravity="center"
+              android:background="@drawable/round_widget_ring_bg">
+
+              <ImageView
+                  android:id="@+id/iv_round_poster"
+                  android:layout_width="164dp"
+                  android:layout_height="164dp"
+                  android:layout_gravity="center"
+                  android:contentDescription="Round Song Poster"
+                  android:scaleType="centerCrop" />
+
+              <View
+                  android:layout_width="164dp"
+                  android:layout_height="164dp"
+                  android:layout_gravity="center"
+                  android:background="#660B0E14" />
+
+              <!-- Top Row: Mic & Queue -->
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="top|center_horizontal"
+                  android:layout_marginTop="12dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <ImageButton
+                      android:id="@+id/btn_r_mic"
+                      android:layout_width="34dp"
+                      android:layout_height="34dp"
+                      android:layout_marginEnd="14dp"
+                      android:background="@drawable/round_btn_dark"
+                      android:contentDescription="Voice Search"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_btn_speak_now" />
+
+                  <ImageButton
+                      android:id="@+id/btn_r_list"
+                      android:layout_width="34dp"
+                      android:layout_height="34dp"
+                      android:background="@drawable/round_btn_dark"
+                      android:contentDescription="Queue List"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_menu_sort_by_size" />
+              </LinearLayout>
+
+              <!-- Center Row: Prev, Play/Pause, Next -->
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="center"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <ImageButton
+                      android:id="@+id/btn_r_prev"
+                      android:layout_width="36dp"
+                      android:layout_height="36dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/round_btn_dark"
+                      android:contentDescription="Previous Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_previous" />
+
+                  <ImageButton
+                      android:id="@+id/btn_r_play_pause"
+                      android:layout_width="46dp"
+                      android:layout_height="46dp"
+                      android:background="@drawable/round_btn_play"
+                      android:contentDescription="Play or Pause"
+                      android:padding="9dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_play" />
+
+                  <ImageButton
+                      android:id="@+id/btn_r_next"
+                      android:layout_width="36dp"
+                      android:layout_height="36dp"
+                      android:layout_marginStart="8dp"
+                      android:background="@drawable/round_btn_dark"
+                      android:contentDescription="Next Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_media_next" />
+              </LinearLayout>
+
+              <!-- Bottom Row: Random Next & Count -->
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="bottom|center_horizontal"
+                  android:layout_marginBottom="12dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <ImageButton
+                      android:id="@+id/btn_r_random"
+                      android:layout_width="32dp"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/round_btn_dark"
+                      android:contentDescription="Random Song"
+                      android:padding="6dp"
+                      android:scaleType="fitCenter"
+                      android:src="@android:drawable/ic_menu_rotate" />
+
+                  <TextView
+                      android:id="@+id/tv_r_count"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/device_pill_badge"
+                      android:paddingLeft="6dp"
+                      android:paddingRight="6dp"
+                      android:paddingTop="2dp"
+                      android:paddingBottom="2dp"
+                      android:singleLine="true"
+                      android:text="0/100"
+                      android:textColor="#00F0FF"
+                      android:textSize="9sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+          </FrameLayout>
           """)
 
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
@@ -2015,8 +2210,10 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Bitmap;
           import android.os.Build;
           import android.widget.RemoteViews;
+          import java.util.Locale;
 
           public class ProSongWidgetProvider extends AppWidgetProvider {
 
@@ -2039,10 +2236,18 @@ jobs:
                       R.drawable.amoled_bar_neon_4
               };
 
+              public static String getCurrentDeviceBrandLabel() {
+                  String m = Build.MANUFACTURER == null ? "Device" : Build.MANUFACTURER.trim();
+                  if (m.isEmpty()) return "Device";
+                  String first = m.split("\\\\s+")[0];
+                  if (first.length() > 10) first = first.substring(0, 10);
+                  return first.substring(0, 1).toUpperCase(Locale.ROOT) + first.substring(1);
+              }
+
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   for (int id : ids) {
-                      render(ctx, mgr, id);
+                      renderBar(ctx, mgr, id);
                   }
               }
 
@@ -2099,26 +2304,50 @@ jobs:
                   refreshAll(ctx);
               }
 
-              private static void refreshAll(Context ctx) {
+              public static void refreshAll(Context ctx) {
                   try {
                       AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
                       if (mgr == null) return;
-                      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ProSongWidgetProvider.class));
-                      if (ids == null) return;
-                      for (int id : ids) {
-                          render(ctx, mgr, id);
+
+                      int[] barIds = mgr.getAppWidgetIds(new ComponentName(ctx, ProSongWidgetProvider.class));
+                      if (barIds != null) {
+                          for (int id : barIds) {
+                              renderBar(ctx, mgr, id);
+                          }
+                      }
+
+                      int[] roundIds = mgr.getAppWidgetIds(new ComponentName(ctx, RoundSongWidgetProvider.class));
+                      if (roundIds != null) {
+                          for (int id : roundIds) {
+                              RoundSongWidgetProvider.renderRound(ctx, mgr, id);
+                          }
                       }
                   } catch (Exception ignored) {
                   }
               }
 
-              private static void render(Context ctx, AppWidgetManager mgr, int id) {
+              static int pendingFlags() {
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      flags |= PendingIntent.FLAG_IMMUTABLE;
+                  }
+                  return flags;
+              }
+
+              static Intent makeBroadcast(Context ctx, String action) {
+                  Intent i = new Intent(ctx, ProSongWidgetProvider.class);
+                  i.setAction(action);
+                  return i;
+              }
+
+              private static void renderBar(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_pro_song);
 
                   int borderRes = playing
                           ? NEON_BORDERS[Math.abs(borderFrame) % NEON_BORDERS.length]
                           : R.drawable.amoled_bar_bg;
                   v.setInt(R.id.vfy_root_bar, "setBackgroundResource", borderRes);
+                  v.setTextViewText(R.id.tv_device_pill, getCurrentDeviceBrandLabel());
 
                   v.setInt(
                           R.id.iv_vfy_dot,
@@ -2137,11 +2366,7 @@ jobs:
                           playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
                   );
 
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                      flags |= PendingIntent.FLAG_IMMUTABLE;
-                  }
-
+                  int flags = pendingFlags();
                   v.setOnClickPendingIntent(
                           R.id.btn_mic,
                           PendingIntent.getBroadcast(ctx, id * 50 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
@@ -2170,10 +2395,103 @@ jobs:
                   mgr.updateAppWidget(id, v);
               }
 
-              private static Intent makeBroadcast(Context ctx, String action) {
-                  Intent i = new Intent(ctx, ProSongWidgetProvider.class);
-                  i.setAction(action);
-                  return i;
+              static boolean isPlayingState() {
+                  return playing;
+              }
+
+              static boolean isMicGreenState() {
+                  return micGreen;
+              }
+
+              static int getQueueCountState() {
+                  return queueCount;
+              }
+          }
+          """)
+
+          write(os.path.join(pkg_dir, "RoundSongWidgetProvider.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.graphics.Bitmap;
+          import android.widget.RemoteViews;
+
+          public class RoundSongWidgetProvider extends AppWidgetProvider {
+
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  for (int id : ids) {
+                      renderRound(ctx, mgr, id);
+                  }
+              }
+
+              static void renderRound(Context ctx, AppWidgetManager mgr, int id) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_round_song);
+
+                  boolean playing = ProSongWidgetProvider.isPlayingState();
+                  boolean micGreen = ProSongWidgetProvider.isMicGreenState();
+                  int count = ProSongWidgetProvider.getQueueCountState();
+
+                  v.setInt(
+                          R.id.round_root_frame,
+                          "setBackgroundResource",
+                          playing ? R.drawable.round_widget_ring_active : R.drawable.round_widget_ring_bg
+                  );
+
+                  Bitmap poster = ProSongService.getCurrentPosterBitmap();
+                  if (poster != null && !poster.isRecycled()) {
+                      v.setImageViewBitmap(R.id.iv_round_poster, poster);
+                  } else {
+                      v.setImageViewResource(R.id.iv_round_poster, R.drawable.vidofy_app_logo);
+                  }
+
+                  v.setInt(
+                          R.id.btn_r_mic,
+                          "setBackgroundResource",
+                          micGreen ? R.drawable.sq_mic_green : R.drawable.round_btn_dark
+                  );
+                  v.setImageViewResource(
+                          R.id.btn_r_play_pause,
+                          playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                  );
+                  v.setTextViewText(R.id.tv_r_count, count + "/100");
+
+                  int flags = ProSongWidgetProvider.pendingFlags();
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_mic,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 11,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_MIC), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_list,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 12,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_OPEN_LIST), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_prev,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 13,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_PREV), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_play_pause,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 14,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_PLAY_PAUSE), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_next,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 15,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_NEXT), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_r_random,
+                          PendingIntent.getBroadcast(ctx, id * 70 + 16,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_RANDOM_NEXT), flags)
+                  );
+
+                  mgr.updateAppWidget(id, v);
               }
           }
           """)
@@ -2347,6 +2665,10 @@ jobs:
 
               public static synchronized String getCurrentSongName() {
                   return SHARED_SONG_NAME;
+              }
+
+              public static Bitmap getCurrentPosterBitmap() {
+                  return CURVED_POSTER;
               }
 
               public static synchronized List<JSONObject> getQueueJsonSnapshot() {
@@ -2655,7 +2977,10 @@ jobs:
                       }
                       final Bitmap cBmp = curved;
                       mainHandler.post(() -> {
-                          if (cBmp != null) CURVED_POSTER = cBmp;
+                          if (cBmp != null) {
+                              CURVED_POSTER = cBmp;
+                              ProSongWidgetProvider.refreshAll(ProSongService.this);
+                          }
                           pushNotification();
                       });
                   });
@@ -2728,6 +3053,7 @@ jobs:
                           lastWebPosterUrl = poster.trim();
                           fetchPosterAndUpdateNotif(lastWebPosterUrl);
                       } else {
+                          ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size(), borderFrame);
                           pushNotification();
                       }
                       startMediaLoop();
@@ -3297,6 +3623,16 @@ jobs:
                       <meta-data
                           android:name="android.appwidget.provider"
                           android:resource="@xml/pro_song_widget_info" />
+                  </receiver>
+                  <receiver
+                      android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/round_song_widget_info" />
                   </receiver>
           """
           if "com.vidofy.widgetplay.ProSongWidgetProvider" not in m:
