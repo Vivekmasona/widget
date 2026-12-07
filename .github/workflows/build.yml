@@ -1,4 +1,4 @@
-name: Build Vidofy Original Popular APK
+name: Build Vidofy Widget & WebView Notification APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + Single Poster Live-Time Notification + Original Most-Played Ranking + Local JSON Storage
+      - name: Inject Glossy VFy Widget + Vidofy WebView Bridge + Live Notification + Local JSON Storage
         run: |
           python3 - << 'PY'
           import os
@@ -1015,6 +1015,138 @@ jobs:
           }
           """)
 
+          write(os.path.join(pkg_dir, "VidofyWebBridge.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import java.lang.ref.WeakReference;
+
+          public class VidofyWebBridge {
+
+              private static WeakReference<WebView> webViewRef = new WeakReference<>(null);
+              private static final Handler uiHandler = new Handler(Looper.getMainLooper());
+              private final WeakReference<Context> ctxRef;
+
+              public VidofyWebBridge(Context ctx, WebView wv) {
+                  this.ctxRef = new WeakReference<>(ctx.getApplicationContext());
+                  webViewRef = new WeakReference<>(wv);
+              }
+
+              public static void bindWebView(WebView wv) {
+                  webViewRef = new WeakReference<>(wv);
+              }
+
+              @JavascriptInterface
+              public void syncMediaState(String title, String artist, String posterUrl,
+                                         boolean isPlaying, int currentMs, int durationMs) {
+                  Context ctx = ctxRef.get();
+                  if (ctx == null) return;
+                  Intent svc = new Intent(ctx, ProSongService.class);
+                  svc.setAction(ProSongService.ACTION_WEB_MEDIA_SYNC);
+                  svc.putExtra("title", title == null ? "Vidofy Track" : title);
+                  svc.putExtra("artist", artist == null ? "" : artist);
+                  svc.putExtra("posterUrl", posterUrl == null ? "" : posterUrl);
+                  svc.putExtra("isPlaying", isPlaying);
+                  svc.putExtra("currentMs", Math.max(0, currentMs));
+                  svc.putExtra("durationMs", Math.max(0, durationMs));
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          ctx.startForegroundService(svc);
+                      } else {
+                          ctx.startService(svc);
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              public static void sendCommandToWeb(String cmd) {
+                  WebView wv = webViewRef.get();
+                  if (wv == null) return;
+                  String safeCmd = cmd == null ? "" : cmd.replace("'", "");
+                  String js = "(function(){"
+                          + "var c='" + safeCmd + "';"
+                          + "var el=null;"
+                          + "var mediaList=Array.from(document.querySelectorAll('audio,video'));"
+                          + "for(var i=0;i<mediaList.length;i++){if(!mediaList[i].paused||mediaList[i].currentTime>0){el=mediaList[i];break;}}"
+                          + "if(!el&&mediaList.length>0){el=mediaList[0];}"
+                          + "var frames=Array.from(document.querySelectorAll('iframe'));"
+                          + "for(var f=0;f<frames.length;f++){"
+                          + "  try{frames[f].contentWindow.postMessage({type:'VFY_MEDIA_CMD',cmd:c},'*');}catch(e){}"
+                          + "}"
+                          + "if(!el)return;"
+                          + "if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}"
+                          + "else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}"
+                          + "else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}"
+                          + "else if(c==='NEXT'){if(typeof navigator!=='undefined'&&navigator.mediaSession){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}}"
+                          + "else if(c==='PREV'){el.currentTime=Math.max(0,(el.currentTime||0)-15);}"
+                          + "})();";
+
+                  uiHandler.post(() -> {
+                      try {
+                          wv.evaluateJavascript(js, null);
+                      } catch (Exception ignored) {
+                      }
+                  });
+              }
+
+              public static String buildHookScript() {
+                  return "(function(){"
+                          + "if(window.__vfyBridgeInstalled)return;"
+                          + "window.__vfyBridgeInstalled=true;"
+                          + "function pickPoster(el){"
+                          + "  if(el&&el.dataset&&el.dataset.poster)return el.dataset.poster;"
+                          + "  if(el&&el.poster)return el.poster;"
+                          + "  var imgs=Array.from(document.querySelectorAll('img'));"
+                          + "  for(var i=0;i<imgs.length;i++){"
+                          + "    var s=imgs[i].currentSrc||imgs[i].src||'';"
+                          + "    if(s&&s.indexOf('data:image')!==0&&imgs[i].width>=48&&imgs[i].height>=48)return s;"
+                          + "  }"
+                          + "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.artwork&&navigator.mediaSession.metadata.artwork.length>0){"
+                          + "    return navigator.mediaSession.metadata.artwork[navigator.mediaSession.metadata.artwork.length-1].src||'';"
+                          + "  }"
+                          + "  return '';"
+                          + "}"
+                          + "function pickTitle(el){"
+                          + "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title){"
+                          + "    return navigator.mediaSession.metadata.title;"
+                          + "  }"
+                          + "  if(el&&el.dataset&&el.dataset.title)return el.dataset.title;"
+                          + "  var active=document.querySelector('[data-playing=\"true\"],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');"
+                          + "  if(active&&active.textContent&&active.textContent.trim().length>0){"
+                          + "    return active.textContent.trim().slice(0,80);"
+                          + "  }"
+                          + "  return document.title||'Vidofy Track';"
+                          + "}"
+                          + "function reportNow(){"
+                          + "  if(!window.VidofyBridge||!window.VidofyBridge.syncMediaState)return;"
+                          + "  var list=Array.from(document.querySelectorAll('audio,video'));"
+                          + "  var target=null;"
+                          + "  for(var i=0;i<list.length;i++){if(!list[i].paused){target=list[i];break;}}"
+                          + "  if(!target){for(var j=0;j<list.length;j++){if(list[j].currentTime>0){target=list[j];break;}}}"
+                          + "  if(!target&&list.length>0){target=list[0];}"
+                          + "  if(!target)return;"
+                          + "  var playing=!target.paused&&!target.ended;"
+                          + "  var curMs=Math.max(0,Math.floor((target.currentTime||0)*1000));"
+                          + "  var durMs=isFinite(target.duration)&&target.duration>0?Math.floor(target.duration*1000):0;"
+                          + "  var title=pickTitle(target);"
+                          + "  var poster=pickPoster(target);"
+                          + "  try{window.VidofyBridge.syncMediaState(title,'',poster,playing,curMs,durMs);}catch(e){}"
+                          + "}"
+                          + "setInterval(reportNow,800);"
+                          + "document.addEventListener('play',reportNow,true);"
+                          + "document.addEventListener('pause',reportNow,true);"
+                          + "document.addEventListener('timeupdate',reportNow,true);"
+                          + "})();";
+              }
+          }
+          """)
+
           write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
           package com.vidofy.widgetplay;
 
@@ -1778,10 +1910,11 @@ jobs:
               public static final String ACTION_PLAY_JSON = "com.vidofy.widgetplay.PLAY_JSON";
               public static final String ACTION_SEEK_BACK = "com.vidofy.widgetplay.SEEK_BACK";
               public static final String ACTION_SEEK_FWD = "com.vidofy.widgetplay.SEEK_FWD";
+              public static final String ACTION_WEB_MEDIA_SYNC = "com.vidofy.widgetplay.WEB_MEDIA_SYNC";
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v14";
+              private static final String CH_ID = "vidofy_original_popular_ch_v15";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1792,35 +1925,16 @@ jobs:
               };
 
               private static final String[] BHOJPURI_SEED_ARTISTS = new String[]{
-                      "Khesari Lal Yadav",
-                      "Pramod Premi Yadav",
-                      "Pawan Singh",
-                      "Neelkamal Singh",
-                      "Arvind Akela Kallu",
-                      "Chandan Chanchal",
-                      "Shilpi Raj",
-                      "Priyanka Singh",
-                      "Indu Sonali",
-                      "Kalpana Patowary",
-                      "Akshara Singh",
-                      "Shivani Singh"
+                      "Khesari Lal Yadav", "Pramod Premi Yadav", "Pawan Singh", "Neelkamal Singh",
+                      "Arvind Akela Kallu", "Chandan Chanchal", "Shilpi Raj", "Priyanka Singh",
+                      "Indu Sonali", "Kalpana Patowary", "Akshara Singh", "Shivani Singh"
               };
 
               private static final String[] HINDI_SEED_ARTISTS = new String[]{
-                      "Yo Yo Honey Singh",
-                      "Badshah",
-                      "Neha Kakkar",
-                      "Mika Singh",
-                      "Arijit Singh",
-                      "Shreya Ghoshal",
-                      "Sonu Nigam",
-                      "Atif Aslam",
-                      "Jubin Nautiyal",
-                      "Sunidhi Chauhan",
-                      "Shaan",
-                      "Armaan Malik",
-                      "Vishal Mishra",
-                      "Darshan Raval"
+                      "Yo Yo Honey Singh", "Badshah", "Neha Kakkar", "Mika Singh",
+                      "Arijit Singh", "Shreya Ghoshal", "Sonu Nigam", "Atif Aslam",
+                      "Jubin Nautiyal", "Sunidhi Chauhan", "Shaan", "Armaan Malik",
+                      "Vishal Mishra", "Darshan Raval"
               };
 
               private static int getCurrentYear() {
@@ -1945,6 +2059,10 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
+              private boolean webSourceActive = false;
+              private int webCurMs = 0;
+              private int webDurMs = 0;
+              private String lastWebPosterUrl = "";
               private int searchToken = 0;
               private int borderFrame = 0;
 
@@ -1953,11 +2071,13 @@ jobs:
                   public void run() {
                       if (isPlaying) {
                           borderFrame = (borderFrame + 1) % 8;
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                          if (!webSourceActive) {
+                              ProSongWidgetProvider.pushState(
+                                      ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                          }
                           pushNotification();
                           mainHandler.postDelayed(this, 750L);
-                      } else {
+                      } else if (!webSourceActive) {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
                       }
@@ -1972,7 +2092,9 @@ jobs:
               private void stopMediaLoop() {
                   mainHandler.removeCallbacks(mediaTicker);
                   borderFrame = 0;
-                  ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
+                  if (!webSourceActive) {
+                      ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
+                  }
                   pushNotification();
               }
 
@@ -2016,12 +2138,17 @@ jobs:
               private String buildTimeLabel() {
                   int cur = 0;
                   int dur = 0;
-                  try {
-                      if (mp != null && isPrepared) {
-                          cur = Math.max(0, mp.getCurrentPosition());
-                          dur = Math.max(0, mp.getDuration());
+                  if (webSourceActive) {
+                      cur = Math.max(0, webCurMs);
+                      dur = Math.max(0, webDurMs);
+                  } else {
+                      try {
+                          if (mp != null && isPrepared) {
+                              cur = Math.max(0, mp.getCurrentPosition());
+                              dur = Math.max(0, mp.getDuration());
+                          }
+                      } catch (Exception ignored) {
                       }
-                  } catch (Exception ignored) {
                   }
                   return formatTime(cur) + " / " + formatTime(dur);
               }
@@ -2209,6 +2336,12 @@ jobs:
               }
 
               private void seekByOffset(int deltaMs) {
+                  if (webSourceActive) {
+                      VidofyWebBridge.sendCommandToWeb(deltaMs < 0 ? "SEEK_BACK" : "SEEK_FWD");
+                      webCurMs = Math.max(0, webCurMs + deltaMs);
+                      pushNotification();
+                      return;
+                  }
                   try {
                       if (mp != null && isPrepared) {
                           int cur = Math.max(0, mp.getCurrentPosition());
@@ -2242,17 +2375,63 @@ jobs:
                   }
               }
 
+              private void handleWebMediaSync(Intent intent) {
+                  String t = cleanHtml(intent.getStringExtra("title"));
+                  String poster = intent.getStringExtra("posterUrl");
+                  boolean webPlay = intent.getBooleanExtra("isPlaying", false);
+                  int curMs = Math.max(0, intent.getIntExtra("currentMs", 0));
+                  int durMs = Math.max(0, intent.getIntExtra("durationMs", 0));
+
+                  if (webPlay) {
+                      try {
+                          if (mp != null && mp.isPlaying()) {
+                              mp.pause();
+                              isPlaying = false;
+                          }
+                      } catch (Exception ignored) {
+                      }
+                      webSourceActive = true;
+                      isPlaying = true;
+                      webCurMs = curMs;
+                      webDurMs = durMs;
+                      if (t != null && !t.isEmpty()) {
+                          SHARED_SONG_NAME = t;
+                      }
+                      acquireWake();
+                      if (poster != null && !poster.trim().isEmpty() && !poster.trim().equals(lastWebPosterUrl)) {
+                          lastWebPosterUrl = poster.trim();
+                          fetchPosterAndUpdateNotif(lastWebPosterUrl);
+                      } else {
+                          pushNotification();
+                      }
+                      startMediaLoop();
+                  } else if (webSourceActive) {
+                      isPlaying = false;
+                      webCurMs = curMs;
+                      webDurMs = durMs;
+                      if (t != null && !t.isEmpty()) {
+                          SHARED_SONG_NAME = t;
+                      }
+                      releaseWake();
+                      stopMediaLoop();
+                  }
+              }
+
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   pushNotification();
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      if (ACTION_SEARCH_QUERY.equals(act)) {
+                      if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
+                          handleWebMediaSync(intent);
+                      } else if (ACTION_SEARCH_QUERY.equals(act)) {
+                          webSourceActive = false;
                           String q = intent.getStringExtra("query");
                           if (q != null && !q.trim().isEmpty()) {
                               buildRelatedOriginalQueue(q.trim());
                           }
                       } else if (ACTION_PLAY_INDEX.equals(act)) {
+                          webSourceActive = false;
                           int idx = intent.getIntExtra("index", -1);
                           if (idx >= 0 && idx < SHARED_QUEUE.size()) {
                               SHARED_INDEX = idx;
@@ -2260,6 +2439,7 @@ jobs:
                               playTrackAt(idx);
                           }
                       } else if (ACTION_PLAY_JSON.equals(act)) {
+                          webSourceActive = false;
                           String jsonStr = intent.getStringExtra("song_json");
                           if (jsonStr != null && !jsonStr.isEmpty()) {
                               playFromSavedJson(jsonStr);
@@ -2271,11 +2451,20 @@ jobs:
                       } else if (ProSongWidgetProvider.ACTION_PLAY_PAUSE.equals(act)) {
                           togglePlayPause();
                       } else if (ProSongWidgetProvider.ACTION_NEXT.equals(act)) {
-                          playSequentialNextTrack();
+                          if (webSourceActive) {
+                              VidofyWebBridge.sendCommandToWeb("NEXT");
+                          } else {
+                              playSequentialNextTrack();
+                          }
                       } else if (ProSongWidgetProvider.ACTION_RANDOM_NEXT.equals(act)) {
+                          webSourceActive = false;
                           playRandomNextTrack();
                       } else if (ProSongWidgetProvider.ACTION_PREV.equals(act)) {
-                          playPrevTrack();
+                          if (webSourceActive) {
+                              VidofyWebBridge.sendCommandToWeb("PREV");
+                          } else {
+                              playPrevTrack();
+                          }
                       }
                   }
                   return START_STICKY;
@@ -2308,6 +2497,19 @@ jobs:
               }
 
               private void togglePlayPause() {
+                  if (webSourceActive) {
+                      VidofyWebBridge.sendCommandToWeb("TOGGLE");
+                      isPlaying = !isPlaying;
+                      if (isPlaying) {
+                          acquireWake();
+                          startMediaLoop();
+                      } else {
+                          releaseWake();
+                          stopMediaLoop();
+                      }
+                      return;
+                  }
+
                   if (isPlaying) {
                       try {
                           if (mp != null && mp.isPlaying()) mp.pause();
@@ -2662,6 +2864,7 @@ jobs:
 
               private void playTrackAt(int index) {
                   if (index < 0 || index >= SHARED_QUEUE.size()) return;
+                  webSourceActive = false;
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
 
@@ -2786,5 +2989,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-original-popular-apk
+          name: vidofy-webview-widget-notif-apk
           path: android/app/build/outputs/apk/debug/*.apk
