@@ -1,4 +1,4 @@
-name: Build Vidofy Stric t Latest MonthDay APK
+name: Build Vidofy Strict Latest MonthDay APK
 
 on:
   push:
@@ -1784,7 +1784,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_strict_recency_ch_v12";
+              private static final String CH_ID = "vidofy_strict_recency_ch_v13";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1842,9 +1842,11 @@ jobs:
 
               private static String cleanHtml(String s) {
                   if (s == null) return "";
-                  return s.replace("&quot;", "\"")
-                          .replace("&#039;", "'")
-                          .replace("&apos;", "'")
+                  String dq = String.valueOf((char) 34);
+                  String sq = String.valueOf((char) 39);
+                  return s.replace("&quot;", dq)
+                          .replace("&#039;", sq)
+                          .replace("&apos;", sq)
                           .replace("&amp;", "&")
                           .replace("&lt;", "<")
                           .replace("&gt;", ">")
