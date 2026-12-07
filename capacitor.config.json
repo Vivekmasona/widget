@@ -1,8 +1,10 @@
 {
   "appId": "com.vidofy.widgetplay",
-  "appName": "Vidofy Widget",
+  "appName": "Vidofy",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://vidofy.vercel.app",
+    "cleartext": true
   }
 }
+
