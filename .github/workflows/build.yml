@@ -1,4 +1,4 @@
-name: Build Vidofy Local & Online Mode Queue APK
+name: Build Vidofy Offline-Online Split Queue APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject 2-Mode Queue (Local Offline Memory + Online Mic Search)
+      - name: Inject Separate Offline & Online Queue Buttons + Glossy Widget + LockScreen Round Poster
         run: |
           python3 - << 'PY'
           import os
@@ -69,8 +69,8 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
               android:minWidth="320dp"
-              android:minHeight="92dp"
-              android:resizeMode="horizontal|vertical"
+              android:minHeight="72dp"
+              android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
@@ -157,36 +157,39 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/local_song_pill.xml"), """
+          write(os.path.join(base, "res/drawable/tab_offline_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#04070E"
-                  android:startColor="#0E1A2E" />
-              <corners android:radius="10dp" />
-              <stroke android:width="1dp" android:color="#253858" />
+                  android:endColor="#14532D"
+                  android:startColor="#22C55E" />
+              <corners android:radius="11dp" />
+              <stroke android:width="1.5dp" android:color="#86EFAC" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/mode_tab_active.xml"), """
+          write(os.path.join(base, "res/drawable/tab_online_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#1D4ED8"
+                  android:endColor="#1E3A8A"
                   android:startColor="#38BDF8" />
-              <corners android:radius="10dp" />
+              <corners android:radius="11dp" />
               <stroke android:width="1.5dp" android:color="#BAE6FD" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/mode_tab_idle.xml"), """
+          write(os.path.join(base, "res/drawable/tab_inactive.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#060A14" />
-              <corners android:radius="10dp" />
-              <stroke android:width="1dp" android:color="#263652" />
+              <gradient
+                  android:angle="270"
+                  android:endColor="#04060B"
+                  android:startColor="#11192B" />
+              <corners android:radius="11dp" />
+              <stroke android:width="1.5dp" android:color="#263652" />
           </shape>
           """)
 
@@ -267,147 +270,119 @@ jobs:
               android:layout_height="wrap_content"
               android:layout_gravity="center"
               android:background="@drawable/amoled_bar_bg"
-              android:orientation="vertical"
+              android:gravity="center_vertical"
+              android:orientation="horizontal"
               android:paddingLeft="8dp"
               android:paddingRight="8dp"
-              android:paddingTop="7dp"
-              android:paddingBottom="7dp">
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp">
 
               <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
+                  android:id="@+id/vfy_logo_box"
+                  android:layout_width="wrap_content"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="6dp"
+                  android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
-                  android:orientation="horizontal">
+                  android:orientation="horizontal"
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
-                  <LinearLayout
-                      android:id="@+id/vfy_logo_box"
+                  <TextView
+                      android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
-                      android:layout_height="38dp"
-                      android:layout_marginEnd="6dp"
-                      android:background="@drawable/vfy_logo_badge"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal"
-                      android:paddingLeft="8dp"
-                      android:paddingRight="8dp">
+                      android:layout_height="wrap_content"
+                      android:letterSpacing="0.05"
+                      android:singleLine="true"
+                      android:text="VFy"
+                      android:textColor="#FFFFFF"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
 
-                      <TextView
-                          android:id="@+id/tv_vfy_logo"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:letterSpacing="0.05"
-                          android:singleLine="true"
-                          android:text="VFy"
-                          android:textColor="#FFFFFF"
-                          android:textSize="13sp"
-                          android:textStyle="bold" />
+                  <ImageView
+                      android:id="@+id/iv_vfy_dot"
+                      android:layout_width="8dp"
+                      android:layout_height="8dp"
+                      android:layout_marginStart="4dp"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/vfy_dot_idle"
+                      android:contentDescription="Status Dot" />
 
-                      <ImageView
-                          android:id="@+id/iv_vfy_dot"
-                          android:layout_width="8dp"
-                          android:layout_height="8dp"
-                          android:layout_marginStart="4dp"
-                          android:layout_marginEnd="5dp"
-                          android:background="@drawable/vfy_dot_idle"
-                          android:contentDescription="Status Dot" />
-
-                      <TextView
-                          android:id="@+id/tv_song_count"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:singleLine="true"
-                          android:text="0/100"
-                          android:textColor="#E2E8F0"
-                          android:textSize="10sp"
-                          android:textStyle="bold" />
-                  </LinearLayout>
-
-                  <ImageButton
-                      android:id="@+id/btn_mic"
-                      android:layout_width="36dp"
-                      android:layout_height="36dp"
-                      android:layout_marginEnd="4dp"
-                      android:background="@drawable/sq_mic_idle"
-                      android:contentDescription="Voice Search Original Song"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_btn_speak_now" />
-
-                  <ImageButton
-                      android:id="@+id/btn_prev"
-                      android:layout_width="34dp"
-                      android:layout_height="34dp"
-                      android:layout_marginEnd="4dp"
-                      android:background="@drawable/sq_step_dark"
-                      android:contentDescription="Previous Song"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_previous" />
-
-                  <ImageButton
-                      android:id="@+id/btn_play_pause"
-                      android:layout_width="38dp"
-                      android:layout_height="38dp"
-                      android:layout_marginEnd="4dp"
-                      android:background="@drawable/sq_play_amoled"
-                      android:contentDescription="Play or Pause"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_play" />
-
-                  <ImageButton
-                      android:id="@+id/btn_next"
-                      android:layout_width="34dp"
-                      android:layout_height="34dp"
-                      android:layout_marginEnd="4dp"
-                      android:background="@drawable/sq_step_dark"
-                      android:contentDescription="Next Song"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_next" />
-
-                  <ImageButton
-                      android:id="@+id/btn_random_next"
-                      android:layout_width="34dp"
-                      android:layout_height="34dp"
-                      android:layout_marginEnd="4dp"
-                      android:background="@drawable/sq_step_dark"
-                      android:contentDescription="Random Next Song"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_menu_rotate" />
-
-                  <ImageButton
-                      android:id="@+id/btn_list"
-                      android:layout_width="34dp"
-                      android:layout_height="34dp"
-                      android:background="@drawable/sq_step_dark"
-                      android:contentDescription="Song Queue Dropdown"
-                      android:padding="8dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_menu_sort_by_size" />
-
+                  <TextView
+                      android:id="@+id/tv_song_count"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:singleLine="true"
+                      android:text="0/100"
+                      android:textColor="#E2E8F0"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
               </LinearLayout>
 
-              <TextView
-                  android:id="@+id/tv_local_song"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="5dp"
-                  android:background="@drawable/local_song_pill"
-                  android:ellipsize="marquee"
-                  android:focusable="true"
-                  android:focusableInTouchMode="true"
-                  android:marqueeRepeatLimit="marquee_forever"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp"
-                  android:paddingTop="3dp"
-                  android:paddingBottom="3dp"
-                  android:scrollHorizontally="true"
-                  android:singleLine="true"
-                  android:text="Local: Offline memory songs • Online: Mic search"
-                  android:textColor="#93C5FD"
-                  android:textSize="10sp"
-                  android:textStyle="bold" />
+              <ImageButton
+                  android:id="@+id/btn_mic"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_mic_idle"
+                  android:contentDescription="Voice Search Original Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_btn_speak_now" />
+
+              <ImageButton
+                  android:id="@+id/btn_prev"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Previous Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_previous" />
+
+              <ImageButton
+                  android:id="@+id/btn_play_pause"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_play_amoled"
+                  android:contentDescription="Play or Pause"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_play" />
+
+              <ImageButton
+                  android:id="@+id/btn_next"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Next Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_next" />
+
+              <ImageButton
+                  android:id="@+id/btn_random_next"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Random Next Song"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_rotate" />
+
+              <ImageButton
+                  android:id="@+id/btn_list"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
+                  android:background="@drawable/sq_step_dark"
+                  android:contentDescription="Song Queue Dropdown"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_sort_by_size" />
 
           </LinearLayout>
           """)
@@ -433,7 +408,7 @@ jobs:
                       android:id="@+id/tv_queue_header"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:text="VFy Local Library (0)"
+                      android:text="VFy Queue (0/100)"
                       android:textColor="#FFFFFF"
                       android:textSize="15sp"
                       android:textStyle="bold" />
@@ -448,63 +423,55 @@ jobs:
                       android:textSize="11sp"
                       android:textStyle="bold" />
 
+                  <TextView
+                      android:id="@+id/tv_queue_now"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Select Offline or Online song"
+                      android:textColor="#94A3B8"
+                      android:textSize="12sp" />
+
                   <LinearLayout
                       android:layout_width="match_parent"
-                      android:layout_height="38dp"
+                      android:layout_height="40dp"
                       android:layout_marginTop="10dp"
                       android:orientation="horizontal">
 
                       <Button
-                          android:id="@+id/btn_mode_local"
+                          android:id="@+id/btn_tab_offline"
                           android:layout_width="0dp"
                           android:layout_height="match_parent"
                           android:layout_marginEnd="6dp"
                           android:layout_weight="1"
-                          android:background="@drawable/mode_tab_active"
-                          android:text="Local"
+                          android:background="@drawable/tab_offline_active"
+                          android:text="Offline (0)"
                           android:textAllCaps="false"
                           android:textColor="#FFFFFF"
                           android:textSize="12sp"
                           android:textStyle="bold" />
 
                       <Button
-                          android:id="@+id/btn_mode_online"
+                          android:id="@+id/btn_tab_online"
                           android:layout_width="0dp"
                           android:layout_height="match_parent"
-                          android:layout_marginStart="6dp"
                           android:layout_weight="1"
-                          android:background="@drawable/mode_tab_idle"
-                          android:text="Online"
+                          android:background="@drawable/tab_inactive"
+                          android:text="Online (0)"
                           android:textAllCaps="false"
-                          android:textColor="#94A3B8"
+                          android:textColor="#FFFFFF"
                           android:textSize="12sp"
                           android:textStyle="bold" />
+
                   </LinearLayout>
-
-                  <TextView
-                      android:id="@+id/tv_queue_now"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="8dp"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="Offline downloaded songs in device memory"
-                      android:textColor="#94A3B8"
-                      android:textSize="11sp" />
-
-                  <Spinner
-                      android:id="@+id/sp_song_dropdown"
-                      android:layout_width="match_parent"
-                      android:layout_height="44dp"
-                      android:layout_marginTop="8dp"
-                      android:background="@drawable/vfy_logo_badge"
-                      android:padding="8dp" />
 
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="220dp"
-                      android:layout_marginTop="8dp"
+                      android:layout_height="250dp"
+                      android:layout_marginTop="10dp"
                       android:divider="#1E293B"
                       android:dividerHeight="1dp" />
 
@@ -522,178 +489,128 @@ jobs:
           import android.os.Bundle;
           import android.view.View;
           import android.view.ViewGroup;
-          import android.widget.AdapterView;
           import android.widget.ArrayAdapter;
           import android.widget.Button;
           import android.widget.ListView;
-          import android.widget.Spinner;
           import android.widget.TextView;
           import java.util.ArrayList;
           import java.util.List;
 
           public class SongQueueActivity extends Activity {
 
-              private boolean onlineMode = false;
-              private boolean ignoreNextDropdownEvent = false;
-              private List<ProSongService.QueueEntry> currentEntries = new ArrayList<>();
-
-              private TextView header;
-              private TextView now;
-              private Button btnLocal;
+              private boolean showOffline = true;
+              private Button btnOffline;
               private Button btnOnline;
-              private Spinner dropdown;
               private ListView listView;
+              private List<ProSongService.QueueEntry> filteredEntries = new ArrayList<>();
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_song_queue);
 
-                  header = findViewById(R.id.tv_queue_header);
-                  TextView dev = findViewById(R.id.tv_queue_dev);
-                  now = findViewById(R.id.tv_queue_now);
-                  btnLocal = findViewById(R.id.btn_mode_local);
-                  btnOnline = findViewById(R.id.btn_mode_online);
-                  dropdown = findViewById(R.id.sp_song_dropdown);
-                  listView = findViewById(R.id.lv_song_queue);
-
-                  dev.setText("Developer: Vivek Masona");
-
-                  onlineMode = ProSongService.isCurrentPlayingOnline();
-                  btnLocal.setOnClickListener(v -> switchMode(false));
-                  btnOnline.setOnClickListener(v -> switchMode(true));
-
-                  switchMode(onlineMode);
-              }
-
-              private void switchMode(boolean showOnline) {
-                  onlineMode = showOnline;
-                  ignoreNextDropdownEvent = true;
-
-                  if (!onlineMode) {
-                      btnLocal.setBackgroundResource(R.drawable.mode_tab_active);
-                      btnLocal.setTextColor(Color.WHITE);
-                      btnOnline.setBackgroundResource(R.drawable.mode_tab_idle);
-                      btnOnline.setTextColor(Color.parseColor("#94A3B8"));
-
-                      currentEntries = ProSongService.getLocalEntriesSnapshot();
-                      header.setText("VFy Local Offline (" + currentEntries.size() + ")");
-                      now.setText("Device memory songs • Now: " + ProSongService.getCurrentSongName());
-                  } else {
-                      btnOnline.setBackgroundResource(R.drawable.mode_tab_active);
-                      btnOnline.setTextColor(Color.WHITE);
-                      btnLocal.setBackgroundResource(R.drawable.mode_tab_idle);
-                      btnLocal.setTextColor(Color.parseColor("#94A3B8"));
-
-                      currentEntries = ProSongService.getOnlineEntriesSnapshot();
-                      String q = ProSongService.getLastMicQuery();
-                      String qLabel = q.isEmpty() ? "Mic Search" : "Mic: \\"" + q + "\\"";
-                      header.setText("VFy Online Mic (" + currentEntries.size() + ")");
-                      now.setText(qLabel + " • Now: " + ProSongService.getCurrentSongName());
+                  List<ProSongService.QueueEntry> allEntries = ProSongService.getQueueEntriesSnapshot();
+                  int offlineCount = 0;
+                  int onlineCount = 0;
+                  for (ProSongService.QueueEntry e : allEntries) {
+                      if (e.isLocal) offlineCount++;
+                      else onlineCount++;
                   }
 
+                  TextView header = findViewById(R.id.tv_queue_header);
+                  TextView dev = findViewById(R.id.tv_queue_dev);
+                  TextView now = findViewById(R.id.tv_queue_now);
+                  btnOffline = findViewById(R.id.btn_tab_offline);
+                  btnOnline = findViewById(R.id.btn_tab_online);
+                  listView = findViewById(R.id.lv_song_queue);
+
+                  header.setText("VFy Queue (" + allEntries.size() + "/100)");
+                  dev.setText("Developer: Vivek Masona");
+                  now.setText("Now: " + ProSongService.getCurrentSongName());
+
+                  btnOffline.setText("Offline (" + offlineCount + ")");
+                  btnOnline.setText("Online (" + onlineCount + ")");
+
+                  if (offlineCount == 0 && onlineCount > 0) {
+                      showOffline = false;
+                  }
+
+                  applyTabFilter(allEntries);
+
+                  btnOffline.setOnClickListener(v -> {
+                      showOffline = true;
+                      applyTabFilter(ProSongService.getQueueEntriesSnapshot());
+                  });
+
+                  btnOnline.setOnClickListener(v -> {
+                      showOffline = false;
+                      applyTabFilter(ProSongService.getQueueEntriesSnapshot());
+                  });
+
+                  listView.setOnItemClickListener((parent, view, position, id) -> {
+                      if (position >= 0 && position < filteredEntries.size()) {
+                          ProSongService.QueueEntry chosen = filteredEntries.get(position);
+                          if (chosen.queueIndex >= 0) {
+                              playIndexAndClose(chosen.queueIndex);
+                          }
+                      }
+                  });
+              }
+
+              private void applyTabFilter(List<ProSongService.QueueEntry> allEntries) {
+                  btnOffline.setBackgroundResource(
+                          showOffline ? R.drawable.tab_offline_active : R.drawable.tab_inactive);
+                  btnOnline.setBackgroundResource(
+                          !showOffline ? R.drawable.tab_online_active : R.drawable.tab_inactive);
+
+                  filteredEntries.clear();
                   List<String> labels = new ArrayList<>();
-                  int activePos = -1;
-                  for (int i = 0; i < currentEntries.size(); i++) {
-                      ProSongService.QueueEntry e = currentEntries.get(i);
-                      labels.add((i + 1) + ". " + e.title + " • " + e.artist);
-                      if (e.globalIndex == ProSongService.getCurrentGlobalIndex()) {
-                          activePos = i;
+                  String activeSong = ProSongService.getCurrentSongName();
+
+                  for (ProSongService.QueueEntry e : allEntries) {
+                      if (e.isLocal == showOffline) {
+                          filteredEntries.add(e);
+                          labels.add((filteredEntries.size()) + ". " + e.title + " • " + e.artist);
                       }
                   }
 
                   if (labels.isEmpty()) {
-                      labels.add(onlineMode
-                              ? "No online songs yet - tap Mic to search"
-                              : "No offline songs found in phone memory");
+                      labels.add(showOffline
+                              ? "No offline songs found in phone storage"
+                              : "No online songs loaded yet - tap Mic to search");
                   }
 
-                  final List<String> displayList = labels;
-                  final int selectedPos = activePos;
-
-                  ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(
-                          this, android.R.layout.simple_spinner_item, displayList) {
+                  ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                          this, android.R.layout.simple_list_item_1, labels) {
                       @Override
                       public View getView(int position, View convertView, ViewGroup parent) {
                           View view = super.getView(position, convertView, parent);
-                          if (view instanceof TextView) {
-                              ((TextView) view).setTextColor(Color.WHITE);
-                              ((TextView) view).setTextSize(13f);
-                              ((TextView) view).setSingleLine(true);
+                          boolean isCurrent = false;
+                          if (position < filteredEntries.size()) {
+                              ProSongService.QueueEntry item = filteredEntries.get(position);
+                              isCurrent = (item.queueIndex == ProSongService.getCurrentIndex())
+                                      || (activeSong != null && activeSong.equals(item.title));
                           }
-                          return view;
-                      }
-
-                      @Override
-                      public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                          View view = super.getDropDownView(position, convertView, parent);
-                          view.setBackgroundColor(Color.parseColor("#050811"));
-                          if (view instanceof TextView) {
-                              TextView tv = (TextView) view;
-                              tv.setTextColor(position == selectedPos
-                                      ? Color.parseColor("#22C55E") : Color.WHITE);
-                              tv.setTextSize(13f);
-                              tv.setPadding(24, 24, 24, 24);
-                          }
-                          return view;
-                      }
-                  };
-
-                  spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                  dropdown.setAdapter(spinnerAdapter);
-                  if (selectedPos >= 0 && selectedPos < displayList.size()) {
-                      dropdown.setSelection(selectedPos, false);
-                  }
-
-                  dropdown.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                      @Override
-                      public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                          if (ignoreNextDropdownEvent) {
-                              ignoreNextDropdownEvent = false;
-                              return;
-                          }
-                          if (position >= 0 && position < currentEntries.size()) {
-                              playGlobalIndexAndClose(currentEntries.get(position).globalIndex);
-                          }
-                      }
-
-                      @Override
-                      public void onNothingSelected(AdapterView<?> parent) {}
-                  });
-
-                  ArrayAdapter<String> listAdapter = new ArrayAdapter<String>(
-                          this, android.R.layout.simple_list_item_1, displayList) {
-                      @Override
-                      public View getView(int position, View convertView, ViewGroup parent) {
-                          View view = super.getView(position, convertView, parent);
-                          view.setBackgroundColor(position == selectedPos
+                          view.setBackgroundColor(isCurrent
                                   ? Color.parseColor("#111A2E") : Color.TRANSPARENT);
                           if (view instanceof TextView) {
                               TextView tv = (TextView) view;
-                              tv.setTextColor(position == selectedPos
-                                      ? Color.parseColor("#22C55E") : Color.parseColor("#E2E8F0"));
+                              tv.setTextColor(isCurrent
+                                      ? Color.parseColor(showOffline ? "#4ADE80" : "#38BDF8")
+                                      : Color.parseColor("#E2E8F0"));
                               tv.setTextSize(13f);
                           }
                           return view;
                       }
                   };
 
-                  listView.setAdapter(listAdapter);
-                  if (selectedPos >= 0 && selectedPos < displayList.size()) {
-                      listView.setSelection(selectedPos);
-                  }
-
-                  listView.setOnItemClickListener((parent, view, position, id) -> {
-                      if (position >= 0 && position < currentEntries.size()) {
-                          playGlobalIndexAndClose(currentEntries.get(position).globalIndex);
-                      }
-                  });
+                  listView.setAdapter(adapter);
               }
 
-              private void playGlobalIndexAndClose(int globalIndex) {
+              private void playIndexAndClose(int index) {
                   Intent svc = new Intent(this, ProSongService.class);
                   svc.setAction(ProSongService.ACTION_PLAY_INDEX);
-                  svc.putExtra("index", globalIndex);
+                  svc.putExtra("index", index);
                   try {
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                           startForegroundService(svc);
@@ -916,7 +833,6 @@ jobs:
               private static boolean micGreen = false;
               private static int queueCount = 0;
               private static int borderFrame = 0;
-              private static String localLabel = "Local: Offline memory songs • Online: Mic search";
 
               private static final int[] NEON_BORDERS = new int[]{
                       R.drawable.amoled_bar_neon_1,
@@ -977,21 +893,11 @@ jobs:
                   refreshAll(ctx);
               }
 
-              public static void pushState(
-                      Context ctx,
-                      boolean isPlaying,
-                      boolean isMicGreen,
-                      int count,
-                      int frame,
-                      String localSongText
-              ) {
+              public static void pushState(Context ctx, boolean isPlaying, boolean isMicGreen, int count, int frame) {
                   playing = isPlaying;
                   micGreen = isMicGreen;
                   queueCount = Math.max(0, count);
                   borderFrame = frame;
-                  if (localSongText != null && !localSongText.trim().isEmpty()) {
-                      localLabel = localSongText.trim();
-                  }
                   refreshAll(ctx);
               }
 
@@ -1022,7 +928,6 @@ jobs:
                           playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
                   );
                   v.setTextViewText(R.id.tv_song_count, queueCount + "/100");
-                  v.setTextViewText(R.id.tv_local_song, localLabel);
 
                   v.setInt(
                           R.id.btn_mic,
@@ -1062,10 +967,6 @@ jobs:
                   v.setOnClickPendingIntent(
                           R.id.btn_list,
                           PendingIntent.getBroadcast(ctx, id * 50 + 6, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
-                  );
-                  v.setOnClickPendingIntent(
-                          R.id.tv_local_song,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 7, makeBroadcast(ctx, ACTION_OPEN_LIST), flags)
                   );
 
                   mgr.updateAppWidget(id, v);
@@ -1137,7 +1038,7 @@ jobs:
               public static final String ACTION_SYNC_LOCAL = "com.vidofy.widgetplay.SYNC_LOCAL";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_two_mode_ch_v8";
+              private static final String CH_ID = "vidofy_split_tabs_ch_v6";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -1148,13 +1049,13 @@ jobs:
               };
 
               public static class QueueEntry {
-                  public final int globalIndex;
+                  public final int queueIndex;
                   public final String title;
                   public final String artist;
                   public final boolean isLocal;
 
-                  QueueEntry(int globalIndex, String title, String artist, boolean isLocal) {
-                      this.globalIndex = globalIndex;
+                  public QueueEntry(int queueIndex, String title, String artist, boolean isLocal) {
+                      this.queueIndex = queueIndex;
                       this.title = title;
                       this.artist = artist;
                       this.isLocal = isLocal;
@@ -1180,15 +1081,13 @@ jobs:
               private static final List<Track> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
               private static volatile String SHARED_SONG_NAME = "VFy";
-              private static volatile String SHARED_LOCAL_PREVIEW = "Local: Offline memory songs • Online: Mic search";
-              private static volatile String LAST_MIC_QUERY = "";
               private static volatile Bitmap ROUND_BASE_POSTER = null;
 
               public static synchronized int getQueueSize() {
                   return SHARED_QUEUE.size();
               }
 
-              public static synchronized int getCurrentGlobalIndex() {
+              public static synchronized int getCurrentIndex() {
                   return SHARED_INDEX;
               }
 
@@ -1196,35 +1095,11 @@ jobs:
                   return SHARED_SONG_NAME;
               }
 
-              public static synchronized String getLastMicQuery() {
-                  return LAST_MIC_QUERY;
-              }
-
-              public static synchronized boolean isCurrentPlayingOnline() {
-                  if (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
-                      return !SHARED_QUEUE.get(SHARED_INDEX).isLocal;
-                  }
-                  return false;
-              }
-
-              public static synchronized List<QueueEntry> getLocalEntriesSnapshot() {
+              public static synchronized List<QueueEntry> getQueueEntriesSnapshot() {
                   List<QueueEntry> out = new ArrayList<>();
                   for (int i = 0; i < SHARED_QUEUE.size(); i++) {
                       Track t = SHARED_QUEUE.get(i);
-                      if (t.isLocal) {
-                          out.add(new QueueEntry(i, t.title, t.artist, true));
-                      }
-                  }
-                  return out;
-              }
-
-              public static synchronized List<QueueEntry> getOnlineEntriesSnapshot() {
-                  List<QueueEntry> out = new ArrayList<>();
-                  for (int i = 0; i < SHARED_QUEUE.size(); i++) {
-                      Track t = SHARED_QUEUE.get(i);
-                      if (!t.isLocal) {
-                          out.add(new QueueEntry(i, t.title, t.artist, false));
-                      }
+                      out.add(new QueueEntry(i, t.title, t.artist, t.isLocal));
                   }
                   return out;
               }
@@ -1239,7 +1114,7 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private String currentArtistName = "Local & Online Queue";
+              private String currentArtistName = "Offline & Online Queue";
               private int searchToken = 0;
               private int borderFrame = 0;
               private float spinAngle = 0f;
@@ -1251,13 +1126,7 @@ jobs:
                           borderFrame = (borderFrame + 1) % 8;
                           spinAngle = (spinAngle + 24f) % 360f;
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  true,
-                                  false,
-                                  SHARED_QUEUE.size(),
-                                  borderFrame,
-                                  SHARED_LOCAL_PREVIEW
-                          );
+                                  ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
                           Bitmap spinning = getRotatingRoundPoster(spinAngle);
                           enterForeground(
                                   SHARED_SONG_NAME,
@@ -1268,13 +1137,7 @@ jobs:
                           mainHandler.postDelayed(this, 260L);
                       } else {
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  false,
-                                  false,
-                                  SHARED_QUEUE.size(),
-                                  0,
-                                  SHARED_LOCAL_PREVIEW
-                          );
+                                  ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
                       }
                   }
               };
@@ -1287,14 +1150,7 @@ jobs:
               private void stopBorderLoop() {
                   mainHandler.removeCallbacks(borderTicker);
                   borderFrame = 0;
-                  ProSongWidgetProvider.pushState(
-                          this,
-                          isPlaying,
-                          false,
-                          SHARED_QUEUE.size(),
-                          0,
-                          SHARED_LOCAL_PREVIEW
-                  );
+                  ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
                   enterForeground(
                           SHARED_SONG_NAME,
                           currentArtistName,
@@ -1352,7 +1208,7 @@ jobs:
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Local & Online Ready", "Developer: " + DEV_NAME, null);
+                  enterForeground("VFy", "Offline & Online Ready", "Developer: " + DEV_NAME, null);
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -1370,13 +1226,7 @@ jobs:
                   netPool.execute(() -> {
                       loadLocalPhoneSongsIntoQueue(MAX_SONGS);
                       mainHandler.post(() -> ProSongWidgetProvider.pushState(
-                              ProSongService.this,
-                              isPlaying,
-                              false,
-                              SHARED_QUEUE.size(),
-                              borderFrame,
-                              SHARED_LOCAL_PREVIEW
-                      ));
+                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame));
                   });
               }
 
@@ -1391,10 +1241,7 @@ jobs:
               }
 
               private synchronized void loadLocalPhoneSongsIntoQueue(int limit) {
-                  if (!hasAudioReadPermission()) {
-                      SHARED_LOCAL_PREVIEW = "Local: Tap Mic to allow audio permission";
-                      return;
-                  }
+                  if (!hasAudioReadPermission()) return;
                   try {
                       ContentResolver cr = getContentResolver();
                       Uri collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
@@ -1408,8 +1255,6 @@ jobs:
                       String sort = MediaStore.Audio.Media.DATE_ADDED + " DESC";
 
                       Cursor cursor = cr.query(collection, proj, sel, null, sort);
-                      int localAdded = 0;
-                      String firstLocalTitle = null;
                       if (cursor != null) {
                           int idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
                           int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
@@ -1439,18 +1284,9 @@ jobs:
                               if (!seenKeys.contains(key)) {
                                   seenKeys.add(key);
                                   SHARED_QUEUE.add(new Track(title, artist, contentUri.toString(), "", true));
-                                  localAdded++;
-                                  if (firstLocalTitle == null) {
-                                      firstLocalTitle = title;
-                                  }
                               }
                           }
                           cursor.close();
-                      }
-                      if (firstLocalTitle != null) {
-                          SHARED_LOCAL_PREVIEW = "Local (" + localAdded + "): " + firstLocalTitle;
-                      } else {
-                          SHARED_LOCAL_PREVIEW = "Local: No songs found in phone memory";
                       }
                   } catch (Exception ignored) {
                   }
@@ -1597,13 +1433,7 @@ jobs:
                           netPool.execute(() -> {
                               loadLocalPhoneSongsIntoQueue(MAX_SONGS);
                               mainHandler.post(() -> ProSongWidgetProvider.pushState(
-                                      ProSongService.this,
-                                      isPlaying,
-                                      false,
-                                      SHARED_QUEUE.size(),
-                                      borderFrame,
-                                      SHARED_LOCAL_PREVIEW
-                              ));
+                                      ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame));
                           });
                       } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           String q = intent.getStringExtra("query");
@@ -1759,47 +1589,30 @@ jobs:
 
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
-                  LAST_MIC_QUERY = seedQuery;
                   SHARED_SONG_NAME = seedQuery;
-                  enterForeground(SHARED_SONG_NAME, "Searching mic query", "Loading online", getRotatingRoundPoster(spinAngle));
+                  enterForeground(SHARED_SONG_NAME, "Syncing offline & searching online", "Loading queue", getRotatingRoundPoster(spinAngle));
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
                       synchronized (ProSongService.class) {
-                          for (int i = SHARED_QUEUE.size() - 1; i >= 0; i--) {
-                              if (!SHARED_QUEUE.get(i).isLocal) {
-                                  SHARED_QUEUE.remove(i);
-                              }
-                          }
+                          SHARED_QUEUE.clear();
                           SHARED_INDEX = -1;
                       }
+                      seenKeys.clear();
                       playedRandomIndices.clear();
 
                       loadLocalPhoneSongsIntoQueue(MAX_SONGS);
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
                       ProSongWidgetProvider.pushState(
-                              ProSongService.this,
-                              isPlaying,
-                              false,
-                              SHARED_QUEUE.size(),
-                              borderFrame,
-                              SHARED_LOCAL_PREVIEW
-                      );
+                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
 
                       if (!SHARED_QUEUE.isEmpty() && token == searchToken) {
-                          int firstOnline = -1;
-                          for (int i = 0; i < SHARED_QUEUE.size(); i++) {
-                              if (!SHARED_QUEUE.get(i).isLocal) {
-                                  firstOnline = i;
-                                  break;
-                              }
-                          }
-                          SHARED_INDEX = firstOnline >= 0 ? firstOnline : 0;
-                          playedRandomIndices.add(SHARED_INDEX);
-                          final Track first = SHARED_QUEUE.get(SHARED_INDEX);
+                          SHARED_INDEX = 0;
+                          playedRandomIndices.add(0);
+                          final Track first = SHARED_QUEUE.get(0);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
-                                  playTrackAt(SHARED_INDEX);
+                                  playTrackAt(0);
                               }
                           });
                           expandRecommendedOriginalSongs(seedQuery, first.artist, token);
@@ -1807,13 +1620,7 @@ jobs:
                           releaseWake();
                           stopBorderLoop();
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  false,
-                                  false,
-                                  0,
-                                  0,
-                                  SHARED_LOCAL_PREVIEW
-                          );
+                                  ProSongService.this, false, false, 0, 0);
                           enterForeground(seedQuery, "No songs found", "Idle", getRotatingRoundPoster(spinAngle));
                       }
                   });
@@ -1853,13 +1660,7 @@ jobs:
                       fetchOriginalBatch(rq, MAX_SONGS);
                       if (token == searchToken && !SHARED_QUEUE.isEmpty()) {
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this,
-                                  isPlaying,
-                                  false,
-                                  SHARED_QUEUE.size(),
-                                  borderFrame,
-                                  SHARED_LOCAL_PREVIEW
-                          );
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                       }
                   }
               }
@@ -1942,18 +1743,9 @@ jobs:
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
                   currentArtistName = track.artist;
-                  SHARED_LOCAL_PREVIEW = track.isLocal
-                          ? "[Offline] " + track.title + " • " + track.artist
-                          : "[Online] " + track.title + " • " + track.artist;
 
                   ProSongWidgetProvider.pushState(
-                          this,
-                          isPlaying,
-                          false,
-                          SHARED_QUEUE.size(),
-                          borderFrame,
-                          SHARED_LOCAL_PREVIEW
-                  );
+                          this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                   fetchPosterAndUpdateNotif(
                           track.posterUrl,
                           SHARED_SONG_NAME,
@@ -1977,13 +1769,7 @@ jobs:
                               isPlaying = true;
                               startBorderLoop();
                               ProSongWidgetProvider.pushState(
-                                      ProSongService.this,
-                                      true,
-                                      false,
-                                      SHARED_QUEUE.size(),
-                                      borderFrame,
-                                      SHARED_LOCAL_PREVIEW
-                              );
+                                      ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
                               fetchPosterAndUpdateNotif(
                                       track.posterUrl,
                                       SHARED_SONG_NAME,
@@ -2095,5 +1881,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-two-mode-local-online-apk
+          name: vidofy-offline-online-split-queue-apk
           path: android/app/build/outputs/apk/debug/*.apk
