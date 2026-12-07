@@ -1118,7 +1118,7 @@ jobs:
                           "    return navigator.mediaSession.metadata.title;",
                           "  }",
                           "  if(el&&el.dataset&&el.dataset.title)return el.dataset.title;",
-                          "  var active=document.querySelector('[data-playing=\"true\"],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');",
+                          "  var active=document.querySelector('[data-playing=\\'true\\'],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');",
                           "  if(active&&active.textContent&&active.textContent.trim().length>0){",
                           "    return active.textContent.trim().slice(0,80);",
                           "  }",
