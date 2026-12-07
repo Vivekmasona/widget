@@ -152,7 +152,7 @@ jobs:
                       json.dump(cfg, f, indent=2)
           PY
 
-      - name: Configure Full-Screen Immersive MainActivity & WebView Bridge
+      - name: Configure Smooth Full-Screen MainActivity & WebView Bridge
         run: |
           python3 - << 'PY'
           import os
@@ -172,7 +172,7 @@ jobs:
                       f.write(st)
 
           main_files = glob.glob(os.path.join(base, "java/**/MainActivity.java"), recursive=True)
-          full_screen_java = """package com.vidofy.widgetplay;
+          smooth_main_java = """package com.vidofy.widgetplay;
 
           import android.graphics.Color;
           import android.os.Build;
@@ -190,20 +190,23 @@ jobs:
           public class MainActivity extends BridgeActivity {
 
               private static final String VIDOFY_URL = "https://vidofy.vercel.app";
+              private boolean bridgeBound = false;
+              private boolean scriptInjected = false;
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   enableFullScreenImmersive();
-                  setupVidofyWebView();
+                  setupSmoothVidofyWebView();
               }
 
               @Override
               public void onResume() {
                   super.onResume();
                   enableFullScreenImmersive();
-                  if (getBridge() != null && getBridge().getWebView() != null) {
+                  if (!bridgeBound && getBridge() != null && getBridge().getWebView() != null) {
                       VidofyWebBridge.bindWebView(getBridge().getWebView());
+                      bridgeBound = true;
                   }
               }
 
@@ -220,6 +223,7 @@ jobs:
                   if (w == null) return;
 
                   w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  w.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
                   w.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
                   w.setStatusBarColor(Color.TRANSPARENT);
                   w.setNavigationBarColor(Color.TRANSPARENT);
@@ -249,24 +253,45 @@ jobs:
                   }
               }
 
-              private void setupVidofyWebView() {
+              private void setupSmoothVidofyWebView() {
                   if (getBridge() == null) return;
                   WebView wv = getBridge().getWebView();
                   if (wv == null) return;
 
+                  wv.setBackgroundColor(Color.parseColor("#121212"));
+                  wv.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                  wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                  wv.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
+                  wv.setNestedScrollingEnabled(true);
+
                   WebSettings settings = wv.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setCacheMode(WebSettings.LOAD_DEFAULT);
                   settings.setMediaPlaybackRequiresUserGesture(false);
+                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                  settings.setLoadsImagesAutomatically(true);
+                  settings.setBlockNetworkImage(false);
 
                   wv.addJavascriptInterface(new VidofyWebBridge(this, wv), "VidofyBridge");
                   VidofyWebBridge.bindWebView(wv);
+                  bridgeBound = true;
 
                   wv.setWebViewClient(new WebViewClient() {
                       @Override
+                      public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                          super.onPageStarted(view, url, favicon);
+                          scriptInjected = false;
+                      }
+
+                      @Override
                       public void onPageFinished(WebView view, String url) {
                           super.onPageFinished(view, url);
-                          view.evaluateJavascript(VidofyWebBridge.buildHookScript(), null);
+                          if (!scriptInjected) {
+                              scriptInjected = true;
+                              view.evaluateJavascript(VidofyWebBridge.buildHookScript(), null);
+                          }
                       }
                   });
 
@@ -281,13 +306,14 @@ jobs:
           target_main = main_files[0] if main_files else os.path.join(base, "java/com/vidofy/widgetplay/MainActivity.java")
           os.makedirs(os.path.dirname(target_main), exist_ok=True)
           with open(target_main, "w", encoding="utf-8") as f:
-              f.write(full_screen_java.strip() + "\n")
+              f.write(smooth_main_java.strip() + "\n")
 
           manifest_path = os.path.join(base, "AndroidManifest.xml")
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
                   m = f.read()
-              m = m.replace("com.vidofy.widgetplay.MainActivity", "com.vidofy.widgetplay.MainActivity")
+              if 'android:hardwareAccelerated=' not in m:
+                  m = m.replace("<application", '<application android:hardwareAccelerated="true"', 1)
               if "android:configChanges" not in m:
                   m = m.replace(
                       "<activity",
@@ -298,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Glossy VFy Widget + Vidofy WebView Bridge + Live Notification + Local JSON Storage
+      - name: Inject VFY Vivo Styled Widget + Smooth Bridge + Live Notification + Local JSON Storage
         run: |
           python3 - << 'PY'
           import os
@@ -325,16 +351,17 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
+          # VFY Vivo Theme Drawables: Dark Charcoal (#141414/#1E1E1E), Cyan Glow (#00F0FF), Vivo Crimson (#E11D2A), Mint Green (#34D399)
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#020306"
-                  android:centerColor="#070B14"
-                  android:startColor="#162238" />
+                  android:endColor="#111214"
+                  android:centerColor="#181A1F"
+                  android:startColor="#242830" />
               <corners android:radius="18dp" />
-              <stroke android:width="1.5dp" android:color="#263652" />
+              <stroke android:width="1.5dp" android:color="#2E3440" />
           </shape>
           """)
 
@@ -343,11 +370,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#020409"
-                  android:centerColor="#081120"
-                  android:startColor="#1B3154" />
+                  android:endColor="#101215"
+                  android:centerColor="#161C24"
+                  android:startColor="#223042" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#38BDF8" />
+              <stroke android:width="2dp" android:color="#00F0FF" />
           </shape>
           """)
 
@@ -356,11 +383,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#020604"
-                  android:centerColor="#061A10"
-                  android:startColor="#134229" />
+                  android:endColor="#101413"
+                  android:centerColor="#13221D"
+                  android:startColor="#1C3B30" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#22C55E" />
+              <stroke android:width="2dp" android:color="#34D399" />
           </shape>
           """)
 
@@ -369,11 +396,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#05020A"
-                  android:centerColor="#140826"
-                  android:startColor="#2E1354" />
+                  android:endColor="#141013"
+                  android:centerColor="#241218"
+                  android:startColor="#3B1822" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#A855F7" />
+              <stroke android:width="2dp" android:color="#E11D2A" />
           </shape>
           """)
 
@@ -382,11 +409,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#0A0204"
-                  android:centerColor="#24070E"
-                  android:startColor="#4F1120" />
+                  android:endColor="#101316"
+                  android:centerColor="#15222B"
+                  android:startColor="#1E394A" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#FB7185" />
+              <stroke android:width="2dp" android:color="#38BDF8" />
           </shape>
           """)
 
@@ -395,18 +422,26 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#04060B"
-                  android:centerColor="#0B1220"
-                  android:startColor="#1E2F4D" />
+                  android:endColor="#141518"
+                  android:centerColor="#1C1E24"
+                  android:startColor="#292D36" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#3B82F6" />
+              <stroke android:width="1.5dp" android:color="#00F0FF" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/vivo_pill_badge.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#E11D2A" />
+              <corners android:radius="7dp" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#334155" />
+              <solid android:color="#475569" />
           </shape>
           """)
 
@@ -415,9 +450,9 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <gradient
                   android:angle="270"
-                  android:endColor="#15803D"
-                  android:startColor="#86EFAC" />
-              <stroke android:width="1.5dp" android:color="#DCFCE7" />
+                  android:endColor="#059669"
+                  android:startColor="#6EE7B7" />
+              <stroke android:width="1.5dp" android:color="#ECFDF5" />
           </shape>
           """)
 
@@ -426,11 +461,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#040812"
-                  android:centerColor="#0A192F"
-                  android:startColor="#163A5F" />
+                  android:endColor="#0D2B24"
+                  android:centerColor="#123D32"
+                  android:startColor="#195949" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#38BDF8" />
+              <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
           """)
 
@@ -439,10 +474,10 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#14532D"
-                  android:startColor="#4ADE80" />
+                  android:endColor="#059669"
+                  android:startColor="#6EE7B7" />
               <corners android:radius="13dp" />
-              <stroke android:width="2dp" android:color="#BBF7D0" />
+              <stroke android:width="2dp" android:color="#ECFDF5" />
           </shape>
           """)
 
@@ -451,11 +486,11 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#040509"
-                  android:centerColor="#0C111D"
-                  android:startColor="#1F2B42" />
+                  android:endColor="#15171C"
+                  android:centerColor="#1E2128"
+                  android:startColor="#2B2F3A" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#334155" />
+              <stroke android:width="1.5dp" android:color="#374151" />
           </shape>
           """)
 
@@ -464,38 +499,38 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="270"
-                  android:endColor="#1E3A8A"
-                  android:centerColor="#2563EB"
-                  android:startColor="#93C5FD" />
+                  android:endColor="#991B1B"
+                  android:centerColor="#E11D2A"
+                  android:startColor="#FB7185" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#DBEAFE" />
+              <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/notif_card_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#070C16" />
+              <solid android:color="#14161A" />
               <corners android:radius="14dp" />
-              <stroke android:width="1dp" android:color="#1E293B" />
+              <stroke android:width="1.2dp" android:color="#00F0FF" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0F172A" />
+              <solid android:color="#22262E" />
               <corners android:radius="8dp" />
-              <stroke android:width="1dp" android:color="#26354D" />
+              <stroke android:width="1dp" android:color="#374151" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#2563EB" />
+              <solid android:color="#E11D2A" />
               <corners android:radius="8dp" />
-              <stroke android:width="1dp" android:color="#60A5FA" />
+              <stroke android:width="1dp" android:color="#00F0FF" />
           </shape>
           """)
 
@@ -522,26 +557,42 @@ jobs:
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp">
+                  android:paddingLeft="7dp"
+                  android:paddingRight="7dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.05"
+                      android:letterSpacing="0.06"
                       android:singleLine="true"
-                      android:text="VFy"
+                      android:text="VFY"
                       android:textColor="#FFFFFF"
-                      android:textSize="13sp"
+                      android:textSize="12sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_vivo_pill"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginStart="4dp"
+                      android:background="@drawable/vivo_pill_badge"
+                      android:paddingLeft="5dp"
+                      android:paddingRight="5dp"
+                      android:paddingTop="1dp"
+                      android:paddingBottom="1dp"
+                      android:singleLine="true"
+                      android:text="Vivo"
+                      android:textColor="#FFFFFF"
+                      android:textSize="10sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
-                      android:layout_width="8dp"
-                      android:layout_height="8dp"
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
                       android:layout_marginStart="4dp"
-                      android:layout_marginEnd="5dp"
+                      android:layout_marginEnd="4dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Status Dot" />
 
@@ -551,7 +602,7 @@ jobs:
                       android:layout_height="wrap_content"
                       android:singleLine="true"
                       android:text="0/100"
-                      android:textColor="#E2E8F0"
+                      android:textColor="#6EE7B7"
                       android:textSize="10sp"
                       android:textStyle="bold" />
               </LinearLayout>
@@ -673,7 +724,7 @@ jobs:
                           android:layout_marginStart="6dp"
                           android:singleLine="true"
                           android:text="00:00 / 00:00"
-                          android:textColor="#94A3B8"
+                          android:textColor="#00F0FF"
                           android:textSize="10sp"
                           android:textStyle="bold" />
                   </LinearLayout>
@@ -686,7 +737,7 @@ jobs:
                       android:fontFamily="serif"
                       android:singleLine="true"
                       android:text="Developer: Vivek Kushwaha"
-                      android:textColor="#7DD3FC"
+                      android:textColor="#6EE7B7"
                       android:textSize="11sp"
                       android:textStyle="italic|bold" />
 
@@ -811,7 +862,7 @@ jobs:
                           android:fontFamily="serif"
                           android:singleLine="true"
                           android:text="Developer: Vivek Kushwaha"
-                          android:textColor="#7DD3FC"
+                          android:textColor="#6EE7B7"
                           android:textSize="11sp"
                           android:textStyle="italic|bold" />
 
@@ -822,7 +873,7 @@ jobs:
                           android:layout_marginTop="3dp"
                           android:singleLine="true"
                           android:text="00:00 / 00:00"
-                          android:textColor="#94A3B8"
+                          android:textColor="#00F0FF"
                           android:textSize="11sp"
                           android:textStyle="bold" />
                   </LinearLayout>
@@ -933,7 +984,7 @@ jobs:
                   android:paddingLeft="8dp"
                   android:paddingRight="8dp"
                   android:text="Save"
-                  android:textColor="#7DD3FC"
+                  android:textColor="#00F0FF"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
@@ -947,7 +998,7 @@ jobs:
                   android:paddingLeft="7dp"
                   android:paddingRight="7dp"
                   android:text="+PL"
-                  android:textColor="#86EFAC"
+                  android:textColor="#6EE7B7"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
@@ -996,7 +1047,7 @@ jobs:
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
-                          android:text="VFy Queue (0/100)"
+                          android:text="VFY Queue (0/100)"
                           android:textColor="#FFFFFF"
                           android:textSize="14sp"
                           android:textStyle="bold" />
@@ -1025,7 +1076,7 @@ jobs:
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="Saved"
-                          android:textColor="#7DD3FC"
+                          android:textColor="#00F0FF"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
@@ -1039,7 +1090,7 @@ jobs:
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="+New PL"
-                          android:textColor="#86EFAC"
+                          android:textColor="#6EE7B7"
                           android:textSize="10sp"
                           android:textStyle="bold" />
                   </LinearLayout>
@@ -1051,7 +1102,7 @@ jobs:
                       android:layout_marginTop="2dp"
                       android:fontFamily="serif"
                       android:text="Developer: Vivek Kushwaha"
-                      android:textColor="#7DD3FC"
+                      android:textColor="#6EE7B7"
                       android:textSize="11sp"
                       android:textStyle="italic|bold" />
 
@@ -1079,7 +1130,7 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="245dp"
                       android:layout_marginTop="8dp"
-                      android:divider="#1E293B"
+                      android:divider="#262B36"
                       android:dividerHeight="1dp" />
 
               </LinearLayout>
@@ -1282,6 +1333,8 @@ jobs:
               private static WeakReference<WebView> webViewRef = new WeakReference<>(null);
               private static final Handler uiHandler = new Handler(Looper.getMainLooper());
               private final WeakReference<Context> ctxRef;
+              private static String lastSyncSig = "";
+              private static long lastSyncAt = 0L;
 
               public VidofyWebBridge(Context ctx, WebView wv) {
                   this.ctxRef = new WeakReference<>(ctx.getApplicationContext());
@@ -1289,7 +1342,9 @@ jobs:
               }
 
               public static void bindWebView(WebView wv) {
-                  webViewRef = new WeakReference<>(wv);
+                  if (wv != null) {
+                      webViewRef = new WeakReference<>(wv);
+                  }
               }
 
               @JavascriptInterface
@@ -1297,11 +1352,23 @@ jobs:
                                          boolean isPlaying, int currentMs, int durationMs) {
                   Context ctx = ctxRef.get();
                   if (ctx == null) return;
+
+                  String safeTitle = title == null ? "Vidofy Track" : title;
+                  String safePoster = posterUrl == null ? "" : posterUrl;
+                  int secBucket = Math.max(0, currentMs) / 2000;
+                  String sig = safeTitle + "|" + isPlaying + "|" + secBucket + "|" + safePoster;
+                  long now = System.currentTimeMillis();
+                  if (sig.equals(lastSyncSig) && (now - lastSyncAt) < 1800L) {
+                      return;
+                  }
+                  lastSyncSig = sig;
+                  lastSyncAt = now;
+
                   Intent svc = new Intent(ctx, ProSongService.class);
                   svc.setAction(ProSongService.ACTION_WEB_MEDIA_SYNC);
-                  svc.putExtra("title", title == null ? "Vidofy Track" : title);
+                  svc.putExtra("title", safeTitle);
                   svc.putExtra("artist", artist == null ? "" : artist);
-                  svc.putExtra("posterUrl", posterUrl == null ? "" : posterUrl);
+                  svc.putExtra("posterUrl", safePoster);
                   svc.putExtra("isPlaying", isPlaying);
                   svc.putExtra("currentMs", Math.max(0, currentMs));
                   svc.putExtra("durationMs", Math.max(0, durationMs));
@@ -1322,18 +1389,17 @@ jobs:
                   String js = String.join("\\n",
                           "(function(){",
                           "var c='" + safeCmd + "';",
-                          "var mediaList=Array.from(document.querySelectorAll('audio,video'));",
+                          "var mediaList=document.querySelectorAll('audio,video');",
                           "var el=null;",
                           "for(var i=0;i<mediaList.length;i++){if(!mediaList[i].paused||mediaList[i].currentTime>0){el=mediaList[i];break;}}",
                           "if(!el&&mediaList.length>0){el=mediaList[0];}",
-                          "var frames=Array.from(document.querySelectorAll('iframe'));",
-                          "for(var f=0;f<frames.length;f++){try{frames[f].contentWindow.postMessage({type:'VFY_MEDIA_CMD',cmd:c},'*');}catch(e){}}",
-                          "if(!el)return;",
-                          "if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}",
-                          "else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}",
-                          "else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}",
-                          "else if(c==='NEXT'){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}",
-                          "else if(c==='PREV'){el.currentTime=Math.max(0,(el.currentTime||0)-15);}",
+                          "if(el){",
+                          "  if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}",
+                          "  else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}",
+                          "  else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}",
+                          "  else if(c==='NEXT'){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}",
+                          "  else if(c==='PREV'){el.currentTime=Math.max(0,(el.currentTime||0)-15);}",
+                          "}",
                           "})();"
                   );
 
@@ -1350,25 +1416,30 @@ jobs:
                           "(function(){",
                           "if(window.__vfyBridgeInstalled)return;",
                           "window.__vfyBridgeInstalled=true;",
+                          "var cachedPoster='';",
+                          "var lastScan=0;",
                           "function pickPoster(el){",
                           "  if(el&&el.dataset&&el.dataset.poster)return el.dataset.poster;",
                           "  if(el&&el.poster)return el.poster;",
-                          "  var imgs=Array.from(document.querySelectorAll('img'));",
-                          "  for(var i=0;i<imgs.length;i++){",
-                          "    var s=imgs[i].currentSrc||imgs[i].src||'';",
-                          "    if(s&&s.indexOf('data:image')!==0&&imgs[i].width>=48&&imgs[i].height>=48)return s;",
-                          "  }",
                           "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.artwork&&navigator.mediaSession.metadata.artwork.length>0){",
                           "    return navigator.mediaSession.metadata.artwork[navigator.mediaSession.metadata.artwork.length-1].src||'';",
                           "  }",
-                          "  return '';",
+                          "  var now=Date.now();",
+                          "  if(cachedPoster && (now-lastScan)<8000)return cachedPoster;",
+                          "  lastScan=now;",
+                          "  var imgs=document.querySelectorAll('img');",
+                          "  for(var i=0;i<imgs.length;i++){",
+                          "    var s=imgs[i].currentSrc||imgs[i].src||'';",
+                          "    if(s&&s.indexOf('data:image')!==0&&imgs[i].width>=48&&imgs[i].height>=48){cachedPoster=s;return s;}",
+                          "  }",
+                          "  return cachedPoster;",
                           "}",
                           "function pickTitle(el){",
                           "  if(navigator.mediaSession&&navigator.mediaSession.metadata&&navigator.mediaSession.metadata.title){",
                           "    return navigator.mediaSession.metadata.title;",
                           "  }",
                           "  if(el&&el.dataset&&el.dataset.title)return el.dataset.title;",
-                          "  var active=document.querySelector('[data-playing=\\'true\\'],.playing,.active-track,.now-playing,.track-title,.song-title,h1,h2');",
+                          "  var active=document.querySelector('[data-playing=\\'true\\'],.playing,.active-track,.now-playing,.track-title,.song-title');",
                           "  if(active&&active.textContent&&active.textContent.trim().length>0){",
                           "    return active.textContent.trim().slice(0,80);",
                           "  }",
@@ -1376,7 +1447,7 @@ jobs:
                           "}",
                           "function reportNow(){",
                           "  if(!window.VidofyBridge||!window.VidofyBridge.syncMediaState)return;",
-                          "  var list=Array.from(document.querySelectorAll('audio,video'));",
+                          "  var list=document.querySelectorAll('audio,video');",
                           "  var target=null;",
                           "  for(var i=0;i<list.length;i++){if(!list[i].paused){target=list[i];break;}}",
                           "  if(!target){for(var j=0;j<list.length;j++){if(list[j].currentTime>0){target=list[j];break;}}}",
@@ -1389,10 +1460,9 @@ jobs:
                           "  var poster=pickPoster(target);",
                           "  try{window.VidofyBridge.syncMediaState(title,'',poster,playing,curMs,durMs);}catch(e){}",
                           "}",
-                          "setInterval(reportNow,800);",
+                          "setInterval(reportNow,2200);",
                           "document.addEventListener('play',reportNow,true);",
                           "document.addEventListener('pause',reportNow,true);",
-                          "document.addEventListener('timeupdate',reportNow,true);",
                           "})();"
                   );
               }
@@ -1490,7 +1560,7 @@ jobs:
                           String a = obj.optString("artist", "");
                           labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
                       }
-                      headerTv.setText("VFy Queue (" + currentItems.size() + "/100)");
+                      headerTv.setText("VFY Queue (" + currentItems.size() + "/100)");
                   } else if (mode == Mode.SAVED_ALL) {
                       btnTabQueue.setBackgroundResource(R.drawable.notif_btn_bg);
                       btnTabSaved.setBackgroundResource(R.drawable.notif_btn_play_bg);
@@ -1543,7 +1613,7 @@ jobs:
                       @Override
                       public View getDropDownView(int position, View convertView, ViewGroup parent) {
                           View view = super.getDropDownView(position, convertView, parent);
-                          view.setBackgroundColor(Color.parseColor("#050811"));
+                          view.setBackgroundColor(Color.parseColor("#14161A"));
                           if (view instanceof TextView) {
                               TextView tv = (TextView) view;
                               tv.setTextColor(Color.WHITE);
@@ -1623,8 +1693,8 @@ jobs:
 
                       boolean hasSong = !currentItems.isEmpty() && position < currentItems.size();
                       boolean isCurrentQueueSong = (mode == Mode.QUEUE && position == ProSongService.getCurrentIndex());
-                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#22C55E") : Color.parseColor("#E2E8F0"));
-                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#111A2E") : Color.TRANSPARENT);
+                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#34D399") : Color.parseColor("#E2E8F0"));
+                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#1B222C") : Color.TRANSPARENT);
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
@@ -2328,7 +2398,7 @@ jobs:
                                       ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
                           }
                           pushNotification();
-                          mainHandler.postDelayed(this, 750L);
+                          mainHandler.postDelayed(this, 1200L);
                       } else if (!webSourceActive) {
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
@@ -2374,7 +2444,7 @@ jobs:
                   Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
                   stroke.setStyle(Paint.Style.STROKE);
                   stroke.setStrokeWidth(3f);
-                  stroke.setColor(0xFF60A5FA);
+                  stroke.setColor(0xFF00F0FF);
                   canvas.drawRoundRect(rect, 38f, 38f, stroke);
                   return rounded;
               }
