@@ -1,4 +1,4 @@
-name: Build Vidofy Glossy Widget & LockScreen Round Poster APK
+name: Build Vidofy LockScreen Notification Fix APK
 
 on:
   push:
@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Glossy VFy Widget + LockScreen Round Rotating Poster Notification
+      - name: Inject LockScreen Notification Fix + Glossy Widget + Local & Online Songs
         run: |
           python3 - << 'PY'
           import os
@@ -372,7 +372,7 @@ jobs:
                       android:id="@+id/tv_queue_header"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:text="VFy Original Queue (0/100)"
+                      android:text="VFy Queue (0/100)"
                       android:textColor="#FFFFFF"
                       android:textSize="15sp"
                       android:textStyle="bold" />
@@ -394,7 +394,7 @@ jobs:
                       android:layout_marginTop="4dp"
                       android:ellipsize="end"
                       android:maxLines="1"
-                      android:text="Tap dropdown or song to play"
+                      android:text="Local phone songs + original songs"
                       android:textColor="#94A3B8"
                       android:textSize="12sp" />
 
@@ -455,7 +455,7 @@ jobs:
                   Spinner dropdown = findViewById(R.id.sp_song_dropdown);
                   ListView listView = findViewById(R.id.lv_song_queue);
 
-                  header.setText("VFy Original Queue (" + total + "/100)");
+                  header.setText("VFy Queue (" + total + "/100)");
                   dev.setText("Developer: Vivek Masona");
                   now.setText("Now: " + ProSongService.getCurrentSongName());
 
@@ -575,12 +575,12 @@ jobs:
           import android.speech.RecognizerIntent;
           import android.speech.SpeechRecognizer;
           import java.util.ArrayList;
+          import java.util.List;
           import java.util.Locale;
 
           public class MicTriggerActivity extends Activity {
 
-              private static final int REQ_MIC = 901;
-              private static final int REQ_NOTIF = 902;
+              private static final int REQ_PERMS = 905;
               private SpeechRecognizer sr;
 
               @Override
@@ -588,37 +588,67 @@ jobs:
                   super.onCreate(savedInstanceState);
                   ProSongWidgetProvider.pushMicGreen(this, true);
 
-                  if (Build.VERSION.SDK_INT >= 33 &&
-                          checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                  List<String> needed = new ArrayList<>();
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                          needed.add(Manifest.permission.POST_NOTIFICATIONS);
+                      }
+                      if (checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                          needed.add(Manifest.permission.READ_MEDIA_AUDIO);
+                      }
+                  } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                          needed.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+                      }
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                          needed.add(Manifest.permission.RECORD_AUDIO);
+                      }
+                  }
+
+                  if (!needed.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      requestPermissions(needed.toArray(new String[0]), REQ_PERMS);
                       return;
                   }
 
-                  checkMicAndStart();
-              }
-
-              private void checkMicAndStart() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                          checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                      requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
-                  } else {
-                      beginListening();
-                  }
+                  startServiceLocalSyncAndListen();
               }
 
               @Override
               public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_NOTIF) {
-                      checkMicAndStart();
-                  } else if (requestCode == REQ_MIC) {
-                      if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                          beginListening();
+                  if (requestCode == REQ_PERMS) {
+                      boolean micGranted = true;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          micGranted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                      }
+                      if (micGranted) {
+                          startServiceLocalSyncAndListen();
                       } else {
+                          triggerLocalSyncOnly();
                           ProSongWidgetProvider.pushMicGreen(this, false);
                           finish();
                       }
                   }
+              }
+
+              private void triggerLocalSyncOnly() {
+                  Intent svc = new Intent(this, ProSongService.class);
+                  svc.setAction(ProSongService.ACTION_SYNC_LOCAL);
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(svc);
+                      } else {
+                          startService(svc);
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void startServiceLocalSyncAndListen() {
+                  triggerLocalSyncOnly();
+                  beginListening();
               }
 
               private void beginListening() {
@@ -891,14 +921,19 @@ jobs:
           write(os.path.join(pkg_dir, "ProSongService.java"), """
           package com.vidofy.widgetplay;
 
+          import android.Manifest;
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
           import android.app.PendingIntent;
           import android.app.Service;
+          import android.content.ContentResolver;
+          import android.content.ContentUris;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.pm.PackageManager;
           import android.content.pm.ServiceInfo;
+          import android.database.Cursor;
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
           import android.graphics.BitmapShader;
@@ -908,11 +943,13 @@ jobs:
           import android.graphics.Shader;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
+          import android.net.Uri;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
           import android.os.Looper;
           import android.os.PowerManager;
+          import android.provider.MediaStore;
           import androidx.core.app.NotificationCompat;
           import androidx.core.app.NotificationManagerCompat;
           import org.json.JSONArray;
@@ -936,9 +973,10 @@ jobs:
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
               public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
+              public static final String ACTION_SYNC_LOCAL = "com.vidofy.widgetplay.SYNC_LOCAL";
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_lockscreen_round_ch_v4";
+              private static final String CH_ID = "vidofy_lockscreen_visible_ch_v6";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -951,14 +989,16 @@ jobs:
               private static class Track {
                   final String title;
                   final String artist;
-                  final String url;
+                  final String streamOrUri;
                   final String posterUrl;
+                  final boolean isLocal;
 
-                  Track(String title, String artist, String url, String posterUrl) {
+                  Track(String title, String artist, String streamOrUri, String posterUrl, boolean isLocal) {
                       this.title = title;
                       this.artist = artist;
-                      this.url = url;
+                      this.streamOrUri = streamOrUri;
                       this.posterUrl = posterUrl;
+                      this.isLocal = isLocal;
                   }
               }
 
@@ -983,7 +1023,8 @@ jobs:
                   List<String> out = new ArrayList<>();
                   for (int i = 0; i < SHARED_QUEUE.size(); i++) {
                       Track t = SHARED_QUEUE.get(i);
-                      out.add((i + 1) + ". " + t.title + " • " + t.artist);
+                      String tag = t.isLocal ? "[Phone] " : "";
+                      out.add((i + 1) + ". " + tag + t.title + " • " + t.artist);
                   }
                   return out;
               }
@@ -998,7 +1039,7 @@ jobs:
               private PowerManager.WakeLock wakeLock;
               private boolean isPlaying = false;
               private boolean isPrepared = false;
-              private String currentArtistName = "Original Song";
+              private String currentArtistName = "Local & Original Queue";
               private int searchToken = 0;
               private int borderFrame = 0;
               private float spinAngle = 0f;
@@ -1015,7 +1056,7 @@ jobs:
                           enterForeground(
                                   SHARED_SONG_NAME,
                                   currentArtistName,
-                                  isPlaying ? "Playing" : "Paused",
+                                  "Playing",
                                   spinning
                           );
                           mainHandler.postDelayed(this, 260L);
@@ -1092,7 +1133,7 @@ jobs:
               public void onCreate() {
                   super.onCreate();
                   createChannel();
-                  enterForeground("VFy", "Ready", "Developer: " + DEV_NAME, null);
+                  enterForeground("VFy", "Local & Online Ready", "Active", null);
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -1106,14 +1147,83 @@ jobs:
                           .setUsage(AudioAttributes.USAGE_MEDIA)
                           .build());
                   mp.setOnCompletionListener(p -> playSequentialNextTrack());
+
+                  netPool.execute(() -> {
+                      loadLocalPhoneSongsIntoQueue(MAX_SONGS);
+                      mainHandler.post(() -> ProSongWidgetProvider.pushState(
+                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame));
+                  });
+              }
+
+              private boolean hasAudioReadPermission() {
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      return checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED;
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      return checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+                  }
+                  return true;
+              }
+
+              private synchronized void loadLocalPhoneSongsIntoQueue(int limit) {
+                  if (!hasAudioReadPermission()) return;
+                  try {
+                      ContentResolver cr = getContentResolver();
+                      Uri collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                      String[] proj = new String[]{
+                              MediaStore.Audio.Media._ID,
+                              MediaStore.Audio.Media.TITLE,
+                              MediaStore.Audio.Media.ARTIST,
+                              MediaStore.Audio.Media.DISPLAY_NAME
+                      };
+                      String sel = MediaStore.Audio.Media.IS_MUSIC + " != 0";
+                      String sort = MediaStore.Audio.Media.DATE_ADDED + " DESC";
+
+                      Cursor cursor = cr.query(collection, proj, sel, null, sort);
+                      if (cursor != null) {
+                          int idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+                          int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+                          int artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
+                          int dispCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME);
+
+                          while (cursor.moveToNext() && SHARED_QUEUE.size() < limit) {
+                              long id = cursor.getLong(idCol);
+                              String title = cursor.getString(titleCol);
+                              String artist = cursor.getString(artistCol);
+                              String disp = cursor.getString(dispCol);
+
+                              if (title == null || title.trim().isEmpty()) {
+                                  title = disp != null ? disp.replaceFirst("\\.[^.]+$", "") : "Local Song";
+                              }
+                              title = title.trim();
+                              if (artist == null || artist.trim().isEmpty() || "<unknown>".equalsIgnoreCase(artist.trim())) {
+                                  artist = "Phone Storage";
+                              } else {
+                                  artist = artist.trim();
+                              }
+
+                              Uri contentUri = ContentUris.withAppendedId(collection, id);
+                              String norm = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+                              String key = "local_" + (!norm.isEmpty() ? norm : id);
+
+                              if (!seenKeys.contains(key)) {
+                                  seenKeys.add(key);
+                                  SHARED_QUEUE.add(new Track(title, artist, contentUri.toString(), "", true));
+                              }
+                          }
+                          cursor.close();
+                      }
+                  } catch (Exception ignored) {
+                  }
               }
 
               private void createChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationChannel ch = new NotificationChannel(
-                              CH_ID, "VFy LockScreen Player", NotificationManager.IMPORTANCE_HIGH);
-                      ch.setDescription("Lock screen & notification playback with rotating poster");
+                              CH_ID, "VFy Lock Screen Playback", NotificationManager.IMPORTANCE_HIGH);
+                      ch.setDescription("Lock screen media card with rotating poster and developer credit");
                       ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                      ch.setShowBadge(true);
                       NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
@@ -1136,29 +1246,30 @@ jobs:
                   try {
                       createChannel();
                       String devLine = "Developer: " + DEV_NAME;
-                      String summaryText = (artistLine != null && !artistLine.isEmpty() ? artistLine : "VFy")
-                              + "  •  " + (stateLine != null && !stateLine.isEmpty() ? stateLine : "Active");
+                      String songInfoLine = (artistLine != null && !artistLine.isEmpty() ? artistLine : "VFy")
+                              + " • " + (stateLine != null && !stateLine.isEmpty() ? stateLine : "Active");
+                      String fullBody = songInfoLine + "\n" + devLine;
 
                       PendingIntent playPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_PLAY_PAUSE, 911);
                       PendingIntent nextPi = makeServiceActionPendingIntent(ProSongWidgetProvider.ACTION_NEXT, 912);
 
-                      NotificationCompat.InboxStyle stylishLines = new NotificationCompat.InboxStyle()
+                      NotificationCompat.BigTextStyle bigText = new NotificationCompat.BigTextStyle()
                               .setBigContentTitle(title)
-                              .addLine(summaryText)
-                              .addLine(devLine)
+                              .bigText(fullBody)
                               .setSummaryText(devLine);
 
                       NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
                               .setContentTitle(title)
-                              .setContentText(summaryText)
+                              .setContentText(songInfoLine)
                               .setSubText(devLine)
                               .setSmallIcon(android.R.drawable.ic_media_play)
-                              .setPriority(NotificationCompat.PRIORITY_HIGH)
+                              .setPriority(NotificationCompat.PRIORITY_MAX)
                               .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                               .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+                              .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                               .setOnlyAlertOnce(true)
                               .setOngoing(true)
-                              .setStyle(stylishLines)
+                              .setStyle(bigText)
                               .addAction(
                                       isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                                       isPlaying ? "Pause" : "Play",
@@ -1171,12 +1282,19 @@ jobs:
                       }
 
                       Notification n = builder.build();
+                      n.visibility = Notification.VISIBILITY_PUBLIC;
+
                       if (Build.VERSION.SDK_INT >= 34) {
                           startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                       } else {
                           startForeground(NOTIF_ID, n);
                       }
 
+                      try {
+                          NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                          if (nm != null) nm.notify(NOTIF_ID, n);
+                      } catch (Exception ignored) {
+                      }
                       try {
                           NotificationManagerCompat.from(this).notify(NOTIF_ID, n);
                       } catch (SecurityException ignored) {
@@ -1245,7 +1363,13 @@ jobs:
                   );
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      if (ACTION_SEARCH_QUERY.equals(act)) {
+                      if (ACTION_SYNC_LOCAL.equals(act)) {
+                          netPool.execute(() -> {
+                              loadLocalPhoneSongsIntoQueue(MAX_SONGS);
+                              mainHandler.post(() -> ProSongWidgetProvider.pushState(
+                                      ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame));
+                          });
+                      } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           String q = intent.getStringExtra("query");
                           if (q != null && !q.trim().isEmpty()) {
                               buildRelatedOriginalQueue(q.trim());
@@ -1298,7 +1422,17 @@ jobs:
                           if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
                           playTrackAt(SHARED_INDEX);
                       } else {
-                          buildRelatedOriginalQueue("arijit singh");
+                          netPool.execute(() -> {
+                              loadLocalPhoneSongsIntoQueue(MAX_SONGS);
+                              mainHandler.post(() -> {
+                                  if (!SHARED_QUEUE.isEmpty()) {
+                                      SHARED_INDEX = 0;
+                                      playTrackAt(0);
+                                  } else {
+                                      buildRelatedOriginalQueue("arijit singh");
+                                  }
+                              });
+                          });
                       }
                   }
               }
@@ -1390,7 +1524,7 @@ jobs:
               private void buildRelatedOriginalQueue(String seedQuery) {
                   final int token = ++searchToken;
                   SHARED_SONG_NAME = seedQuery;
-                  enterForeground(SHARED_SONG_NAME, "Searching", "Loading queue", getRotatingRoundPoster(spinAngle));
+                  enterForeground(SHARED_SONG_NAME, "Syncing local & searching", "Loading queue", getRotatingRoundPoster(spinAngle));
 
                   netPool.execute(() -> {
                       if (token != searchToken) return;
@@ -1401,6 +1535,7 @@ jobs:
                       seenKeys.clear();
                       playedRandomIndices.clear();
 
+                      loadLocalPhoneSongsIntoQueue(MAX_SONGS);
                       fetchOriginalBatch(seedQuery, MAX_SONGS);
                       ProSongWidgetProvider.pushState(
                               ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
@@ -1420,7 +1555,7 @@ jobs:
                           stopBorderLoop();
                           ProSongWidgetProvider.pushState(
                                   ProSongService.this, false, false, 0, 0);
-                          enterForeground(seedQuery, "No original songs found", "Idle", getRotatingRoundPoster(spinAngle));
+                          enterForeground(seedQuery, "No songs found", "Idle", getRotatingRoundPoster(spinAngle));
                       }
                   });
               }
@@ -1525,7 +1660,7 @@ jobs:
                                       seenKeys.add(key);
                                       synchronized (ProSongService.class) {
                                           if (SHARED_QUEUE.size() < limit) {
-                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl));
+                                              SHARED_QUEUE.add(new Track(title, artist, audioUrl, posterUrl, false));
                                           }
                                       }
                                   }
@@ -1557,7 +1692,11 @@ jobs:
                           isPrepared = false;
                           acquireWake();
                           mp.reset();
-                          mp.setDataSource(track.url);
+                          if (track.isLocal) {
+                              mp.setDataSource(ProSongService.this, Uri.parse(track.streamOrUri));
+                          } else {
+                              mp.setDataSource(track.streamOrUri);
+                          }
                           mp.setOnPreparedListener(player -> {
                               isPrepared = true;
                               player.start();
@@ -1622,6 +1761,8 @@ jobs:
               '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
               '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
               '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+              '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
               '<uses-permission android:name="android.permission.WAKE_LOCK" />'
@@ -1674,5 +1815,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-glossy-lockscreen-round-poster-apk
+          name: vidofy-lockscreen-notif-fix-apk
           path: android/app/build/outputs/apk/debug/*.apk
