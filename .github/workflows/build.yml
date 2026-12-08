@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Pure Dark Widgets + Simple Clean Playlist & Recent + Bhojpuri Artist Filter
+      - name: Inject Pure Dark Widgets + Playlist Autoplay + Famous Singer & Year-Sorted Filter
         run: |
           python3 - << 'PY'
           import os
@@ -364,7 +364,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Pure Dark Drawables (Zero white, zero poster images)
+          # Pure Dark Drawables
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -556,7 +556,7 @@ jobs:
           </shape>
           """)
 
-          # Widget 1 Layout: Pure Dark Bar (No Brand Name, No Image)
+          # Widget 1 Layout: Pure Dark Bar
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -682,7 +682,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Pure Dark Round Widget (No Image)
+          # Widget 2 Layout: Pure Dark Round Widget
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -800,7 +800,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Notification Compact Layout (Kept intact)
+          # Notification Compact Layout
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -940,7 +940,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Notification Expanded Layout (Kept intact)
+          # Notification Expanded Layout
           write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1078,7 +1078,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Simple Clean List Row Layout
+          # Clean List Row Layout
           write(os.path.join(base, "res/layout/item_queue_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1263,7 +1263,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Simple & Clean Queue / Recent / Saved / Playlist Layout
+          # Clean Queue / Recent / Saved / Playlist Layout
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1391,7 +1391,7 @@ jobs:
 
           public class PlaylistStorage {
 
-              private static final String PREFS_NAME = "vidofy_local_json_store_v3";
+              private static final String PREFS_NAME = "vidofy_local_json_store_v4";
               private static final String KEY_SAVED_SONGS = "saved_songs_append_list";
               private static final String KEY_PLAYLISTS = "playlists_append_map";
               private static final String KEY_RECENT_SONGS = "recent_played_songs_list";
@@ -1516,7 +1516,6 @@ jobs:
                   prefs(ctx).edit().putString(KEY_RECENT_SONGS, updated.toString()).apply();
               }
 
-              // Always append at end so last-added song stays at the end
               public static void saveSongWithCategory(Context ctx, JSONObject songJson, String category) {
                   if (songJson == null) return;
                   String cat = (category == null || category.trim().isEmpty()) ? "Favorites" : category.trim();
@@ -1542,7 +1541,6 @@ jobs:
                   }
               }
 
-              // Always append at end so last-added song in playlist stays at the end
               public static void addSongToPlaylist(Context ctx, JSONObject songJson, String playlistName) {
                   if (songJson == null) return;
                   String pl = (playlistName == null || playlistName.trim().isEmpty()) ? "My Playlist" : playlistName.trim();
@@ -1871,7 +1869,8 @@ jobs:
                           JSONObject obj = qJson.get(i);
                           currentItems.add(obj);
                           String t = obj.optString("title", "Track");
-                          labels.add((i + 1) + ". " + t);
+                          int yr = obj.optInt("releaseYear", 0);
+                          labels.add((i + 1) + ". " + t + (yr > 0 ? " (" + yr + ")" : ""));
                       }
                       headerTv.setText("Queue (" + currentItems.size() + "/100)");
                   } else if (mode == Mode.RECENT) {
@@ -1955,7 +1954,7 @@ jobs:
                               return;
                           }
                           if (!currentItems.isEmpty() && position >= 0 && position < currentItems.size()) {
-                              playSongBelowCurrent(currentItems.get(position));
+                              onSongSelected(position);
                           }
                       }
 
@@ -1966,6 +1965,47 @@ jobs:
                   listView.setAdapter(new QueueRowAdapter(labels));
                   if (activeIdx >= 0 && activeIdx < labels.size()) {
                       listView.setSelection(activeIdx);
+                  }
+              }
+
+              private void onSongSelected(int position) {
+                  if (position < 0 || position >= currentItems.size()) return;
+                  JSONObject picked = currentItems.get(position);
+                  PlaylistStorage.recordRecentSong(this, picked);
+
+                  if (mode == Mode.PLAYLIST) {
+                      JSONArray arr = new JSONArray();
+                      for (JSONObject item : currentItems) {
+                          arr.put(item);
+                      }
+                      Intent svc = new Intent(this, ProSongService.class);
+                      svc.setAction(ProSongService.ACTION_PLAY_PLAYLIST);
+                      svc.putExtra("playlist_name", activePlaylist);
+                      svc.putExtra("playlist_json_array", arr.toString());
+                      svc.putExtra("start_index", position);
+                      startServiceCompat(svc);
+                  } else if (mode == Mode.QUEUE) {
+                      Intent svc = new Intent(this, ProSongService.class);
+                      svc.setAction(ProSongService.ACTION_PLAY_QUEUE_AT);
+                      svc.putExtra("index", position);
+                      startServiceCompat(svc);
+                  } else {
+                      Intent svc = new Intent(this, ProSongService.class);
+                      svc.setAction(ProSongService.ACTION_PLAY_JSON);
+                      svc.putExtra("song_json", picked.toString());
+                      startServiceCompat(svc);
+                  }
+                  finish();
+              }
+
+              private void startServiceCompat(Intent svc) {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(svc);
+                      } else {
+                          startService(svc);
+                      }
+                  } catch (Exception ignored) {
                   }
               }
 
@@ -2014,7 +2054,7 @@ jobs:
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
-                              playSongBelowCurrent(currentItems.get(position));
+                              onSongSelected(position);
                           }
                       });
 
@@ -2226,22 +2266,6 @@ jobs:
                           },
                           null
                   );
-              }
-
-              private void playSongBelowCurrent(JSONObject songJson) {
-                  PlaylistStorage.recordRecentSong(this, songJson);
-                  Intent svc = new Intent(this, ProSongService.class);
-                  svc.setAction(ProSongService.ACTION_PLAY_JSON);
-                  svc.putExtra("song_json", songJson.toString());
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          startForegroundService(svc);
-                      } else {
-                          startService(svc);
-                      }
-                  } catch (Exception ignored) {
-                  }
-                  finish();
               }
           }
           """)
@@ -2727,15 +2751,16 @@ jobs:
           public class ProSongService extends Service {
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
-              public static final String ACTION_PLAY_INDEX = "com.vidofy.widgetplay.PLAY_INDEX";
+              public static final String ACTION_PLAY_QUEUE_AT = "com.vidofy.widgetplay.PLAY_QUEUE_AT";
               public static final String ACTION_PLAY_JSON = "com.vidofy.widgetplay.PLAY_JSON";
+              public static final String ACTION_PLAY_PLAYLIST = "com.vidofy.widgetplay.PLAY_PLAYLIST";
               public static final String ACTION_SEEK_BACK = "com.vidofy.widgetplay.SEEK_BACK";
               public static final String ACTION_SEEK_FWD = "com.vidofy.widgetplay.SEEK_FWD";
               public static final String ACTION_WEB_MEDIA_SYNC = "com.vidofy.widgetplay.WEB_MEDIA_SYNC";
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v18";
+              private static final String CH_ID = "vidofy_original_popular_ch_v19";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -2746,23 +2771,32 @@ jobs:
                       "tribute", "fake", "copy", "impersonator"
               };
 
-              private static final String[] ALLOWED_BHOJPURI_ARTISTS = new String[]{
-                      "Pramod Premi Yadav",
+              private static final String[] FAMOUS_BHOJPURI_SINGERS = new String[]{
+                      "Pawan Singh",
                       "Khesari Lal Yadav",
+                      "Pramod Premi Yadav",
                       "Neelkamal Singh",
                       "Ankush Raja",
                       "Arvind Akela Kallu",
-                      "Pawan Singh"
+                      "Shilpi Raj"
               };
 
-              private static final String[] HINDI_SEED_ARTISTS = new String[]{
-                      "Yo Yo Honey Singh", "Badshah", "Neha Kakkar", "Mika Singh",
-                      "Arijit Singh", "Shreya Ghoshal", "Sonu Nigam", "Atif Aslam",
-                      "Jubin Nautiyal", "Sunidhi Chauhan", "Shaan", "Armaan Malik",
-                      "Vishal Mishra", "Darshan Raval"
+              private static final String[] FAMOUS_HINDI_SINGERS = new String[]{
+                      "Arijit Singh",
+                      "Shreya Ghoshal",
+                      "Neha Kakkar",
+                      "Badshah",
+                      "Yo Yo Honey Singh",
+                      "Jubin Nautiyal",
+                      "Sonu Nigam",
+                      "Sunidhi Chauhan",
+                      "Armaan Malik",
+                      "Vishal Mishra",
+                      "Darshan Raval",
+                      "Mika Singh"
               };
 
-              private static int getCurrentYear() {
+              private static int detectCurrentYear() {
                   int y = Calendar.getInstance().get(Calendar.YEAR);
                   return (y >= 2020 && y <= 2100) ? y : 2026;
               }
@@ -2827,24 +2861,30 @@ jobs:
 
                   @Override
                   public int compareTo(Track other) {
-                      int cmp = Double.compare(other.rankScore, this.rankScore);
-                      if (cmp != 0) return cmp;
+                      // 1. Current/latest year first in descending order
                       int yrCmp = Integer.compare(other.releaseYear, this.releaseYear);
                       if (yrCmp != 0) return yrCmp;
+                      // 2. Within same year, rankScore (famous singer boost + high views)
+                      int cmp = Double.compare(other.rankScore, this.rankScore);
+                      if (cmp != 0) return cmp;
+                      // 3. Direct plays/views descending
                       return Long.compare(other.plays, this.plays);
                   }
               }
 
               private static final List<Track> SHARED_QUEUE = new ArrayList<>();
               private static volatile int SHARED_INDEX = -1;
+
+              // Dedicated playlist playback queue so autoplay next stays inside the chosen playlist
+              private static final List<Track> PLAYLIST_QUEUE = new ArrayList<>();
+              private static volatile int PLAYLIST_INDEX = -1;
+              private static volatile boolean playlistModeActive = false;
+
               private static volatile String SHARED_SONG_NAME = "Vidofy";
               private static volatile Bitmap CURVED_POSTER = null;
 
-              public static synchronized int getQueueSize() {
-                  return SHARED_QUEUE.size();
-              }
-
               public static synchronized int getCurrentIndex() {
+                  if (playlistModeActive) return PLAYLIST_INDEX;
                   return SHARED_INDEX;
               }
 
@@ -2865,12 +2905,12 @@ jobs:
                   SHARED_QUEUE.remove(idx);
                   if (SHARED_QUEUE.isEmpty()) {
                       SHARED_INDEX = -1;
-                      SHARED_SONG_NAME = "Vidofy";
+                      if (!playlistModeActive) SHARED_SONG_NAME = "Vidofy";
                   } else if (idx < SHARED_INDEX) {
                       SHARED_INDEX = Math.max(0, SHARED_INDEX - 1);
                   } else if (idx == SHARED_INDEX) {
                       SHARED_INDEX = Math.min(SHARED_INDEX, SHARED_QUEUE.size() - 1);
-                      SHARED_SONG_NAME = SHARED_QUEUE.get(SHARED_INDEX).title;
+                      if (!playlistModeActive) SHARED_SONG_NAME = SHARED_QUEUE.get(SHARED_INDEX).title;
                   }
               }
 
@@ -2898,16 +2938,20 @@ jobs:
                           borderFrame = (borderFrame + 1) % 8;
                           if (!webSourceActive) {
                               ProSongWidgetProvider.pushState(
-                                      ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                                      ProSongService.this, true, false, getActiveCount(), borderFrame);
                           }
                           pushNotification();
                           mainHandler.postDelayed(this, 1200L);
                       } else if (!webSourceActive) {
                           ProSongWidgetProvider.pushState(
-                                  ProSongService.this, false, false, SHARED_QUEUE.size(), 0);
+                                  ProSongService.this, false, false, getActiveCount(), 0);
                       }
                   }
               };
+
+              private int getActiveCount() {
+                  return playlistModeActive ? PLAYLIST_QUEUE.size() : SHARED_QUEUE.size();
+              }
 
               private void startMediaLoop() {
                   mainHandler.removeCallbacks(mediaTicker);
@@ -2918,7 +2962,7 @@ jobs:
                   mainHandler.removeCallbacks(mediaTicker);
                   borderFrame = 0;
                   if (!webSourceActive) {
-                      ProSongWidgetProvider.pushState(this, isPlaying, false, SHARED_QUEUE.size(), 0);
+                      ProSongWidgetProvider.pushState(this, isPlaying, false, getActiveCount(), 0);
                   }
                   pushNotification();
               }
@@ -3233,7 +3277,7 @@ jobs:
                           lastWebPosterUrl = poster.trim();
                           fetchPosterAndUpdateNotif(lastWebPosterUrl);
                       } else {
-                          ProSongWidgetProvider.pushState(this, true, false, SHARED_QUEUE.size(), borderFrame);
+                          ProSongWidgetProvider.pushState(this, true, false, getActiveCount(), borderFrame);
                           pushNotification();
                       }
                       startMediaLoop();
@@ -3258,20 +3302,28 @@ jobs:
                           handleWebMediaSync(intent);
                       } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           webSourceActive = false;
+                          playlistModeActive = false;
                           String q = intent.getStringExtra("query");
                           if (q != null && !q.trim().isEmpty()) {
                               buildRelatedOriginalQueue(q.trim());
                           }
-                      } else if (ACTION_PLAY_INDEX.equals(act)) {
+                      } else if (ACTION_PLAY_PLAYLIST.equals(act)) {
                           webSourceActive = false;
+                          String arrStr = intent.getStringExtra("playlist_json_array");
+                          int startIdx = intent.getIntExtra("start_index", 0);
+                          playPlaylistSession(arrStr, startIdx);
+                      } else if (ACTION_PLAY_QUEUE_AT.equals(act)) {
+                          webSourceActive = false;
+                          playlistModeActive = false;
                           int idx = intent.getIntExtra("index", -1);
                           if (idx >= 0 && idx < SHARED_QUEUE.size()) {
                               SHARED_INDEX = idx;
                               playedRandomIndices.add(idx);
-                              playTrackAt(idx);
+                              playTrackAt(SHARED_QUEUE.get(idx));
                           }
                       } else if (ACTION_PLAY_JSON.equals(act)) {
                           webSourceActive = false;
+                          playlistModeActive = false;
                           String jsonStr = intent.getStringExtra("song_json");
                           if (jsonStr != null && !jsonStr.isEmpty()) {
                               insertAndPlayBelowCurrent(jsonStr);
@@ -3302,7 +3354,42 @@ jobs:
                   return START_STICKY;
               }
 
-              // Place selected song right below current song (SHARED_INDEX + 1) and play from there
+              private void playPlaylistSession(String arrStr, int startIdx) {
+                  try {
+                      JSONArray arr = new JSONArray(arrStr);
+                      List<Track> loaded = new ArrayList<>();
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject obj = arr.optJSONObject(i);
+                          if (obj == null) continue;
+                          String url = obj.optString("url", "").trim();
+                          if (url.isEmpty()) continue;
+                          String title = cleanHtml(obj.optString("title", obj.optString("name", "Playlist Track")));
+                          String artist = cleanHtml(obj.optString("artist", obj.optString("primaryArtists", "")));
+                          String posterUrl = obj.optString("posterUrl", obj.optString("image", "")).trim();
+                          int yr = obj.optInt("releaseYear", obj.optInt("year", detectCurrentYear()));
+                          long plays = obj.optLong("plays", 0L);
+                          String id = obj.optString("id", url);
+                          loaded.add(new Track(id, title, artist, url, posterUrl, yr, plays, 1000.0, obj.toString()));
+                      }
+                      if (loaded.isEmpty()) return;
+
+                      synchronized (ProSongService.class) {
+                          PLAYLIST_QUEUE.clear();
+                          PLAYLIST_QUEUE.addAll(loaded);
+                          playlistModeActive = true;
+                          PLAYLIST_INDEX = Math.max(0, Math.min(startIdx, PLAYLIST_QUEUE.size() - 1));
+                          playedRandomIndices.clear();
+                          playedRandomIndices.add(PLAYLIST_INDEX);
+                      }
+
+                      ProSongWidgetProvider.pushState(
+                              this, isPlaying, false, PLAYLIST_QUEUE.size(), borderFrame);
+                      playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              // Insert selected song right BELOW current song (SHARED_INDEX + 1) and play from there
               private void insertAndPlayBelowCurrent(String jsonStr) {
                   try {
                       JSONObject obj = new JSONObject(jsonStr);
@@ -3310,7 +3397,7 @@ jobs:
                       String artist = cleanHtml(obj.optString("artist", obj.optString("primaryArtists", "")));
                       String url = obj.optString("url", "").trim();
                       String posterUrl = obj.optString("posterUrl", obj.optString("image", "")).trim();
-                      int year = obj.optInt("releaseYear", obj.optInt("year", getCurrentYear()));
+                      int year = obj.optInt("releaseYear", obj.optInt("year", detectCurrentYear()));
                       long plays = obj.optLong("plays", 0L);
                       String id = obj.optString("id", title);
                       if (url.isEmpty()) return;
@@ -3356,7 +3443,7 @@ jobs:
 
                       ProSongWidgetProvider.pushState(
                               this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                      playTrackAt(targetIdx);
+                      playTrackAt(SHARED_QUEUE.get(targetIdx));
                   } catch (Exception ignored) {
                   }
               }
@@ -3383,7 +3470,7 @@ jobs:
                       releaseWake();
                       stopMediaLoop();
                   } else {
-                      if (isPrepared && SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
+                      if (isPrepared && getActiveCount() > 0) {
                           try {
                               acquireWake();
                               mp.start();
@@ -3393,70 +3480,91 @@ jobs:
                               return;
                           } catch (Exception ignored) {}
                       }
-                      if (!SHARED_QUEUE.isEmpty()) {
+                      if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
+                          if (PLAYLIST_INDEX < 0 || PLAYLIST_INDEX >= PLAYLIST_QUEUE.size()) PLAYLIST_INDEX = 0;
+                          playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
+                      } else if (!SHARED_QUEUE.isEmpty()) {
                           if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
-                          playTrackAt(SHARED_INDEX);
+                          playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
                       } else {
-                          buildRelatedOriginalQueue("pawan singh bhojpuri song");
+                          buildRelatedOriginalQueue("bhojpuri song");
                       }
                   }
               }
 
               private void playSequentialNextTrack() {
+                  if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
+                      int pSize = PLAYLIST_QUEUE.size();
+                      PLAYLIST_INDEX = (PLAYLIST_INDEX + 1) % pSize;
+                      playedRandomIndices.add(PLAYLIST_INDEX);
+                      playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
+                      return;
+                  }
+
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
+                      buildRelatedOriginalQueue("bhojpuri song");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX + 1) % size;
                   playedRandomIndices.add(SHARED_INDEX);
-                  playTrackAt(SHARED_INDEX);
+                  playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
               }
 
               private void playRandomNextTrack() {
-                  int size = SHARED_QUEUE.size();
+                  List<Track> activeList = playlistModeActive ? PLAYLIST_QUEUE : SHARED_QUEUE;
+                  int curIdx = playlistModeActive ? PLAYLIST_INDEX : SHARED_INDEX;
+                  int size = activeList.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
+                      if (!playlistModeActive) buildRelatedOriginalQueue("bhojpuri song");
                       return;
                   }
                   if (size == 1) {
-                      SHARED_INDEX = 0;
-                      playTrackAt(0);
+                      if (playlistModeActive) PLAYLIST_INDEX = 0;
+                      else SHARED_INDEX = 0;
+                      playTrackAt(activeList.get(0));
                       return;
                   }
                   if (playedRandomIndices.size() >= size) {
                       playedRandomIndices.clear();
-                      if (SHARED_INDEX >= 0) {
-                          playedRandomIndices.add(SHARED_INDEX);
-                      }
+                      if (curIdx >= 0) playedRandomIndices.add(curIdx);
                   }
                   List<Integer> candidates = new ArrayList<>();
                   for (int i = 0; i < size; i++) {
-                      if (i != SHARED_INDEX && !playedRandomIndices.contains(i)) {
+                      if (i != curIdx && !playedRandomIndices.contains(i)) {
                           candidates.add(i);
                       }
                   }
                   if (candidates.isEmpty()) {
                       for (int i = 0; i < size; i++) {
-                          if (i != SHARED_INDEX) candidates.add(i);
+                          if (i != curIdx) candidates.add(i);
                       }
                   }
                   if (candidates.isEmpty()) return;
                   int nextIdx = candidates.get(random.nextInt(candidates.size()));
-                  SHARED_INDEX = nextIdx;
+                  if (playlistModeActive) PLAYLIST_INDEX = nextIdx;
+                  else SHARED_INDEX = nextIdx;
                   playedRandomIndices.add(nextIdx);
-                  playTrackAt(nextIdx);
+                  playTrackAt(activeList.get(nextIdx));
               }
 
               private void playPrevTrack() {
+                  if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
+                      int pSize = PLAYLIST_QUEUE.size();
+                      PLAYLIST_INDEX = (PLAYLIST_INDEX - 1 + pSize) % pSize;
+                      playedRandomIndices.add(PLAYLIST_INDEX);
+                      playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
+                      return;
+                  }
+
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
+                      buildRelatedOriginalQueue("bhojpuri song");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX - 1 + size) % size;
                   playedRandomIndices.add(SHARED_INDEX);
-                  playTrackAt(SHARED_INDEX);
+                  playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
               }
 
               private boolean hasBlockedTerm(String title, String artist, String extraText) {
@@ -3469,73 +3577,76 @@ jobs:
                   return false;
               }
 
-              private boolean isBhojpuriContext(String query, String title, String artist, String language) {
-                  String text = (query + " " + title + " " + artist + " " + language).toLowerCase(Locale.ROOT);
-                  return text.contains("bhojpuri") || text.contains("pramod") || text.contains("khesari")
-                          || text.contains("neelkamal") || text.contains("ankush") || text.contains("kallu")
-                          || text.contains("pawan singh");
+              private String normalizeQuery(String q) {
+                  return q.toLowerCase(Locale.ROOT)
+                          .replaceAll("\\b(song|songs|gana|gaana|video|audio|latest|new|hit|hits|top|bhojpuri|hindi)\\b", " ")
+                          .replaceAll("\\s+", " ")
+                          .trim();
               }
 
-              private String detectMatchedAllowedBhojpuriArtist(String text) {
-                  String lower = text.toLowerCase(Locale.ROOT);
-                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
-                      String alLower = allowed.toLowerCase(Locale.ROOT);
-                      String firstName = alLower.split("\\s+")[0];
-                      if (lower.contains(alLower) || (!firstName.isEmpty() && lower.contains(firstName))) {
-                          return allowed;
+              private boolean isGenericBhojpuriQuery(String q) {
+                  String low = q.toLowerCase(Locale.ROOT).trim();
+                  if (!low.contains("bhojpuri")) return false;
+                  String rem = normalizeQuery(low);
+                  return rem.isEmpty();
+              }
+
+              private boolean isGenericHindiQuery(String q) {
+                  String low = q.toLowerCase(Locale.ROOT).trim();
+                  if (!low.contains("hindi")) return false;
+                  String rem = normalizeQuery(low);
+                  return rem.isEmpty();
+              }
+
+              private String matchFamousSinger(String text, String[] singers) {
+                  String low = text.toLowerCase(Locale.ROOT);
+                  for (String s : singers) {
+                      String sLow = s.toLowerCase(Locale.ROOT);
+                      if (low.contains(sLow)) return s;
+                      String[] parts = sLow.split("\\s+");
+                      if (parts.length > 0 && parts[0].length() >= 4 && low.contains(parts[0])) {
+                          return s;
                       }
                   }
                   return null;
               }
 
-              private boolean passesBhojpuriArtistFilter(String query, String title, String artist, String extraMeta) {
-                  String combined = (title + " " + artist + " " + extraMeta).toLowerCase(Locale.ROOT);
-                  String matchedArtist = detectMatchedAllowedBhojpuriArtist(query + " " + combined);
+              private boolean isAllowedTrackForQuery(String rawQuery, String title, String artist, String lang, String album) {
+                  String combined = (title + " " + artist + " " + lang + " " + album).toLowerCase(Locale.ROOT);
+                  String strippedQuery = normalizeQuery(rawQuery);
 
-                  boolean queryTargetsSpecificArtist = false;
-                  String targetFirst = "";
-                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
-                      String fn = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
-                      if (query.toLowerCase(Locale.ROOT).contains(fn)) {
-                          queryTargetsSpecificArtist = true;
-                          targetFirst = fn;
-                          break;
-                      }
+                  // 1. Generic "bhojpuri song/gana" -> only famous Bhojpuri singers
+                  if (isGenericBhojpuriQuery(rawQuery)) {
+                      return matchFamousSinger(combined, FAMOUS_BHOJPURI_SINGERS) != null;
                   }
 
-                  if (matchedArtist == null && !queryTargetsSpecificArtist) {
-                      return false;
+                  // 2. Generic "hindi song/gana" -> only famous Hindi singers
+                  if (isGenericHindiQuery(rawQuery)) {
+                      return matchFamousSinger(combined, FAMOUS_HINDI_SINGERS) != null;
                   }
 
-                  if (queryTargetsSpecificArtist && !targetFirst.isEmpty() && !combined.contains(targetFirst)) {
-                      return false;
-                  }
-
-                  String stripped = combined;
-                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
-                      for (String part : allowed.toLowerCase(Locale.ROOT).split("\\s+")) {
-                          stripped = stripped.replace(part, " ");
-                      }
-                  }
-                  for (String hArtist : HINDI_SEED_ARTISTS) {
-                      for (String part : hArtist.toLowerCase(Locale.ROOT).split("\\s+")) {
-                          if (part.length() > 3) {
-                              stripped = stripped.replace(part, " ");
+                  // 3. Specific singer or song query -> match query terms cleanly in title/artist/album
+                  if (!strippedQuery.isEmpty()) {
+                      String[] tokens = strippedQuery.split("\\s+");
+                      int matchedTokens = 0;
+                      for (String tok : tokens) {
+                          if (tok.length() >= 2 && combined.contains(tok)) {
+                              matchedTokens++;
                           }
                       }
+                      if (tokens.length == 1 && matchedTokens == 0) {
+                          return false;
+                      }
+                      if (tokens.length >= 2 && matchedTokens == 0) {
+                          return false;
+                      }
                   }
 
-                  String[] suspiciousTokens = new String[]{
-                          "feat.", "ft.", "singer:", "voice:", "vocal:", "by "
-                  };
-                  for (String tok : suspiciousTokens) {
-                      int idx = stripped.indexOf(tok);
-                      if (idx >= 0) {
-                          String after = stripped.substring(idx + tok.length()).trim();
-                          if (after.length() > 2 && !after.startsWith("bhojpuri") && !after.startsWith("202")) {
-                              return false;
-                          }
-                      }
+                  // If query explicitly mentions a Bhojpuri singer, guard against fake singers
+                  String qBhoj = matchFamousSinger(rawQuery, FAMOUS_BHOJPURI_SINGERS);
+                  if (qBhoj != null) {
+                      String first = qBhoj.toLowerCase(Locale.ROOT).split("\\s+")[0];
+                      if (!combined.contains(first)) return false;
                   }
 
                   return true;
@@ -3555,9 +3666,9 @@ jobs:
                           }
                       }
                   }
-                  int curYear = getCurrentYear();
+                  int curYear = detectCurrentYear();
                   if (y < 1980 || y > curYear + 1) {
-                      return curYear - 4;
+                      return curYear - 3;
                   }
                   return y;
               }
@@ -3568,30 +3679,26 @@ jobs:
                   if (p <= 0) p = item.optLong("views", 0L);
                   if (p <= 0) p = item.optLong("streamCount", 0L);
                   if (p <= 0) {
-                      p = Math.max(5000L, 10000000L - (resultIndex * 220000L));
+                      p = Math.max(10000L, 12000000L - (resultIndex * 250000L));
                   }
                   return p;
               }
 
-              private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int year, long plays) {
-                  int curYear = getCurrentYear();
+              private double computeRankScore(String title, String artist, int resultIndex,
+                                              double seedWeight, int year, long plays) {
+                  int curYear = detectCurrentYear();
                   double playsLog = plays > 0 ? Math.log10((double) plays + 10.0) : 1.0;
-                  double viewsScore = playsLog * 65.0;
+                  double viewsScore = playsLog * 75.0;
 
-                  double latestBoost = 0.0;
-                  if (year >= curYear) {
-                      latestBoost = 220.0;
-                  } else if (year == curYear - 1) {
-                      latestBoost = 135.0;
-                  } else if (year == curYear - 2) {
-                      latestBoost = 65.0;
-                  } else {
-                      int ageGap = Math.max(3, curYear - year);
-                      latestBoost = -Math.min(160.0, ageGap * 16.0);
+                  double singerBoost = 0.0;
+                  if (matchFamousSinger(title + " " + artist, FAMOUS_BHOJPURI_SINGERS) != null
+                          || matchFamousSinger(title + " " + artist, FAMOUS_HINDI_SINGERS) != null) {
+                      singerBoost = 120.0;
                   }
 
-                  double orderBoost = Math.max(0.0, 18.0 - (resultIndex * 1.4));
-                  return seedWeight + viewsScore + latestBoost + orderBoost;
+                  double currentYearBoost = (year >= curYear) ? 150.0 : 0.0;
+                  double orderBoost = Math.max(0.0, 20.0 - (resultIndex * 1.5));
+                  return seedWeight + singerBoost + currentYearBoost + viewsScore + orderBoost;
               }
 
               private String extractPosterUrl(JSONObject item) {
@@ -3642,12 +3749,32 @@ jobs:
                       seenKeys.clear();
                       playedRandomIndices.clear();
 
-                      int curYear = getCurrentYear();
+                      int curYear = detectCurrentYear();
                       String cleanSeed = seedQuery.trim();
-                      boolean bhojpuriMode = isBhojpuriContext(cleanSeed, "", "", "");
 
-                      fetchOriginalBatch(cleanSeed + " " + curYear, 175.0, bhojpuriMode, cleanSeed);
-                      fetchOriginalBatch(cleanSeed, 130.0, bhojpuriMode, cleanSeed);
+                      if (isGenericBhojpuriQuery(cleanSeed)) {
+                          for (String singer : FAMOUS_BHOJPURI_SINGERS) {
+                              if (token != searchToken) return;
+                              fetchOriginalBatch(singer + " " + curYear, 180.0, cleanSeed);
+                          }
+                          for (String singer : FAMOUS_BHOJPURI_SINGERS) {
+                              if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
+                              fetchOriginalBatch(singer + " bhojpuri song", 130.0, cleanSeed);
+                          }
+                      } else if (isGenericHindiQuery(cleanSeed)) {
+                          for (String singer : FAMOUS_HINDI_SINGERS) {
+                              if (token != searchToken) return;
+                              fetchOriginalBatch(singer + " " + curYear, 180.0, cleanSeed);
+                          }
+                          for (String singer : FAMOUS_HINDI_SINGERS) {
+                              if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
+                              fetchOriginalBatch(singer + " hindi song", 130.0, cleanSeed);
+                          }
+                      } else {
+                          // Any singer/song spoken on Saavn: prioritize current year first, then general
+                          fetchOriginalBatch(cleanSeed + " " + curYear, 185.0, cleanSeed);
+                          fetchOriginalBatch(cleanSeed, 145.0, cleanSeed);
+                      }
 
                       synchronized (ProSongService.class) {
                           Collections.sort(SHARED_QUEUE);
@@ -3661,10 +3788,12 @@ jobs:
                                   ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                           mainHandler.post(() -> {
                               if (token == searchToken) {
-                                  playTrackAt(0);
+                                  playTrackAt(SHARED_QUEUE.get(0));
                               }
                           });
-                          expandQueueInBackground(cleanSeed, curYear, token, bhojpuriMode);
+                          if (!isGenericBhojpuriQuery(cleanSeed) && !isGenericHindiQuery(cleanSeed)) {
+                              expandRelatedInBackground(cleanSeed, curYear, token);
+                          }
                       } else if (token == searchToken) {
                           releaseWake();
                           stopMediaLoop();
@@ -3675,28 +3804,25 @@ jobs:
                   });
               }
 
-              private void expandQueueInBackground(String cleanSeed, int curYear, int token, boolean bhojpuriMode) {
-                  List<String> seeds = new ArrayList<>();
-                  if (bhojpuriMode) {
-                      seeds.add(cleanSeed + " latest bhojpuri " + curYear);
-                      seeds.add("bhojpuri song " + curYear);
-                      for (String singer : ALLOWED_BHOJPURI_ARTISTS) {
-                          seeds.add(singer + " bhojpuri song " + curYear);
-                          seeds.add(singer + " bhojpuri hit song");
-                      }
+              private void expandRelatedInBackground(String cleanSeed, int curYear, int token) {
+                  List<String> extraSeeds = new ArrayList<>();
+                  String matchedBhoj = matchFamousSinger(cleanSeed, FAMOUS_BHOJPURI_SINGERS);
+                  String matchedHindi = matchFamousSinger(cleanSeed, FAMOUS_HINDI_SINGERS);
+
+                  if (matchedBhoj != null) {
+                      extraSeeds.add(matchedBhoj + " hit song " + curYear);
+                      extraSeeds.add(matchedBhoj + " bhojpuri song");
+                  } else if (matchedHindi != null) {
+                      extraSeeds.add(matchedHindi + " hit song " + curYear);
+                      extraSeeds.add(matchedHindi + " song");
                   } else {
-                      seeds.add(cleanSeed + " song " + curYear);
-                      seeds.add("hindi song " + curYear);
-                      seeds.add("hindi hit song");
-                      for (String singer : HINDI_SEED_ARTISTS) {
-                          seeds.add(singer);
-                      }
+                      extraSeeds.add(cleanSeed + " top song");
+                      extraSeeds.add(cleanSeed + " hit song");
                   }
 
-                  for (int i = 0; i < seeds.size(); i++) {
+                  for (int i = 0; i < extraSeeds.size(); i++) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      double w = Math.max(45.0, 115.0 - (i * 3.0));
-                      fetchOriginalBatch(seeds.get(i), w, bhojpuriMode, cleanSeed);
+                      fetchOriginalBatch(extraSeeds.get(i), 110.0 - (i * 8.0), cleanSeed);
                       if (token == searchToken) {
                           synchronized (ProSongService.class) {
                               Collections.sort(SHARED_QUEUE);
@@ -3710,7 +3836,7 @@ jobs:
                   }
               }
 
-              private void fetchOriginalBatch(String query, double seedWeight, boolean bhojpuriMode, String filterQuery) {
+              private void fetchOriginalBatch(String query, double seedWeight, String filterQuery) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
@@ -3742,7 +3868,7 @@ jobs:
 
                                   String title = cleanHtml(item.optString("name", item.optString("title", "")));
                                   String artist = cleanHtml(item.optString("primaryArtists",
-                                          item.optString("artist", "Original Artist")));
+                                          item.optString("artist", "")));
                                   String lang = cleanHtml(item.optString("language", ""));
                                   String albumName = "";
                                   if (item.optJSONObject("album") != null) {
@@ -3750,13 +3876,11 @@ jobs:
                                   }
                                   if (title.isEmpty()) continue;
 
-                                  String extraMeta = lang + " " + albumName;
-                                  if (hasBlockedTerm(title, artist, extraMeta)) {
+                                  if (hasBlockedTerm(title, artist, lang + " " + albumName)) {
                                       continue;
                                   }
 
-                                  boolean isBhojTrack = bhojpuriMode || isBhojpuriContext(filterQuery, title, artist, lang);
-                                  if (isBhojTrack && !passesBhojpuriArtistFilter(filterQuery, title, artist, extraMeta)) {
+                                  if (!isAllowedTrackForQuery(filterQuery, title, artist, lang, albumName)) {
                                       continue;
                                   }
 
@@ -3776,7 +3900,7 @@ jobs:
                                   String posterUrl = extractPosterUrl(item);
                                   int year = extractYear(item);
                                   long plays = extractPlays(item, i);
-                                  double score = computeRankScore(item, i, seedWeight, year, plays);
+                                  double score = computeRankScore(title, artist, i, seedWeight, year, plays);
 
                                   String id = item.optString("id", audioUrl);
                                   String payload = buildTrackJsonPayload(
@@ -3802,15 +3926,14 @@ jobs:
                   }
               }
 
-              private void playTrackAt(int index) {
-                  if (index < 0 || index >= SHARED_QUEUE.size()) return;
+              private void playTrackAt(Track track) {
+                  if (track == null || track.url == null || track.url.isEmpty()) return;
                   webSourceActive = false;
-                  Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
                   PlaylistStorage.recordRecentSong(this, track.toJsonObject());
 
                   ProSongWidgetProvider.pushState(
-                          this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                          this, isPlaying, false, getActiveCount(), borderFrame);
                   fetchPosterAndUpdateNotif(track.posterUrl);
 
                   mainHandler.post(() -> {
@@ -3825,13 +3948,13 @@ jobs:
                               isPlaying = true;
                               startMediaLoop();
                               ProSongWidgetProvider.pushState(
-                                      ProSongService.this, true, false, SHARED_QUEUE.size(), borderFrame);
+                                      ProSongService.this, true, false, getActiveCount(), borderFrame);
                               fetchPosterAndUpdateNotif(track.posterUrl);
                           });
                           mp.setOnErrorListener((player, what, extra) -> {
                               isPlaying = false;
                               isPrepared = false;
-                              if (SHARED_QUEUE.size() > 1) {
+                              if (getActiveCount() > 1) {
                                   playSequentialNextTrack();
                               } else {
                                   releaseWake();
