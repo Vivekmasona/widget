@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Free-Draggable Golden Pill + Millions-of-Colors Eye Picker + Transparent Queue
+      - name: Inject Anywhere-Draggable Pill + Crown Color Sync + Bottom 50% Queue Sheet
         run: |
           python3 - << 'PY'
           import os
@@ -778,6 +778,15 @@ jobs:
           </shape>
           """)
 
+          write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B0D12" />
+              <corners android:topLeftRadius="22dp" android:topRightRadius="22dp" />
+              <stroke android:width="1.5dp" android:color="#FBBF24" />
+          </shape>
+          """)
+
           write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -1030,7 +1039,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Golden Pill Layout (Draggable Anywhere + Eye opens Millions-of-Colors Gradient Picker)
+          # Golden Pill Layout (Draggable from ANYWHERE on Widget + Crown Color Sync)
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1360,7 +1369,7 @@ jobs:
                       android:layout_marginTop="2dp"
                       android:fontFamily="serif"
                       android:singleLine="true"
-                      android:text="Developer: Vivek Kushwaha"
+                      android:text="Developer: Vivek Masona"
                       android:textColor="#FDE047"
                       android:textSize="11sp"
                       android:textStyle="italic|bold" />
@@ -1485,7 +1494,7 @@ jobs:
                           android:layout_marginTop="3dp"
                           android:fontFamily="serif"
                           android:singleLine="true"
-                          android:text="Developer: Vivek Kushwaha"
+                          android:text="Developer: Vivek Masona"
                           android:textColor="#FDE047"
                           android:textSize="11sp"
                           android:textStyle="italic|bold" />
@@ -1759,25 +1768,35 @@ jobs:
           </LinearLayout>
           """)
 
+          # Bottom 50% Sheet + Stylish Powered by Vidofy & Dev Vivek Masona (h2 & h6 hierarchy)
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/queue_outside_backdrop"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="@android:color/transparent">
+              android:background="#55000000">
 
               <LinearLayout
                   android:id="@+id/queue_card_container"
-                  android:layout_width="310dp"
-                  android:layout_height="wrap_content"
-                  android:layout_gravity="end|center_vertical"
-                  android:layout_marginEnd="60dp"
-                  android:background="@drawable/custom_popup_card"
+                  android:layout_width="match_parent"
+                  android:layout_height="400dp"
+                  android:layout_gravity="bottom"
+                  android:background="@drawable/bottom_sheet_50_bg"
                   android:clickable="true"
                   android:focusable="true"
                   android:orientation="vertical"
-                  android:padding="10dp">
+                  android:paddingLeft="14dp"
+                  android:paddingRight="14dp"
+                  android:paddingTop="10dp"
+                  android:paddingBottom="10dp">
+
+                  <View
+                      android:layout_width="40dp"
+                      android:layout_height="4dp"
+                      android:layout_gravity="center_horizontal"
+                      android:layout_marginBottom="8dp"
+                      android:background="#334155" />
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -1794,18 +1813,18 @@ jobs:
                           android:singleLine="true"
                           android:text="Queue 0"
                           android:textColor="#E2E8F0"
-                          android:textSize="12sp"
+                          android:textSize="13sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_tab_queue"
                           android:layout_width="wrap_content"
-                          android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="4dp"
                           android:background="@drawable/notif_btn_play_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Q"
                           android:textColor="#E2E8F0"
                           android:textSize="10sp"
@@ -1814,12 +1833,12 @@ jobs:
                       <Button
                           android:id="@+id/btn_tab_recent"
                           android:layout_width="wrap_content"
-                          android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="4dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Rec"
                           android:textColor="#34D399"
                           android:textSize="10sp"
@@ -1828,12 +1847,12 @@ jobs:
                       <Button
                           android:id="@+id/btn_tab_saved"
                           android:layout_width="wrap_content"
-                          android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="4dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Sav"
                           android:textColor="#00F0FF"
                           android:textSize="10sp"
@@ -1842,12 +1861,12 @@ jobs:
                       <Button
                           android:id="@+id/btn_new_playlist"
                           android:layout_width="wrap_content"
-                          android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="4dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="PL"
                           android:textColor="#FBBF24"
                           android:textSize="10sp"
@@ -1858,7 +1877,7 @@ jobs:
                       android:id="@+id/sp_song_dropdown"
                       android:layout_width="match_parent"
                       android:layout_height="36dp"
-                      android:layout_marginTop="6dp"
+                      android:layout_marginTop="7dp"
                       android:background="@drawable/vfy_logo_badge"
                       android:popupBackground="#0E1117"
                       android:padding="5dp" />
@@ -1866,10 +1885,52 @@ jobs:
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="230dp"
+                      android:layout_height="0dp"
+                      android:layout_weight="1"
                       android:layout_marginTop="6dp"
+                      android:layout_marginBottom="6dp"
                       android:divider="#1E2430"
                       android:dividerHeight="1dp" />
+
+                  <LinearLayout
+                      android:id="@+id/ll_vfy_footer"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:background="#121620"
+                      android:gravity="center"
+                      android:orientation="vertical"
+                      android:paddingTop="6dp"
+                      android:paddingBottom="6dp"
+                      android:paddingLeft="10dp"
+                      android:paddingRight="10dp">
+
+                      <!-- h2 scale heading -->
+                      <TextView
+                          android:id="@+id/tv_footer_powered_h2"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:fontFamily="sans-serif-black"
+                          android:letterSpacing="0.06"
+                          android:singleLine="true"
+                          android:text="Powered by Vidofy"
+                          android:textColor="#FBBF24"
+                          android:textSize="22sp"
+                          android:textStyle="bold" />
+
+                      <!-- h6 scale sub-heading -->
+                      <TextView
+                          android:id="@+id/tv_footer_dev_h6"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="1dp"
+                          android:fontFamily="serif"
+                          android:letterSpacing="0.08"
+                          android:singleLine="true"
+                          android:text="Dev Vivek Masona"
+                          android:textColor="#00F0FF"
+                          android:textSize="11sp"
+                          android:textStyle="italic|bold" />
+                  </LinearLayout>
 
               </LinearLayout>
           </FrameLayout>
@@ -2311,7 +2372,6 @@ jobs:
           }
           """)
 
-          # Millions-of-Colors 2D Saturation/Value + Hue Gradient Picker Views
           write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
           package com.vidofy.widgetplay;
 
@@ -2333,7 +2393,7 @@ jobs:
                   void onColor(int color);
               }
 
-              private float hue = 45f; // Default Gold (~#FBBF24)
+              private float hue = 45f;
               private float sat = 0.88f;
               private float val = 0.98f;
               private OnColorChanged listener;
@@ -2513,7 +2573,7 @@ jobs:
           }
           """)
 
-          # Free-Draggable Golden Pill Overlay Service + Eye Color Gradient Picker
+          # Anywhere-on-Pill Drag + Crown Color Sync + Eye Color Gradient Picker
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
@@ -2527,6 +2587,8 @@ jobs:
           import android.graphics.Paint;
           import android.graphics.Path;
           import android.graphics.PixelFormat;
+          import android.graphics.PorterDuff;
+          import android.graphics.PorterDuffColorFilter;
           import android.graphics.RectF;
           import android.graphics.Shader;
           import android.graphics.drawable.Drawable;
@@ -2550,7 +2612,7 @@ jobs:
 
           public class EdgeStickyOverlayService extends Service {
 
-              private static final String PREFS_NAME = "vidofy_overlay_prefs_v2";
+              private static final String PREFS_NAME = "vidofy_overlay_prefs_v3";
               private static final String KEY_X = "pill_x";
               private static final String KEY_Y = "pill_y";
               private static final String KEY_COLOR = "pill_accent_color";
@@ -2684,7 +2746,7 @@ jobs:
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       }
 
-                      setupFree2DDrag();
+                      setupAnywhere2DDragOnPill();
                       applyThemeColorToPill();
                       bindOverlayState();
                       windowManager.addView(overlayView, layoutParams);
@@ -2694,6 +2756,17 @@ jobs:
 
               private void applyThemeColorToPill() {
                   if (overlayView == null) return;
+
+                  ImageView crownIv = overlayView.findViewById(R.id.iv_e_crown);
+                  if (crownIv != null) {
+                      if (accentColor == DEFAULT_GOLD) {
+                          crownIv.clearColorFilter();
+                      } else {
+                          crownIv.setColorFilter(
+                                  new PorterDuffColorFilter(accentColor, PorterDuff.Mode.SRC_IN));
+                      }
+                  }
+
                   LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
                   if (col != null) {
                       col.setBackground(new CustomAccentPillDrawable(accentColor));
@@ -2748,18 +2821,39 @@ jobs:
                   return Color.rgb(r, g, b);
               }
 
-              // Free 2D dragging anywhere on screen so multitasking is never blocked
-              private void setupFree2DDrag() {
+              private void applyDragDelta(float rawX, float rawY, float startRawX, float startRawY,
+                                          int initParamX, int initParamY) {
                   if (overlayView == null || layoutParams == null || windowManager == null) return;
-                  View dragHandle = overlayView.findViewById(R.id.edge_drag_handle);
-                  View target = (dragHandle != null) ? dragHandle : overlayView;
+                  float dx = rawX - startRawX;
+                  float dy = rawY - startRawY;
+                  int screenW = getResources().getDisplayMetrics().widthPixels;
+                  int screenH = getResources().getDisplayMetrics().heightPixels;
+                  int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
+                  int maxY = Math.max(60, screenH / 2 - 140);
 
-                  target.setOnTouchListener(new View.OnTouchListener() {
+                  int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
+                  int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
+
+                  layoutParams.x = nextX;
+                  layoutParams.y = nextY;
+                  currentX = nextX;
+                  currentY = nextY;
+                  try {
+                      windowManager.updateViewLayout(overlayView, layoutParams);
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              // Allows dragging from ANYWHERE on the pill while preserving child button clicks on tap
+              private void setupAnywhere2DDragOnPill() {
+                  if (overlayView == null || layoutParams == null || windowManager == null) return;
+
+                  overlayView.setOnTouchListener(new View.OnTouchListener() {
                       private float startRawX = 0f;
                       private float startRawY = 0f;
                       private int initParamX = 0;
                       private int initParamY = 0;
-                      private boolean moved = false;
+                      private boolean dragging = false;
 
                       @Override
                       public boolean onTouch(View v, MotionEvent event) {
@@ -2769,41 +2863,31 @@ jobs:
                                   startRawY = event.getRawY();
                                   initParamX = layoutParams.x;
                                   initParamY = layoutParams.y;
-                                  moved = false;
-                                  return true;
+                                  dragging = false;
+                                  return false;
 
                               case MotionEvent.ACTION_MOVE:
                                   float dx = event.getRawX() - startRawX;
                                   float dy = event.getRawY() - startRawY;
-                                  if (Math.hypot(dx, dy) > 8f) {
-                                      moved = true;
+                                  if (!dragging && Math.hypot(dx, dy) > 8f) {
+                                      dragging = true;
+                                      overlayView.setPressed(false);
                                   }
-                                  int screenW = getResources().getDisplayMetrics().widthPixels;
-                                  int screenH = getResources().getDisplayMetrics().heightPixels;
-                                  int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
-                                  int maxY = Math.max(60, screenH / 2 - 140);
-
-                                  // Gravity.END means x increases toward left
-                                  int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
-                                  int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
-
-                                  layoutParams.x = nextX;
-                                  layoutParams.y = nextY;
-                                  currentX = nextX;
-                                  currentY = nextY;
-                                  try {
-                                      windowManager.updateViewLayout(overlayView, layoutParams);
-                                  } catch (Exception ignored) {
+                                  if (dragging) {
+                                      applyDragDelta(event.getRawX(), event.getRawY(),
+                                              startRawX, startRawY, initParamX, initParamY);
+                                      return true;
                                   }
-                                  return true;
+                                  return false;
 
                               case MotionEvent.ACTION_UP:
                               case MotionEvent.ACTION_CANCEL:
-                                  savePositionState();
-                                  if (!moved) {
-                                      sendServiceAction(ProSongWidgetProvider.ACTION_PLAY_PAUSE);
+                                  if (dragging) {
+                                      dragging = false;
+                                      savePositionState();
+                                      return true;
                                   }
-                                  return true;
+                                  return false;
 
                               default:
                                   return false;
@@ -3124,6 +3208,7 @@ jobs:
           import android.graphics.drawable.ColorDrawable;
           import android.os.Build;
           import android.os.Bundle;
+          import android.view.Gravity;
           import android.view.LayoutInflater;
           import android.view.View;
           import android.view.ViewGroup;
@@ -3134,6 +3219,7 @@ jobs:
           import android.widget.BaseAdapter;
           import android.widget.Button;
           import android.widget.EditText;
+          import android.widget.FrameLayout;
           import android.widget.ListView;
           import android.widget.Spinner;
           import android.widget.TextView;
@@ -3180,6 +3266,18 @@ jobs:
                       w.setNavigationBarColor(Color.TRANSPARENT);
                   }
                   setContentView(R.layout.activity_song_queue);
+
+                  View container = findViewById(R.id.queue_card_container);
+                  if (container != null) {
+                      int screenH = getResources().getDisplayMetrics().heightPixels;
+                      int halfHeight = Math.max(260, Math.round(screenH * 0.50f));
+                      FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                              ViewGroup.LayoutParams.MATCH_PARENT,
+                              halfHeight,
+                              Gravity.BOTTOM
+                      );
+                      container.setLayoutParams(lp);
+                  }
 
                   View outsideBackdrop = findViewById(R.id.queue_outside_backdrop);
                   if (outsideBackdrop != null) {
@@ -4222,7 +4320,7 @@ jobs:
               public static final String ACTION_WEB_MEDIA_SYNC = "com.vidofy.widgetplay.WEB_MEDIA_SYNC";
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String DEV_NAME = "Vivek Kushwaha";
+              private static final String DEV_NAME = "Vivek Masona";
               private static final String CH_ID = "vidofy_original_popular_ch_v21";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 120;
