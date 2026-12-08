@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Full-Widget Hold Drag + Gradient Mix (Crown/Eye/Pill/Notif) + Bottom 50% List
+      - name: Inject Stable Long-Press Anywhere 360 Drag + Gradient Mix + Bottom 50% List
         run: |
           python3 - << 'PY'
           import os
@@ -1030,7 +1030,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Golden Pill Layout (Hold anywhere to drag + Crown/Eye/Gradient Mix support)
+          # Golden Pill Layout
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1178,7 +1178,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Gradient Mix Color Picker Overlay Card (Primary + Gradient Mix)
+          # Gradient Mix Color Picker Overlay Card
           write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1212,7 +1212,7 @@ jobs:
                           android:layout_weight="1"
                           android:text="Gradient Mix (Crown + Eye + Notif)"
                           android:textColor="#FFFFFF"
-                          android:textSize="12sp"
+                          android:textSize="11sp"
                           android:textStyle="bold" />
 
                       <View
@@ -1229,7 +1229,7 @@ jobs:
                           android:singleLine="true"
                           android:text="#FBBF24"
                           android:textColor="#00F0FF"
-                          android:textSize="10sp"
+                          android:textSize="9sp"
                           android:textStyle="bold" />
                   </LinearLayout>
 
@@ -1330,169 +1330,35 @@ jobs:
           </FrameLayout>
           """)
 
-          # Notification Layouts
+          # Safe Notification Layouts (FrameLayout + ImageView background to prevent RemoteViews crash)
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/notif_root_box"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:background="@drawable/notif_card_bg"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
-              android:padding="10dp">
+              android:background="@drawable/notif_card_bg">
 
               <ImageView
-                  android:id="@+id/iv_curved_sq_poster"
-                  android:layout_width="64dp"
-                  android:layout_height="64dp"
-                  android:layout_marginEnd="10dp"
-                  android:contentDescription="Curved Song Poster"
-                  android:scaleType="centerCrop" />
-
-              <LinearLayout
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:orientation="vertical">
-
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal">
-
-                      <TextView
-                          android:id="@+id/tv_notif_title"
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:ellipsize="end"
-                          android:singleLine="true"
-                          android:text="Vidofy Track"
-                          android:textColor="#E2E8F0"
-                          android:textSize="14sp"
-                          android:textStyle="bold" />
-
-                      <TextView
-                          android:id="@+id/tv_notif_time"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
-                          android:singleLine="true"
-                          android:text="00:00 / 00:00"
-                          android:textColor="#00F0FF"
-                          android:textSize="10sp"
-                          android:textStyle="bold" />
-                  </LinearLayout>
-
-                  <TextView
-                      android:id="@+id/tv_notif_dev"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:fontFamily="serif"
-                      android:singleLine="true"
-                      android:text="Developer: Vivek Kushwaha"
-                      android:textColor="#FDE047"
-                      android:textSize="11sp"
-                      android:textStyle="italic|bold" />
-
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="28dp"
-                      android:layout_marginTop="6dp"
-                      android:gravity="center_vertical"
-                      android:orientation="horizontal">
-
-                      <Button
-                          android:id="@+id/btn_n_seek_back"
-                          android:layout_width="0dp"
-                          android:layout_height="26dp"
-                          android:layout_marginEnd="4dp"
-                          android:layout_weight="1"
-                          android:background="@drawable/notif_btn_bg"
-                          android:padding="0dp"
-                          android:text="-10s"
-                          android:textColor="#E2E8F0"
-                          android:textSize="10sp"
-                          android:textStyle="bold" />
-
-                      <ImageButton
-                          android:id="@+id/btn_n_prev"
-                          android:layout_width="0dp"
-                          android:layout_height="26dp"
-                          android:layout_marginEnd="4dp"
-                          android:layout_weight="1"
-                          android:background="@drawable/notif_btn_bg"
-                          android:contentDescription="Previous"
-                          android:padding="5dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_previous" />
-
-                      <ImageButton
-                          android:id="@+id/btn_n_play"
-                          android:layout_width="0dp"
-                          android:layout_height="28dp"
-                          android:layout_marginEnd="4dp"
-                          android:layout_weight="1.2"
-                          android:background="@drawable/notif_btn_play_bg"
-                          android:contentDescription="Play or Pause"
-                          android:padding="5dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_play" />
-
-                      <ImageButton
-                          android:id="@+id/btn_n_next"
-                          android:layout_width="0dp"
-                          android:layout_height="26dp"
-                          android:layout_marginEnd="4dp"
-                          android:layout_weight="1"
-                          android:background="@drawable/notif_btn_bg"
-                          android:contentDescription="Next"
-                          android:padding="5dp"
-                          android:scaleType="fitCenter"
-                          android:src="@android:drawable/ic_media_next" />
-
-                      <Button
-                          android:id="@+id/btn_n_seek_fwd"
-                          android:layout_width="0dp"
-                          android:layout_height="26dp"
-                          android:layout_weight="1"
-                          android:background="@drawable/notif_btn_bg"
-                          android:padding="0dp"
-                          android:text="+10s"
-                          android:textColor="#E2E8F0"
-                          android:textSize="10sp"
-                          android:textStyle="bold" />
-                  </LinearLayout>
-              </LinearLayout>
-
-          </LinearLayout>
-          """)
-
-          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/notif_big_root_box"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:background="@drawable/notif_card_bg"
-              android:orientation="vertical"
-              android:padding="12dp">
+                  android:id="@+id/iv_notif_bg_grad"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:contentDescription="Notification Gradient"
+                  android:scaleType="fitXY" />
 
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:gravity="center_vertical"
-                  android:orientation="horizontal">
+                  android:orientation="horizontal"
+                  android:padding="10dp">
 
                   <ImageView
-                      android:id="@+id/iv_big_curved_sq_poster"
-                      android:layout_width="76dp"
-                      android:layout_height="76dp"
-                      android:layout_marginEnd="12dp"
-                      android:contentDescription="Curved Square Song Poster"
+                      android:id="@+id/iv_curved_sq_poster"
+                      android:layout_width="64dp"
+                      android:layout_height="64dp"
+                      android:layout_marginEnd="10dp"
+                      android:contentDescription="Curved Song Poster"
                       android:scaleType="centerCrop" />
 
                   <LinearLayout
@@ -1501,22 +1367,41 @@ jobs:
                       android:layout_weight="1"
                       android:orientation="vertical">
 
-                      <TextView
-                          android:id="@+id/tv_big_title"
+                      <LinearLayout
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:ellipsize="end"
-                          android:maxLines="2"
-                          android:text="Vidofy Track"
-                          android:textColor="#E2E8F0"
-                          android:textSize="15sp"
-                          android:textStyle="bold" />
+                          android:gravity="center_vertical"
+                          android:orientation="horizontal">
+
+                          <TextView
+                              android:id="@+id/tv_notif_title"
+                              android:layout_width="0dp"
+                              android:layout_height="wrap_content"
+                              android:layout_weight="1"
+                              android:ellipsize="end"
+                              android:singleLine="true"
+                              android:text="Vidofy Track"
+                              android:textColor="#E2E8F0"
+                              android:textSize="14sp"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:id="@+id/tv_notif_time"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginStart="6dp"
+                              android:singleLine="true"
+                              android:text="00:00 / 00:00"
+                              android:textColor="#00F0FF"
+                              android:textSize="10sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
 
                       <TextView
-                          android:id="@+id/tv_big_dev"
+                          android:id="@+id/tv_notif_dev"
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:layout_marginTop="3dp"
+                          android:layout_marginTop="2dp"
                           android:fontFamily="serif"
                           android:singleLine="true"
                           android:text="Developer: Vivek Kushwaha"
@@ -1524,89 +1409,228 @@ jobs:
                           android:textSize="11sp"
                           android:textStyle="italic|bold" />
 
-                      <TextView
-                          android:id="@+id/tv_big_time"
+                      <LinearLayout
                           android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:layout_marginTop="3dp"
-                          android:singleLine="true"
-                          android:text="00:00 / 00:00"
-                          android:textColor="#00F0FF"
-                          android:textSize="11sp"
-                          android:textStyle="bold" />
+                          android:layout_height="28dp"
+                          android:layout_marginTop="6dp"
+                          android:gravity="center_vertical"
+                          android:orientation="horizontal">
+
+                          <Button
+                              android:id="@+id/btn_n_seek_back"
+                              android:layout_width="0dp"
+                              android:layout_height="26dp"
+                              android:layout_marginEnd="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/notif_btn_bg"
+                              android:padding="0dp"
+                              android:text="-10s"
+                              android:textColor="#E2E8F0"
+                              android:textSize="10sp"
+                              android:textStyle="bold" />
+
+                          <ImageButton
+                              android:id="@+id/btn_n_prev"
+                              android:layout_width="0dp"
+                              android:layout_height="26dp"
+                              android:layout_marginEnd="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/notif_btn_bg"
+                              android:contentDescription="Previous"
+                              android:padding="5dp"
+                              android:scaleType="fitCenter"
+                              android:src="@android:drawable/ic_media_previous" />
+
+                          <ImageButton
+                              android:id="@+id/btn_n_play"
+                              android:layout_width="0dp"
+                              android:layout_height="28dp"
+                              android:layout_marginEnd="4dp"
+                              android:layout_weight="1.2"
+                              android:background="@drawable/notif_btn_play_bg"
+                              android:contentDescription="Play or Pause"
+                              android:padding="5dp"
+                              android:scaleType="fitCenter"
+                              android:src="@android:drawable/ic_media_play" />
+
+                          <ImageButton
+                              android:id="@+id/btn_n_next"
+                              android:layout_width="0dp"
+                              android:layout_height="26dp"
+                              android:layout_marginEnd="4dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/notif_btn_bg"
+                              android:contentDescription="Next"
+                              android:padding="5dp"
+                              android:scaleType="fitCenter"
+                              android:src="@android:drawable/ic_media_next" />
+
+                          <Button
+                              android:id="@+id/btn_n_seek_fwd"
+                              android:layout_width="0dp"
+                              android:layout_height="26dp"
+                              android:layout_weight="1"
+                              android:background="@drawable/notif_btn_bg"
+                              android:padding="0dp"
+                              android:text="+10s"
+                              android:textColor="#E2E8F0"
+                              android:textSize="10sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
                   </LinearLayout>
+
               </LinearLayout>
+          </FrameLayout>
+          """)
+
+          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/notif_big_root_box"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@drawable/notif_card_bg">
+
+              <ImageView
+                  android:id="@+id/iv_big_bg_grad"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:contentDescription="Notification Big Gradient"
+                  android:scaleType="fitXY" />
 
               <LinearLayout
                   android:layout_width="match_parent"
-                  android:layout_height="32dp"
-                  android:layout_marginTop="10dp"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal">
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="12dp">
 
-                  <Button
-                      android:id="@+id/btn_b_seek_back"
-                      android:layout_width="0dp"
-                      android:layout_height="30dp"
-                      android:layout_marginEnd="5dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/notif_btn_bg"
-                      android:padding="0dp"
-                      android:text="-10s"
-                      android:textColor="#E2E8F0"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
 
-                  <ImageButton
-                      android:id="@+id/btn_b_prev"
-                      android:layout_width="0dp"
-                      android:layout_height="30dp"
-                      android:layout_marginEnd="5dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/notif_btn_bg"
-                      android:contentDescription="Previous"
-                      android:padding="6dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_previous" />
+                      <ImageView
+                          android:id="@+id/iv_big_curved_sq_poster"
+                          android:layout_width="76dp"
+                          android:layout_height="76dp"
+                          android:layout_marginEnd="12dp"
+                          android:contentDescription="Curved Square Song Poster"
+                          android:scaleType="centerCrop" />
 
-                  <ImageButton
-                      android:id="@+id/btn_b_play"
-                      android:layout_width="0dp"
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:orientation="vertical">
+
+                          <TextView
+                              android:id="@+id/tv_big_title"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:ellipsize="end"
+                              android:maxLines="2"
+                              android:text="Vidofy Track"
+                              android:textColor="#E2E8F0"
+                              android:textSize="15sp"
+                              android:textStyle="bold" />
+
+                          <TextView
+                              android:id="@+id/tv_big_dev"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="3dp"
+                              android:fontFamily="serif"
+                              android:singleLine="true"
+                              android:text="Developer: Vivek Kushwaha"
+                              android:textColor="#FDE047"
+                              android:textSize="11sp"
+                              android:textStyle="italic|bold" />
+
+                          <TextView
+                              android:id="@+id/tv_big_time"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="3dp"
+                              android:singleLine="true"
+                              android:text="00:00 / 00:00"
+                              android:textColor="#00F0FF"
+                              android:textSize="11sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
                       android:layout_height="32dp"
-                      android:layout_marginEnd="5dp"
-                      android:layout_weight="1.25"
-                      android:background="@drawable/notif_btn_play_bg"
-                      android:contentDescription="Play or Pause"
-                      android:padding="6dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_play" />
+                      android:layout_marginTop="10dp"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
 
-                  <ImageButton
-                      android:id="@+id/btn_b_next"
-                      android:layout_width="0dp"
-                      android:layout_height="30dp"
-                      android:layout_marginEnd="5dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/notif_btn_bg"
-                      android:contentDescription="Next"
-                      android:padding="6dp"
-                      android:scaleType="fitCenter"
-                      android:src="@android:drawable/ic_media_next" />
+                      <Button
+                          android:id="@+id/btn_b_seek_back"
+                          android:layout_width="0dp"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="5dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:padding="0dp"
+                          android:text="-10s"
+                          android:textColor="#E2E8F0"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
 
-                  <Button
-                      android:id="@+id/btn_b_seek_fwd"
-                      android:layout_width="0dp"
-                      android:layout_height="30dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/notif_btn_bg"
-                      android:padding="0dp"
-                      android:text="+10s"
-                      android:textColor="#E2E8F0"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
+                      <ImageButton
+                          android:id="@+id/btn_b_prev"
+                          android:layout_width="0dp"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="5dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:contentDescription="Previous"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_previous" />
+
+                      <ImageButton
+                          android:id="@+id/btn_b_play"
+                          android:layout_width="0dp"
+                          android:layout_height="32dp"
+                          android:layout_marginEnd="5dp"
+                          android:layout_weight="1.25"
+                          android:background="@drawable/notif_btn_play_bg"
+                          android:contentDescription="Play or Pause"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_play" />
+
+                      <ImageButton
+                          android:id="@+id/btn_b_next"
+                          android:layout_width="0dp"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="5dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:contentDescription="Next"
+                          android:padding="6dp"
+                          android:scaleType="fitCenter"
+                          android:src="@android:drawable/ic_media_next" />
+
+                      <Button
+                          android:id="@+id/btn_b_seek_fwd"
+                          android:layout_width="0dp"
+                          android:layout_height="30dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:padding="0dp"
+                          android:text="+10s"
+                          android:textColor="#E2E8F0"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
               </LinearLayout>
-
-          </LinearLayout>
+          </FrameLayout>
           """)
 
           write(os.path.join(base, "res/layout/item_queue_song.xml"), """
@@ -2349,7 +2373,6 @@ jobs:
           }
           """)
 
-          # Gradient Mix 2D Saturation/Value + Hue Picker Views
           write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
           package com.vidofy.widgetplay;
 
@@ -2552,7 +2575,7 @@ jobs:
           }
           """)
 
-          # Full-Widget Hold Drag + Crown, Eye, Gradient Mix & Notification Sync Service
+          # Rock-Solid Long-Press Anywhere 360° Draggable Overlay Service
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
@@ -2568,7 +2591,7 @@ jobs:
           import android.graphics.Path;
           import android.graphics.PixelFormat;
           import android.graphics.PorterDuff;
-          import android.graphics.PorterDuffColorFilter;
+          import android.graphics.PorterDuffXfermode;
           import android.graphics.RectF;
           import android.graphics.Shader;
           import android.graphics.drawable.BitmapDrawable;
@@ -2578,13 +2601,15 @@ jobs:
           import android.os.Handler;
           import android.os.IBinder;
           import android.os.Looper;
-          import android.os.PowerManager;
           import android.provider.Settings;
+          import android.util.DisplayMetrics;
           import android.view.Gravity;
+          import android.view.HapticFeedbackConstants;
           import android.view.LayoutInflater;
           import android.view.MotionEvent;
           import android.view.View;
           import android.view.ViewConfiguration;
+          import android.view.ViewGroup;
           import android.view.WindowManager;
           import android.widget.Button;
           import android.widget.FrameLayout;
@@ -2595,9 +2620,10 @@ jobs:
 
           public class EdgeStickyOverlayService extends Service {
 
-              private static final String PREFS_NAME = "vidofy_overlay_prefs_v3";
-              private static final String KEY_X = "pill_x";
-              private static final String KEY_Y = "pill_y";
+              private static final String PREFS_NAME = "vidofy_overlay_prefs_v4";
+              private static final String KEY_X = "pill_abs_x";
+              private static final String KEY_Y = "pill_abs_y";
+              private static final String KEY_POS_INIT = "pill_abs_init";
               private static final String KEY_COLOR_1 = "pill_primary_color";
               private static final String KEY_COLOR_2 = "pill_mix_color";
               public static final int DEFAULT_GOLD_1 = 0xFFFBBF24;
@@ -2610,8 +2636,8 @@ jobs:
               private View overlayView;
               private View colorPickerView;
               private WindowManager.LayoutParams layoutParams;
-              private int currentX = 0;
-              private int currentY = 0;
+              private int currentX = -1;
+              private int currentY = -1;
               private int primaryColor = DEFAULT_GOLD_1;
               private int mixColor = DEFAULT_GOLD_2;
 
@@ -2691,16 +2717,35 @@ jobs:
                   return getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
               }
 
-              private void loadSavedState() {
+              private void clampAndLoadState() {
+                  DisplayMetrics dm = getResources().getDisplayMetrics();
+                  int screenW = Math.max(320, dm.widthPixels);
+                  int screenH = Math.max(480, dm.heightPixels);
+                  int pillW = dp(60f);
+                  int pillH = dp(290f);
+
                   SharedPreferences p = prefs();
-                  currentX = p.getInt(KEY_X, 0);
-                  currentY = p.getInt(KEY_Y, 0);
                   primaryColor = p.getInt(KEY_COLOR_1, DEFAULT_GOLD_1);
                   mixColor = p.getInt(KEY_COLOR_2, DEFAULT_GOLD_2);
+
+                  if (!p.getBoolean(KEY_POS_INIT, false)) {
+                      currentX = Math.max(4, screenW - pillW - dp(4f));
+                      currentY = Math.max(dp(40f), (screenH - pillH) / 2);
+                      savePositionState();
+                  } else {
+                      int savedX = p.getInt(KEY_X, screenW - pillW - dp(4f));
+                      int savedY = p.getInt(KEY_Y, (screenH - pillH) / 2);
+                      currentX = Math.max(0, Math.min(screenW - pillW, savedX));
+                      currentY = Math.max(0, Math.min(screenH - pillH, savedY));
+                  }
               }
 
               private void savePositionState() {
-                  prefs().edit().putInt(KEY_X, currentX).putInt(KEY_Y, currentY).apply();
+                  prefs().edit()
+                          .putBoolean(KEY_POS_INIT, true)
+                          .putInt(KEY_X, currentX)
+                          .putInt(KEY_Y, currentY)
+                          .apply();
               }
 
               private void saveGradientColors(int c1, int c2) {
@@ -2719,7 +2764,7 @@ jobs:
                       stopSelf();
                       return;
                   }
-                  loadSavedState();
+                  clampAndLoadState();
                   attachGoldenEdgeOverlay();
               }
 
@@ -2729,10 +2774,18 @@ jobs:
                       stopSelf();
                       return START_NOT_STICKY;
                   }
-                  loadSavedState();
+                  clampAndLoadState();
                   if (overlayView == null) {
                       attachGoldenEdgeOverlay();
                   } else {
+                      if (layoutParams != null && windowManager != null) {
+                          layoutParams.x = currentX;
+                          layoutParams.y = currentY;
+                          try {
+                              windowManager.updateViewLayout(overlayView, layoutParams);
+                          } catch (Exception ignored) {
+                          }
+                      }
                       applyGradientThemeToPill();
                       bindOverlayState();
                   }
@@ -2744,7 +2797,18 @@ jobs:
                       windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
                       if (windowManager == null) return;
 
-                      overlayView = LayoutInflater.from(this).inflate(R.layout.widget_edge_vertical, null);
+                      View inflated = LayoutInflater.from(this).inflate(R.layout.widget_edge_vertical, null);
+
+                      // Wrap inside LongPress360DragContainer so normal taps hit buttons cleanly,
+                      // and long-press ANYWHERE on the widget smoothly drags the whole widget in 360°
+                      LongPress360DragContainer wrapper = new LongPress360DragContainer(this);
+                      wrapper.setClipChildren(false);
+                      wrapper.setClipToPadding(false);
+                      wrapper.addView(inflated, new FrameLayout.LayoutParams(
+                              ViewGroup.LayoutParams.WRAP_CONTENT,
+                              ViewGroup.LayoutParams.WRAP_CONTENT
+                      ));
+                      overlayView = wrapper;
 
                       int typeFlag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                               ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -2755,10 +2819,11 @@ jobs:
                               WindowManager.LayoutParams.WRAP_CONTENT,
                               typeFlag,
                               WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                                      | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                                      | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                                      | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                               PixelFormat.TRANSLUCENT
                       );
-                      layoutParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+                      layoutParams.gravity = Gravity.TOP | Gravity.START;
                       layoutParams.x = currentX;
                       layoutParams.y = currentY;
 
@@ -2767,7 +2832,6 @@ jobs:
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       }
 
-                      setupFullWidgetHoldDrag();
                       applyGradientThemeToPill();
                       bindOverlayState();
                       windowManager.addView(overlayView, layoutParams);
@@ -2775,31 +2839,162 @@ jobs:
                   }
               }
 
+              // Custom FrameLayout: intercepts ONLY after long-press (~260ms hold) anywhere on the widget
+              private class LongPress360DragContainer extends FrameLayout {
+                  private final int touchSlop;
+                  private float downRawX = 0f;
+                  private float downRawY = 0f;
+                  private int startWinX = 0;
+                  private int startWinY = 0;
+                  private boolean dragging = false;
+                  private boolean pointerActive = false;
+
+                  private final Runnable triggerLongPressDrag = () -> {
+                      if (!pointerActive || dragging) return;
+                      dragging = true;
+                      performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                      animate().scaleX(1.06f).scaleY(1.06f).setDuration(90).start();
+                  };
+
+                  LongPress360DragContainer(Context ctx) {
+                      super(ctx);
+                      this.touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
+                  }
+
+                  private void cancelTimer() {
+                      mainHandler.removeCallbacks(triggerLongPressDrag);
+                  }
+
+                  private void finishDragState() {
+                      cancelTimer();
+                      pointerActive = false;
+                      if (dragging) {
+                          dragging = false;
+                          animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                          savePositionState();
+                      }
+                  }
+
+                  @Override
+                  public boolean onInterceptTouchEvent(MotionEvent ev) {
+                      if (layoutParams == null || windowManager == null) return false;
+                      switch (ev.getActionMasked()) {
+                          case MotionEvent.ACTION_DOWN:
+                              downRawX = ev.getRawX();
+                              downRawY = ev.getRawY();
+                              startWinX = layoutParams.x;
+                              startWinY = layoutParams.y;
+                              dragging = false;
+                              pointerActive = true;
+                              cancelTimer();
+                              mainHandler.postDelayed(triggerLongPressDrag, 260L);
+                              return false; // Let child buttons receive normal tap
+
+                          case MotionEvent.ACTION_MOVE:
+                              if (dragging) {
+                                  return true; // Steal stream once long-press drag engaged
+                              }
+                              float dx = ev.getRawX() - downRawX;
+                              float dy = ev.getRawY() - downRawY;
+                              if (Math.hypot(dx, dy) > touchSlop) {
+                                  cancelTimer();
+                              }
+                              return false;
+
+                          case MotionEvent.ACTION_UP:
+                          case MotionEvent.ACTION_CANCEL:
+                              boolean wasDragging = dragging;
+                              finishDragState();
+                              return wasDragging;
+
+                          default:
+                              return dragging;
+                      }
+                  }
+
+                  @Override
+                  public boolean onTouchEvent(MotionEvent ev) {
+                      if (layoutParams == null || windowManager == null) return false;
+                      switch (ev.getActionMasked()) {
+                          case MotionEvent.ACTION_DOWN:
+                              downRawX = ev.getRawX();
+                              downRawY = ev.getRawY();
+                              startWinX = layoutParams.x;
+                              startWinY = layoutParams.y;
+                              dragging = false;
+                              pointerActive = true;
+                              cancelTimer();
+                              mainHandler.postDelayed(triggerLongPressDrag, 260L);
+                              return true;
+
+                          case MotionEvent.ACTION_MOVE:
+                              float dx = ev.getRawX() - downRawX;
+                              float dy = ev.getRawY() - downRawY;
+                              if (!dragging && Math.hypot(dx, dy) > touchSlop) {
+                                  cancelTimer();
+                              }
+                              if (dragging) {
+                                  DisplayMetrics dm = getResources().getDisplayMetrics();
+                                  int screenW = Math.max(320, dm.widthPixels);
+                                  int screenH = Math.max(480, dm.heightPixels);
+                                  int viewW = Math.max(dp(56f), getWidth());
+                                  int viewH = Math.max(dp(260f), getHeight());
+
+                                  int nextX = Math.max(0, Math.min(screenW - viewW, startWinX + Math.round(dx)));
+                                  int nextY = Math.max(0, Math.min(screenH - viewH, startWinY + Math.round(dy)));
+
+                                  layoutParams.x = nextX;
+                                  layoutParams.y = nextY;
+                                  currentX = nextX;
+                                  currentY = nextY;
+                                  try {
+                                      windowManager.updateViewLayout(overlayView, layoutParams);
+                                  } catch (Exception ignored) {
+                                  }
+                                  return true;
+                              }
+                              return true;
+
+                          case MotionEvent.ACTION_UP:
+                          case MotionEvent.ACTION_CANCEL:
+                              finishDragState();
+                              return true;
+
+                          default:
+                              return false;
+                      }
+                  }
+              }
+
               private Drawable tintVectorToGradient(int resId, int c1, int c2, int outW, int outH) {
-                  Drawable src = getResources().getDrawable(resId, getTheme());
-                  if (src == null) return null;
-                  int w = Math.max(12, dp(outW));
-                  int h = Math.max(12, dp(outH));
-                  Bitmap raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                  Canvas cRaw = new Canvas(raw);
-                  src.setBounds(0, 0, w, h);
-                  src.draw(cRaw);
+                  try {
+                      Drawable src = getResources().getDrawable(resId, getTheme());
+                      if (src == null) return null;
+                      int w = Math.max(12, dp(outW));
+                      int h = Math.max(12, dp(outH));
+                      Bitmap raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                      Canvas cRaw = new Canvas(raw);
+                      src.setBounds(0, 0, w, h);
+                      src.draw(cRaw);
 
-                  Bitmap tinted = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                  Canvas canvas = new Canvas(tinted);
-                  Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                  maskPaint.setShader(new LinearGradient(
-                          0f, 0f, (float) w, (float) h,
-                          new int[]{lighten(c1, 0.25f), blendColors(c1, c2, 0.5f), lighten(c2, 0.25f)},
-                          null,
-                          Shader.TileMode.CLAMP
-                  ));
-                  canvas.drawRect(0f, 0f, (float) w, (float) h, maskPaint);
+                      Bitmap tinted = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                      Canvas canvas = new Canvas(tinted);
+                      Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                      maskPaint.setShader(new LinearGradient(
+                              0f, 0f, (float) w, (float) h,
+                              new int[]{lighten(c1, 0.25f), blendColors(c1, c2, 0.5f), lighten(c2, 0.25f)},
+                              null,
+                              Shader.TileMode.CLAMP
+                      ));
+                      canvas.drawRect(0f, 0f, (float) w, (float) h, maskPaint);
 
-                  Paint dstOut = new Paint(Paint.ANTI_ALIAS_FLAG);
-                  dstOut.setXfermode(new android.graphics.PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-                  canvas.drawBitmap(raw, 0f, 0f, dstOut);
-                  return new BitmapDrawable(getResources(), tinted);
+                      Paint dstIn = new Paint(Paint.ANTI_ALIAS_FLAG);
+                      dstIn.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+                      canvas.drawBitmap(raw, 0f, 0f, dstIn);
+                      return new BitmapDrawable(getResources(), tinted);
+                  } catch (Exception e) {
+                      return null;
+                  }
               }
 
               private void applyGradientThemeToPill() {
@@ -2877,92 +3072,6 @@ jobs:
                   int g = Math.min(255, Math.round(Color.green(color) + (255 - Color.green(color)) * factor));
                   int b = Math.min(255, Math.round(Color.blue(color) + (255 - Color.blue(color)) * factor));
                   return Color.rgb(r, g, b);
-              }
-
-              // Hold anywhere on the entire floating widget to drag freely in 2D
-              private void setupFullWidgetHoldDrag() {
-                  if (overlayView == null || layoutParams == null || windowManager == null) return;
-                  final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
-                  final long holdDelayMs = 140L;
-
-                  View.OnTouchListener fullDragListener = new View.OnTouchListener() {
-                      private float startRawX = 0f;
-                      private float startRawY = 0f;
-                      private int initParamX = 0;
-                      private int initParamY = 0;
-                      private boolean dragEngaged = false;
-                      private boolean moved = false;
-                      private final Runnable engageDragRunnable = () -> dragEngaged = true;
-
-                      @Override
-                      public boolean onTouch(View v, MotionEvent event) {
-                          switch (event.getActionMasked()) {
-                              case MotionEvent.ACTION_DOWN:
-                                  startRawX = event.getRawX();
-                                  startRawY = event.getRawY();
-                                  initParamX = layoutParams.x;
-                                  initParamY = layoutParams.y;
-                                  dragEngaged = false;
-                                  moved = false;
-                                  mainHandler.removeCallbacks(engageDragRunnable);
-                                  mainHandler.postDelayed(engageDragRunnable, holdDelayMs);
-                                  return true;
-
-                              case MotionEvent.ACTION_MOVE:
-                                  float dx = event.getRawX() - startRawX;
-                                  float dy = event.getRawY() - startRawY;
-                                  if (Math.hypot(dx, dy) > Math.max(6f, touchSlop * 0.65f)) {
-                                      dragEngaged = true;
-                                      moved = true;
-                                      mainHandler.removeCallbacks(engageDragRunnable);
-                                  }
-                                  if (dragEngaged) {
-                                      int screenW = getResources().getDisplayMetrics().widthPixels;
-                                      int screenH = getResources().getDisplayMetrics().heightPixels;
-                                      int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
-                                      int maxY = Math.max(60, screenH / 2 - 120);
-
-                                      int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
-                                      int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
-
-                                      layoutParams.x = nextX;
-                                      layoutParams.y = nextY;
-                                      currentX = nextX;
-                                      currentY = nextY;
-                                      try {
-                                          windowManager.updateViewLayout(overlayView, layoutParams);
-                                      } catch (Exception ignored) {
-                                      }
-                                      return true;
-                                  }
-                                  return false;
-
-                              case MotionEvent.ACTION_UP:
-                              case MotionEvent.ACTION_CANCEL:
-                                  mainHandler.removeCallbacks(engageDragRunnable);
-                                  if (moved) {
-                                      savePositionState();
-                                      dragEngaged = false;
-                                      moved = false;
-                                      return true;
-                                  }
-                                  dragEngaged = false;
-                                  if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-                                      v.performClick();
-                                  }
-                                  return true;
-
-                              default:
-                                  return false;
-                          }
-                      }
-                  };
-
-                  overlayView.setOnTouchListener(fullDragListener);
-                  LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
-                  if (col != null) col.setOnTouchListener(fullDragListener);
-                  View dragHandle = overlayView.findViewById(R.id.edge_drag_handle);
-                  if (dragHandle != null) dragHandle.setOnTouchListener(fullDragListener);
               }
 
               private void bindOverlayState() {
@@ -4748,7 +4857,7 @@ jobs:
 
               private void bindCompactControls(RemoteViews rv, String liveTime, Bitmap cardBgBmp, int c1, int c2) {
                   if (cardBgBmp != null && !cardBgBmp.isRecycled()) {
-                      rv.setImageViewBitmap(R.id.notif_root_box, cardBgBmp);
+                      rv.setImageViewBitmap(R.id.iv_notif_bg_grad, cardBgBmp);
                   }
                   rv.setTextViewText(R.id.tv_notif_title, SHARED_SONG_NAME);
                   rv.setTextViewText(R.id.tv_notif_time, liveTime);
@@ -4788,7 +4897,7 @@ jobs:
 
               private void bindExpandedControls(RemoteViews rv, String liveTime, Bitmap cardBgBmp, int c1, int c2) {
                   if (cardBgBmp != null && !cardBgBmp.isRecycled()) {
-                      rv.setImageViewBitmap(R.id.notif_big_root_box, cardBgBmp);
+                      rv.setImageViewBitmap(R.id.iv_big_bg_grad, cardBgBmp);
                   }
                   rv.setTextViewText(R.id.tv_big_title, SHARED_SONG_NAME);
                   rv.setTextViewText(R.id.tv_big_dev, "Developer: " + DEV_NAME);
