@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Stable Long-Press Anywhere 360 Drag + Gradient Mix + Bottom 50% List
+      - name: Inject Overlay Sticky Draggable + Gradient Mix + Bottom 50% List
         run: |
           python3 - << 'PY'
           import os
@@ -1030,7 +1030,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Golden Pill Layout
+          # Golden Edge Sticky Pill Layout
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1330,7 +1330,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Safe Notification Layouts (FrameLayout + ImageView background to prevent RemoteViews crash)
+          # Safe Notification Layouts
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -2575,10 +2575,11 @@ jobs:
           }
           """)
 
-          # Rock-Solid Long-Press Anywhere 360° Draggable Overlay Service
+          # Overlay Sticky Draggable Service (Edge-Sticky Snap + Handle Drag + Long-Press Anywhere Drag)
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
+          import android.animation.ValueAnimator;
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
@@ -2611,6 +2612,7 @@ jobs:
           import android.view.ViewConfiguration;
           import android.view.ViewGroup;
           import android.view.WindowManager;
+          import android.view.animation.DecelerateInterpolator;
           import android.widget.Button;
           import android.widget.FrameLayout;
           import android.widget.ImageButton;
@@ -2620,7 +2622,7 @@ jobs:
 
           public class EdgeStickyOverlayService extends Service {
 
-              private static final String PREFS_NAME = "vidofy_overlay_prefs_v4";
+              private static final String PREFS_NAME = "vidofy_overlay_prefs_v5";
               private static final String KEY_X = "pill_abs_x";
               private static final String KEY_Y = "pill_abs_y";
               private static final String KEY_POS_INIT = "pill_abs_init";
@@ -2636,6 +2638,7 @@ jobs:
               private View overlayView;
               private View colorPickerView;
               private WindowManager.LayoutParams layoutParams;
+              private ValueAnimator snapAnimator;
               private int currentX = -1;
               private int currentY = -1;
               private int primaryColor = DEFAULT_GOLD_1;
@@ -2717,26 +2720,39 @@ jobs:
                   return getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
               }
 
-              private void clampAndLoadState() {
+              private int getMaxX(int viewW) {
                   DisplayMetrics dm = getResources().getDisplayMetrics();
                   int screenW = Math.max(320, dm.widthPixels);
+                  int w = Math.max(dp(54f), viewW);
+                  return Math.max(0, screenW - w);
+              }
+
+              private int getMaxY(int viewH) {
+                  DisplayMetrics dm = getResources().getDisplayMetrics();
                   int screenH = Math.max(480, dm.heightPixels);
-                  int pillW = dp(60f);
-                  int pillH = dp(290f);
+                  int h = Math.max(dp(240f), viewH);
+                  return Math.max(0, screenH - h);
+              }
+
+              private void clampAndLoadState() {
+                  int pillW = dp(58f);
+                  int pillH = dp(285f);
+                  int maxX = getMaxX(pillW);
+                  int maxY = getMaxY(pillH);
 
                   SharedPreferences p = prefs();
                   primaryColor = p.getInt(KEY_COLOR_1, DEFAULT_GOLD_1);
                   mixColor = p.getInt(KEY_COLOR_2, DEFAULT_GOLD_2);
 
                   if (!p.getBoolean(KEY_POS_INIT, false)) {
-                      currentX = Math.max(4, screenW - pillW - dp(4f));
-                      currentY = Math.max(dp(40f), (screenH - pillH) / 2);
+                      currentX = maxX;
+                      currentY = Math.max(dp(36f), maxY / 2);
                       savePositionState();
                   } else {
-                      int savedX = p.getInt(KEY_X, screenW - pillW - dp(4f));
-                      int savedY = p.getInt(KEY_Y, (screenH - pillH) / 2);
-                      currentX = Math.max(0, Math.min(screenW - pillW, savedX));
-                      currentY = Math.max(0, Math.min(screenH - pillH, savedY));
+                      int savedX = p.getInt(KEY_X, maxX);
+                      int savedY = p.getInt(KEY_Y, maxY / 2);
+                      currentX = Math.max(0, Math.min(maxX, savedX));
+                      currentY = Math.max(0, Math.min(maxY, savedY));
                   }
               }
 
@@ -2746,6 +2762,67 @@ jobs:
                           .putInt(KEY_X, currentX)
                           .putInt(KEY_Y, currentY)
                           .apply();
+              }
+
+              private void applyWindowPosition(int x, int y) {
+                  if (layoutParams == null || windowManager == null || overlayView == null) return;
+                  layoutParams.x = x;
+                  layoutParams.y = y;
+                  currentX = x;
+                  currentY = y;
+                  try {
+                      windowManager.updateViewLayout(overlayView, layoutParams);
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              // Edge-Sticky Snap: if near left or right edge, stick cleanly to that edge; else stay where dropped
+              private void stickySnapOnRelease(int viewW, int viewH) {
+                  if (layoutParams == null) return;
+                  int maxX = getMaxX(viewW);
+                  int maxY = getMaxY(viewH);
+                  int clampedY = Math.max(0, Math.min(maxY, layoutParams.y));
+                  int rawX = Math.max(0, Math.min(maxX, layoutParams.x));
+                  int stickyThreshold = dp(76f);
+
+                  final int targetX;
+                  if (rawX <= stickyThreshold) {
+                      targetX = 0;
+                  } else if ((maxX - rawX) <= stickyThreshold) {
+                      targetX = maxX;
+                  } else {
+                      targetX = rawX;
+                  }
+
+                  final int startX = layoutParams.x;
+                  final int startY = layoutParams.y;
+                  if (snapAnimator != null) {
+                      snapAnimator.cancel();
+                  }
+
+                  if (startX == targetX && startY == clampedY) {
+                      applyWindowPosition(targetX, clampedY);
+                      savePositionState();
+                      return;
+                  }
+
+                  snapAnimator = ValueAnimator.ofFloat(0f, 1f);
+                  snapAnimator.setDuration(150L);
+                  snapAnimator.setInterpolator(new DecelerateInterpolator());
+                  snapAnimator.addUpdateListener(anim -> {
+                      float f = (float) anim.getAnimatedValue();
+                      int nx = Math.round(startX + (targetX - startX) * f);
+                      int ny = Math.round(startY + (clampedY - startY) * f);
+                      applyWindowPosition(nx, ny);
+                  });
+                  snapAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+                      @Override
+                      public void onAnimationEnd(android.animation.Animator animation) {
+                          applyWindowPosition(targetX, clampedY);
+                          savePositionState();
+                      }
+                  });
+                  snapAnimator.start();
               }
 
               private void saveGradientColors(int c1, int c2) {
@@ -2778,14 +2855,7 @@ jobs:
                   if (overlayView == null) {
                       attachGoldenEdgeOverlay();
                   } else {
-                      if (layoutParams != null && windowManager != null) {
-                          layoutParams.x = currentX;
-                          layoutParams.y = currentY;
-                          try {
-                              windowManager.updateViewLayout(overlayView, layoutParams);
-                          } catch (Exception ignored) {
-                          }
-                      }
+                      applyWindowPosition(currentX, currentY);
                       applyGradientThemeToPill();
                       bindOverlayState();
                   }
@@ -2799,9 +2869,7 @@ jobs:
 
                       View inflated = LayoutInflater.from(this).inflate(R.layout.widget_edge_vertical, null);
 
-                      // Wrap inside LongPress360DragContainer so normal taps hit buttons cleanly,
-                      // and long-press ANYWHERE on the widget smoothly drags the whole widget in 360°
-                      LongPress360DragContainer wrapper = new LongPress360DragContainer(this);
+                      StickyDraggableOverlayFrame wrapper = new StickyDraggableOverlayFrame(this);
                       wrapper.setClipChildren(false);
                       wrapper.setClipToPadding(false);
                       wrapper.addView(inflated, new FrameLayout.LayoutParams(
@@ -2832,6 +2900,11 @@ jobs:
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       }
 
+                      View dragHandle = inflated.findViewById(R.id.edge_drag_handle);
+                      if (dragHandle != null) {
+                          dragHandle.setOnTouchListener((v, ev) -> wrapper.handleDirectHandleTouch(ev));
+                      }
+
                       applyGradientThemeToPill();
                       bindOverlayState();
                       windowManager.addView(overlayView, layoutParams);
@@ -2839,24 +2912,28 @@ jobs:
                   }
               }
 
-              // Custom FrameLayout: intercepts ONLY after long-press (~260ms hold) anywhere on the widget
-              private class LongPress360DragContainer extends FrameLayout {
+              // Supports:
+              // 1) Immediate drag when touching the top handle (edge_drag_handle)
+              // 2) Long-press (~240ms) anywhere on the widget to drag smoothly
+              // 3) Edge-sticky snap on release near left/right edge
+              private class StickyDraggableOverlayFrame extends FrameLayout {
                   private final int touchSlop;
                   private float downRawX = 0f;
                   private float downRawY = 0f;
                   private int startWinX = 0;
                   private int startWinY = 0;
                   private boolean dragging = false;
+                  private boolean directHandleMode = false;
                   private boolean pointerActive = false;
 
                   private final Runnable triggerLongPressDrag = () -> {
                       if (!pointerActive || dragging) return;
                       dragging = true;
                       performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-                      animate().scaleX(1.06f).scaleY(1.06f).setDuration(90).start();
+                      animate().scaleX(1.06f).scaleY(1.06f).setDuration(80).start();
                   };
 
-                  LongPress360DragContainer(Context ctx) {
+                  StickyDraggableOverlayFrame(Context ctx) {
                       super(ctx);
                       this.touchSlop = ViewConfiguration.get(ctx).getScaledTouchSlop();
                   }
@@ -2865,13 +2942,75 @@ jobs:
                       mainHandler.removeCallbacks(triggerLongPressDrag);
                   }
 
-                  private void finishDragState() {
+                  private void beginSession(MotionEvent ev, boolean immediateHandle) {
+                      if (snapAnimator != null) {
+                          snapAnimator.cancel();
+                      }
+                      if (layoutParams == null) return;
+                      downRawX = ev.getRawX();
+                      downRawY = ev.getRawY();
+                      startWinX = layoutParams.x;
+                      startWinY = layoutParams.y;
+                      directHandleMode = immediateHandle;
+                      dragging = immediateHandle;
+                      pointerActive = true;
                       cancelTimer();
-                      pointerActive = false;
+                      if (!immediateHandle) {
+                          mainHandler.postDelayed(triggerLongPressDrag, 240L);
+                      } else {
+                          animate().scaleX(1.04f).scaleY(1.04f).setDuration(70).start();
+                      }
+                  }
+
+                  private void updateDragPosition(float rawX, float rawY) {
+                      if (layoutParams == null) return;
+                      float dx = rawX - downRawX;
+                      float dy = rawY - downRawY;
+                      if (!dragging && directHandleMode && Math.hypot(dx, dy) > touchSlop) {
+                          dragging = true;
+                      }
                       if (dragging) {
-                          dragging = false;
-                          animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
-                          savePositionState();
+                          int viewW = getWidth() > 0 ? getWidth() : dp(58f);
+                          int viewH = getHeight() > 0 ? getHeight() : dp(285f);
+                          int maxX = getMaxX(viewW);
+                          int maxY = getMaxY(viewH);
+
+                          int nextX = Math.max(0, Math.min(maxX, startWinX + Math.round(dx)));
+                          int nextY = Math.max(0, Math.min(maxY, startWinY + Math.round(dy)));
+                          applyWindowPosition(nextX, nextY);
+                      }
+                  }
+
+                  private boolean finishSession() {
+                      cancelTimer();
+                      boolean wasDragging = dragging;
+                      dragging = false;
+                      directHandleMode = false;
+                      pointerActive = false;
+                      animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
+                      if (wasDragging) {
+                          int viewW = getWidth() > 0 ? getWidth() : dp(58f);
+                          int viewH = getHeight() > 0 ? getHeight() : dp(285f);
+                          stickySnapOnRelease(viewW, viewH);
+                      }
+                      return wasDragging;
+                  }
+
+                  boolean handleDirectHandleTouch(MotionEvent ev) {
+                      if (layoutParams == null || windowManager == null) return false;
+                      switch (ev.getActionMasked()) {
+                          case MotionEvent.ACTION_DOWN:
+                              beginSession(ev, true);
+                              return true;
+                          case MotionEvent.ACTION_MOVE:
+                              updateDragPosition(ev.getRawX(), ev.getRawY());
+                              return true;
+                          case MotionEvent.ACTION_UP:
+                          case MotionEvent.ACTION_CANCEL:
+                              finishSession();
+                              return true;
+                          default:
+                              return false;
                       }
                   }
 
@@ -2880,19 +3019,12 @@ jobs:
                       if (layoutParams == null || windowManager == null) return false;
                       switch (ev.getActionMasked()) {
                           case MotionEvent.ACTION_DOWN:
-                              downRawX = ev.getRawX();
-                              downRawY = ev.getRawY();
-                              startWinX = layoutParams.x;
-                              startWinY = layoutParams.y;
-                              dragging = false;
-                              pointerActive = true;
-                              cancelTimer();
-                              mainHandler.postDelayed(triggerLongPressDrag, 260L);
-                              return false; // Let child buttons receive normal tap
+                              beginSession(ev, false);
+                              return false;
 
                           case MotionEvent.ACTION_MOVE:
                               if (dragging) {
-                                  return true; // Steal stream once long-press drag engaged
+                                  return true;
                               }
                               float dx = ev.getRawX() - downRawX;
                               float dy = ev.getRawY() - downRawY;
@@ -2903,9 +3035,7 @@ jobs:
 
                           case MotionEvent.ACTION_UP:
                           case MotionEvent.ACTION_CANCEL:
-                              boolean wasDragging = dragging;
-                              finishDragState();
-                              return wasDragging;
+                              return finishSession();
 
                           default:
                               return dragging;
@@ -2917,14 +3047,7 @@ jobs:
                       if (layoutParams == null || windowManager == null) return false;
                       switch (ev.getActionMasked()) {
                           case MotionEvent.ACTION_DOWN:
-                              downRawX = ev.getRawX();
-                              downRawY = ev.getRawY();
-                              startWinX = layoutParams.x;
-                              startWinY = layoutParams.y;
-                              dragging = false;
-                              pointerActive = true;
-                              cancelTimer();
-                              mainHandler.postDelayed(triggerLongPressDrag, 260L);
+                              beginSession(ev, false);
                               return true;
 
                           case MotionEvent.ACTION_MOVE:
@@ -2933,31 +3056,12 @@ jobs:
                               if (!dragging && Math.hypot(dx, dy) > touchSlop) {
                                   cancelTimer();
                               }
-                              if (dragging) {
-                                  DisplayMetrics dm = getResources().getDisplayMetrics();
-                                  int screenW = Math.max(320, dm.widthPixels);
-                                  int screenH = Math.max(480, dm.heightPixels);
-                                  int viewW = Math.max(dp(56f), getWidth());
-                                  int viewH = Math.max(dp(260f), getHeight());
-
-                                  int nextX = Math.max(0, Math.min(screenW - viewW, startWinX + Math.round(dx)));
-                                  int nextY = Math.max(0, Math.min(screenH - viewH, startWinY + Math.round(dy)));
-
-                                  layoutParams.x = nextX;
-                                  layoutParams.y = nextY;
-                                  currentX = nextX;
-                                  currentY = nextY;
-                                  try {
-                                      windowManager.updateViewLayout(overlayView, layoutParams);
-                                  } catch (Exception ignored) {
-                                  }
-                                  return true;
-                              }
+                              updateDragPosition(ev.getRawX(), ev.getRawY());
                               return true;
 
                           case MotionEvent.ACTION_UP:
                           case MotionEvent.ACTION_CANCEL:
-                              finishDragState();
+                              finishSession();
                               return true;
 
                           default:
@@ -3285,6 +3389,10 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  if (snapAnimator != null) {
+                      snapAnimator.cancel();
+                      snapAnimator = null;
+                  }
                   closeColorGradientPicker();
                   if (instance == this) {
                       instance = null;
@@ -4957,7 +5065,7 @@ jobs:
                               .setColor(EdgeStickyOverlayService.blendColors(c1, c2, 0.5f))
                               .setColorized(true)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
-                              .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                              .setVisibility(Notification.VISIBILITY_PUBLIC)
                               .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                               .setOnlyAlertOnce(true)
                               .setOngoing(true)
@@ -5853,19 +5961,25 @@ jobs:
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
                   <service
-                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
-                      android:enabled="true"
-                      android:exported="false" />
-                  <service
                       android:name="com.vidofy.widgetplay.ProSongService"
                       android:enabled="true"
                       android:exported="false"
                       android:foregroundServiceType="mediaPlayback" />
+                  <service
+                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
+                      android:enabled="true"
+                      android:exported="false" />
                   <receiver
                       android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="com.vidofy.widgetplay.CMD_MIC" />
+                          <action android:name="com.vidofy.widgetplay.CMD_PREV" />
+                          <action android:name="com.vidofy.widgetplay.CMD_PLAY_PAUSE" />
+                          <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
+                          <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
+                          <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
                       </intent-filter>
                       <meta-data
                           android:name="android.appwidget.provider"
@@ -5892,6 +6006,7 @@ jobs:
                           android:resource="@xml/edge_vertical_widget_info" />
                   </receiver>
           """
+
           if "com.vidofy.widgetplay.EdgeStickyOverlayService" not in m:
               m = m.replace("</application>", extra_components + "\n    </application>", 1)
 
@@ -5899,20 +6014,14 @@ jobs:
               f.write(m)
           PY
 
-      - name: Build Debug APK
+      - name: Build Debug APK with Gradle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace | tee /tmp/gradle.log
-          RC=${PIPESTATUS[0]}
-          if [ "$RC" -ne 0 ]; then
-            echo "=== JAVAC / COMPILER ERROR SUMMARY ==="
-            grep -E "\.java:[0-9]+: error:|error:" /tmp/gradle.log -C 2 | head -n 60 || true
-            exit "$RC"
-          fi
+          ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload Vidofy APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vidofy-webview-widget-notif-apk
+          name: vidofy-widget-apk
           path: android/app/build/outputs/apk/debug/*.apk
