@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Free-Draggable Golden Pill + Millions-of-Colors Eye Picker + Transparent Queue
+      - name: Inject Full-Widget Hold Drag + Gradient Mix (Crown/Eye/Pill/Notif) + Bottom 50% List
         run: |
           python3 - << 'PY'
           import os
@@ -747,7 +747,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#121418" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.2dp" android:color="#FBBF24" />
+              <stroke android:width="1.5dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -773,7 +773,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0E1117" />
-              <corners android:radius="14dp" />
+              <corners android:radius="18dp" />
               <stroke android:width="1.5dp" android:color="#FBBF24" />
           </shape>
           """)
@@ -1030,7 +1030,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Golden Pill Layout (Draggable Anywhere + Eye opens Millions-of-Colors Gradient Picker)
+          # Golden Pill Layout (Hold anywhere to drag + Crown/Eye/Gradient Mix support)
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1077,14 +1077,14 @@ jobs:
 
                       <ImageView
                           android:id="@+id/iv_e_eye"
-                          android:layout_width="22dp"
-                          android:layout_height="15dp"
+                          android:layout_width="24dp"
+                          android:layout_height="16dp"
                           android:layout_marginTop="2dp"
                           android:layout_marginBottom="1dp"
                           android:clickable="true"
                           android:focusable="true"
                           android:padding="1dp"
-                          android:contentDescription="Pick Millions of Colors"
+                          android:contentDescription="Gradient Color Mix Picker"
                           android:src="@drawable/ic_cyan_eye" />
 
                       <TextView
@@ -1172,13 +1172,13 @@ jobs:
                   android:layout_height="19dp"
                   android:layout_gravity="top|center_horizontal"
                   android:layout_marginTop="-9dp"
-                  android:contentDescription="Golden Crown"
+                  android:contentDescription="Crown"
                   android:src="@drawable/ic_golden_crown" />
 
           </FrameLayout>
           """)
 
-          # Millions-of-Colors Gradient Picker Overlay Card
+          # Gradient Mix Color Picker Overlay Card (Primary + Gradient Mix)
           write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1191,7 +1191,7 @@ jobs:
 
               <LinearLayout
                   android:id="@+id/color_picker_card"
-                  android:layout_width="290dp"
+                  android:layout_width="300dp"
                   android:layout_height="wrap_content"
                   android:layout_gravity="center"
                   android:background="@drawable/custom_popup_card"
@@ -1210,15 +1210,15 @@ jobs:
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
-                          android:text="Millions Color Gradient"
+                          android:text="Gradient Mix (Crown + Eye + Notif)"
                           android:textColor="#FFFFFF"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold" />
 
                       <View
                           android:id="@+id/v_picked_color_preview"
-                          android:layout_width="24dp"
-                          android:layout_height="24dp"
+                          android:layout_width="34dp"
+                          android:layout_height="22dp"
                           android:background="@drawable/golden_btn_small_circle" />
 
                       <TextView
@@ -1229,21 +1229,53 @@ jobs:
                           android:singleLine="true"
                           android:text="#FBBF24"
                           android:textColor="#00F0FF"
-                          android:textSize="11sp"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:orientation="horizontal">
+
+                      <Button
+                          android:id="@+id/btn_slot_primary"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_marginEnd="6dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_play_bg"
+                          android:minWidth="0dp"
+                          android:text="Color 1"
+                          android:textColor="#FFFFFF"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+
+                      <Button
+                          android:id="@+id/btn_slot_mix"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/notif_btn_bg"
+                          android:minWidth="0dp"
+                          android:text="Mix Color 2"
+                          android:textColor="#00F0FF"
+                          android:textSize="10sp"
                           android:textStyle="bold" />
                   </LinearLayout>
 
                   <FrameLayout
                       android:id="@+id/fl_sv_box_host"
                       android:layout_width="match_parent"
-                      android:layout_height="155dp"
-                      android:layout_marginTop="10dp" />
+                      android:layout_height="145dp"
+                      android:layout_marginTop="8dp" />
 
                   <FrameLayout
                       android:id="@+id/fl_hue_bar_host"
                       android:layout_width="match_parent"
                       android:layout_height="24dp"
-                      android:layout_marginTop="10dp" />
+                      android:layout_marginTop="8dp" />
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -1302,6 +1334,7 @@ jobs:
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/notif_root_box"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:background="@drawable/notif_card_bg"
@@ -1441,6 +1474,7 @@ jobs:
           write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/notif_big_root_box"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:background="@drawable/notif_card_bg"
@@ -1759,6 +1793,7 @@ jobs:
           </LinearLayout>
           """)
 
+          # Bottom 50% Song Queue Layout
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1769,15 +1804,17 @@ jobs:
 
               <LinearLayout
                   android:id="@+id/queue_card_container"
-                  android:layout_width="310dp"
-                  android:layout_height="wrap_content"
-                  android:layout_gravity="end|center_vertical"
-                  android:layout_marginEnd="60dp"
+                  android:layout_width="match_parent"
+                  android:layout_height="320dp"
+                  android:layout_gravity="bottom|center_horizontal"
+                  android:layout_marginLeft="10dp"
+                  android:layout_marginRight="10dp"
+                  android:layout_marginBottom="8dp"
                   android:background="@drawable/custom_popup_card"
                   android:clickable="true"
                   android:focusable="true"
                   android:orientation="vertical"
-                  android:padding="10dp">
+                  android:padding="12dp">
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -1801,11 +1838,11 @@ jobs:
                           android:id="@+id/btn_tab_queue"
                           android:layout_width="wrap_content"
                           android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_play_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Q"
                           android:textColor="#E2E8F0"
                           android:textSize="10sp"
@@ -1815,11 +1852,11 @@ jobs:
                           android:id="@+id/btn_tab_recent"
                           android:layout_width="wrap_content"
                           android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Rec"
                           android:textColor="#34D399"
                           android:textSize="10sp"
@@ -1829,11 +1866,11 @@ jobs:
                           android:id="@+id/btn_tab_saved"
                           android:layout_width="wrap_content"
                           android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="Sav"
                           android:textColor="#00F0FF"
                           android:textSize="10sp"
@@ -1843,11 +1880,11 @@ jobs:
                           android:id="@+id/btn_new_playlist"
                           android:layout_width="wrap_content"
                           android:layout_height="24dp"
-                          android:layout_marginStart="2dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="6dp"
-                          android:paddingRight="6dp"
+                          android:paddingLeft="8dp"
+                          android:paddingRight="8dp"
                           android:text="PL"
                           android:textColor="#FBBF24"
                           android:textSize="10sp"
@@ -1858,7 +1895,7 @@ jobs:
                       android:id="@+id/sp_song_dropdown"
                       android:layout_width="match_parent"
                       android:layout_height="36dp"
-                      android:layout_marginTop="6dp"
+                      android:layout_marginTop="8dp"
                       android:background="@drawable/vfy_logo_badge"
                       android:popupBackground="#0E1117"
                       android:padding="5dp" />
@@ -1866,8 +1903,9 @@ jobs:
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="230dp"
-                      android:layout_marginTop="6dp"
+                      android:layout_height="0dp"
+                      android:layout_weight="1"
+                      android:layout_marginTop="8dp"
                       android:divider="#1E2430"
                       android:dividerHeight="1dp" />
 
@@ -2286,7 +2324,7 @@ jobs:
                       finish();
                       return;
                   }
-                  Toast.makeText(this, "Golden Sticky Overlay ke liye permission allow karein", Toast.LENGTH_LONG).show();
+                  Toast.makeText(this, "Floating Overlay ke liye permission allow karein", Toast.LENGTH_LONG).show();
                   try {
                       Intent intent = new Intent(
                               Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -2311,7 +2349,7 @@ jobs:
           }
           """)
 
-          # Millions-of-Colors 2D Saturation/Value + Hue Gradient Picker Views
+          # Gradient Mix 2D Saturation/Value + Hue Picker Views
           write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
           package com.vidofy.widgetplay;
 
@@ -2333,7 +2371,7 @@ jobs:
                   void onColor(int color);
               }
 
-              private float hue = 45f; // Default Gold (~#FBBF24)
+              private float hue = 45f;
               private float sat = 0.88f;
               private float val = 0.98f;
               private OnColorChanged listener;
@@ -2363,6 +2401,7 @@ jobs:
                   this.hue = hsv[0];
                   this.sat = Math.max(0.05f, hsv[1]);
                   this.val = Math.max(0.15f, hsv[2]);
+                  rebuildShader(getWidth(), getHeight());
                   invalidate();
               }
 
@@ -2513,7 +2552,7 @@ jobs:
           }
           """)
 
-          # Free-Draggable Golden Pill Overlay Service + Eye Color Gradient Picker
+          # Full-Widget Hold Drag + Crown, Eye, Gradient Mix & Notification Sync Service
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
@@ -2521,25 +2560,31 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.SharedPreferences;
+          import android.graphics.Bitmap;
           import android.graphics.Canvas;
           import android.graphics.Color;
           import android.graphics.LinearGradient;
           import android.graphics.Paint;
           import android.graphics.Path;
           import android.graphics.PixelFormat;
+          import android.graphics.PorterDuff;
+          import android.graphics.PorterDuffColorFilter;
           import android.graphics.RectF;
           import android.graphics.Shader;
+          import android.graphics.drawable.BitmapDrawable;
           import android.graphics.drawable.Drawable;
           import android.graphics.drawable.GradientDrawable;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
           import android.os.Looper;
+          import android.os.PowerManager;
           import android.provider.Settings;
           import android.view.Gravity;
           import android.view.LayoutInflater;
           import android.view.MotionEvent;
           import android.view.View;
+          import android.view.ViewConfiguration;
           import android.view.WindowManager;
           import android.widget.Button;
           import android.widget.FrameLayout;
@@ -2550,11 +2595,13 @@ jobs:
 
           public class EdgeStickyOverlayService extends Service {
 
-              private static final String PREFS_NAME = "vidofy_overlay_prefs_v2";
+              private static final String PREFS_NAME = "vidofy_overlay_prefs_v3";
               private static final String KEY_X = "pill_x";
               private static final String KEY_Y = "pill_y";
-              private static final String KEY_COLOR = "pill_accent_color";
-              private static final int DEFAULT_GOLD = 0xFFFBBF24;
+              private static final String KEY_COLOR_1 = "pill_primary_color";
+              private static final String KEY_COLOR_2 = "pill_mix_color";
+              public static final int DEFAULT_GOLD_1 = 0xFFFBBF24;
+              public static final int DEFAULT_GOLD_2 = 0xFF00F0FF;
 
               private static EdgeStickyOverlayService instance;
               private static boolean promptedThisBoot = false;
@@ -2565,7 +2612,8 @@ jobs:
               private WindowManager.LayoutParams layoutParams;
               private int currentX = 0;
               private int currentY = 0;
-              private int accentColor = DEFAULT_GOLD;
+              private int primaryColor = DEFAULT_GOLD_1;
+              private int mixColor = DEFAULT_GOLD_2;
 
               public static void ensureOrRequest(Context ctx) {
                   if (ctx == null) return;
@@ -2607,6 +2655,38 @@ jobs:
                   svc.mainHandler.post(svc::bindOverlayState);
               }
 
+              public static int getSavedPrimaryColor(Context ctx) {
+                  if (ctx == null) return DEFAULT_GOLD_1;
+                  return ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                          .getInt(KEY_COLOR_1, DEFAULT_GOLD_1);
+              }
+
+              public static int getSavedMixColor(Context ctx) {
+                  if (ctx == null) return DEFAULT_GOLD_2;
+                  return ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                          .getInt(KEY_COLOR_2, DEFAULT_GOLD_2);
+              }
+
+              public static int blendColors(int c1, int c2, float ratio) {
+                  float t = Math.max(0f, Math.min(1f, ratio));
+                  int r = Math.round(Color.red(c1) * (1f - t) + Color.red(c2) * t);
+                  int g = Math.round(Color.green(c1) * (1f - t) + Color.green(c2) * t);
+                  int b = Math.round(Color.blue(c1) * (1f - t) + Color.blue(c2) * t);
+                  return Color.rgb(r, g, b);
+              }
+
+              public static Drawable buildGradientCardDrawable(Context ctx, int c1, int c2) {
+                  float density = ctx.getResources().getDisplayMetrics().density;
+                  int strokePx = Math.max(2, Math.round(2f * density));
+                  GradientDrawable gd = new GradientDrawable(
+                          GradientDrawable.Orientation.TL_BR,
+                          new int[]{0xFF10131A, 0xFF151923, 0xFF0E1117}
+                  );
+                  gd.setCornerRadius(14f * density);
+                  gd.setStroke(strokePx, blendColors(c1, c2, 0.5f));
+                  return gd;
+              }
+
               private SharedPreferences prefs() {
                   return getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
               }
@@ -2615,17 +2695,20 @@ jobs:
                   SharedPreferences p = prefs();
                   currentX = p.getInt(KEY_X, 0);
                   currentY = p.getInt(KEY_Y, 0);
-                  accentColor = p.getInt(KEY_COLOR, DEFAULT_GOLD);
+                  primaryColor = p.getInt(KEY_COLOR_1, DEFAULT_GOLD_1);
+                  mixColor = p.getInt(KEY_COLOR_2, DEFAULT_GOLD_2);
               }
 
               private void savePositionState() {
                   prefs().edit().putInt(KEY_X, currentX).putInt(KEY_Y, currentY).apply();
               }
 
-              private void saveAccentColor(int col) {
-                  accentColor = col;
-                  prefs().edit().putInt(KEY_COLOR, col).apply();
-                  applyThemeColorToPill();
+              private void saveGradientColors(int c1, int c2) {
+                  primaryColor = c1;
+                  mixColor = c2;
+                  prefs().edit().putInt(KEY_COLOR_1, c1).putInt(KEY_COLOR_2, c2).apply();
+                  applyGradientThemeToPill();
+                  ProSongWidgetProvider.refreshAll(this);
               }
 
               @Override
@@ -2650,7 +2733,7 @@ jobs:
                   if (overlayView == null) {
                       attachGoldenEdgeOverlay();
                   } else {
-                      applyThemeColorToPill();
+                      applyGradientThemeToPill();
                       bindOverlayState();
                   }
                   return START_STICKY;
@@ -2684,19 +2767,67 @@ jobs:
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       }
 
-                      setupFree2DDrag();
-                      applyThemeColorToPill();
+                      setupFullWidgetHoldDrag();
+                      applyGradientThemeToPill();
                       bindOverlayState();
                       windowManager.addView(overlayView, layoutParams);
                   } catch (Exception ignored) {
                   }
               }
 
-              private void applyThemeColorToPill() {
+              private Drawable tintVectorToGradient(int resId, int c1, int c2, int outW, int outH) {
+                  Drawable src = getResources().getDrawable(resId, getTheme());
+                  if (src == null) return null;
+                  int w = Math.max(12, dp(outW));
+                  int h = Math.max(12, dp(outH));
+                  Bitmap raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                  Canvas cRaw = new Canvas(raw);
+                  src.setBounds(0, 0, w, h);
+                  src.draw(cRaw);
+
+                  Bitmap tinted = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                  Canvas canvas = new Canvas(tinted);
+                  Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  maskPaint.setShader(new LinearGradient(
+                          0f, 0f, (float) w, (float) h,
+                          new int[]{lighten(c1, 0.25f), blendColors(c1, c2, 0.5f), lighten(c2, 0.25f)},
+                          null,
+                          Shader.TileMode.CLAMP
+                  ));
+                  canvas.drawRect(0f, 0f, (float) w, (float) h, maskPaint);
+
+                  Paint dstOut = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  dstOut.setXfermode(new android.graphics.PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+                  canvas.drawBitmap(raw, 0f, 0f, dstOut);
+                  return new BitmapDrawable(getResources(), tinted);
+              }
+
+              private void applyGradientThemeToPill() {
                   if (overlayView == null) return;
+                  int blendedMid = blendColors(primaryColor, mixColor, 0.5f);
+
                   LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
                   if (col != null) {
-                      col.setBackground(new CustomAccentPillDrawable(accentColor));
+                      col.setBackground(new GradientMixPillDrawable(primaryColor, mixColor));
+                  }
+
+                  ImageView crownIv = overlayView.findViewById(R.id.iv_e_crown);
+                  if (crownIv != null) {
+                      Drawable crownGrad = tintVectorToGradient(
+                              R.drawable.ic_golden_crown, primaryColor, mixColor, 36, 20);
+                      if (crownGrad != null) crownIv.setImageDrawable(crownGrad);
+                  }
+
+                  ImageView eyeIv = overlayView.findViewById(R.id.iv_e_eye);
+                  if (eyeIv != null) {
+                      Drawable eyeGrad = tintVectorToGradient(
+                              R.drawable.ic_cyan_eye, mixColor, primaryColor, 24, 16);
+                      if (eyeGrad != null) eyeIv.setImageDrawable(eyeGrad);
+                  }
+
+                  TextView countTv = overlayView.findViewById(R.id.tv_e_count);
+                  if (countTv != null) {
+                      countTv.setTextColor(lighten(mixColor, 0.2f));
                   }
 
                   ImageButton micBtn = overlayView.findViewById(R.id.btn_e_mic);
@@ -2704,7 +2835,7 @@ jobs:
                       GradientDrawable micBg = new GradientDrawable();
                       micBg.setShape(GradientDrawable.OVAL);
                       micBg.setColor(0xFF18181B);
-                      micBg.setStroke(dp(1.2f), darken(accentColor, 0.55f));
+                      micBg.setStroke(dp(1.2f), darken(primaryColor, 0.55f));
                       micBtn.setBackground(micBg);
                   }
 
@@ -2713,18 +2844,18 @@ jobs:
                       GradientDrawable playBg = new GradientDrawable();
                       playBg.setShape(GradientDrawable.OVAL);
                       playBg.setColor(0xFF0B0B0D);
-                      playBg.setStroke(dp(2.2f), lighten(accentColor, 0.25f));
+                      playBg.setStroke(dp(2.2f), lighten(blendedMid, 0.2f));
                       playBtn.setBackground(playBg);
                   }
 
                   int[] smallIds = new int[]{R.id.btn_e_next, R.id.btn_e_prev, R.id.btn_e_random};
-                  for (int id : smallIds) {
-                      ImageButton sb = overlayView.findViewById(id);
+                  for (int i = 0; i < smallIds.length; i++) {
+                      ImageButton sb = overlayView.findViewById(smallIds[i]);
                       if (sb != null) {
                           GradientDrawable sBg = new GradientDrawable();
                           sBg.setShape(GradientDrawable.OVAL);
                           sBg.setColor(0xFF0D0D10);
-                          sBg.setStroke(dp(1.3f), accentColor);
+                          sBg.setStroke(dp(1.3f), blendColors(primaryColor, mixColor, i * 0.5f));
                           sb.setBackground(sBg);
                       }
                   }
@@ -2748,18 +2879,20 @@ jobs:
                   return Color.rgb(r, g, b);
               }
 
-              // Free 2D dragging anywhere on screen so multitasking is never blocked
-              private void setupFree2DDrag() {
+              // Hold anywhere on the entire floating widget to drag freely in 2D
+              private void setupFullWidgetHoldDrag() {
                   if (overlayView == null || layoutParams == null || windowManager == null) return;
-                  View dragHandle = overlayView.findViewById(R.id.edge_drag_handle);
-                  View target = (dragHandle != null) ? dragHandle : overlayView;
+                  final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+                  final long holdDelayMs = 140L;
 
-                  target.setOnTouchListener(new View.OnTouchListener() {
+                  View.OnTouchListener fullDragListener = new View.OnTouchListener() {
                       private float startRawX = 0f;
                       private float startRawY = 0f;
                       private int initParamX = 0;
                       private int initParamY = 0;
+                      private boolean dragEngaged = false;
                       private boolean moved = false;
+                      private final Runnable engageDragRunnable = () -> dragEngaged = true;
 
                       @Override
                       public boolean onTouch(View v, MotionEvent event) {
@@ -2769,39 +2902,53 @@ jobs:
                                   startRawY = event.getRawY();
                                   initParamX = layoutParams.x;
                                   initParamY = layoutParams.y;
+                                  dragEngaged = false;
                                   moved = false;
+                                  mainHandler.removeCallbacks(engageDragRunnable);
+                                  mainHandler.postDelayed(engageDragRunnable, holdDelayMs);
                                   return true;
 
                               case MotionEvent.ACTION_MOVE:
                                   float dx = event.getRawX() - startRawX;
                                   float dy = event.getRawY() - startRawY;
-                                  if (Math.hypot(dx, dy) > 8f) {
+                                  if (Math.hypot(dx, dy) > Math.max(6f, touchSlop * 0.65f)) {
+                                      dragEngaged = true;
                                       moved = true;
+                                      mainHandler.removeCallbacks(engageDragRunnable);
                                   }
-                                  int screenW = getResources().getDisplayMetrics().widthPixels;
-                                  int screenH = getResources().getDisplayMetrics().heightPixels;
-                                  int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
-                                  int maxY = Math.max(60, screenH / 2 - 140);
+                                  if (dragEngaged) {
+                                      int screenW = getResources().getDisplayMetrics().widthPixels;
+                                      int screenH = getResources().getDisplayMetrics().heightPixels;
+                                      int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
+                                      int maxY = Math.max(60, screenH / 2 - 120);
 
-                                  // Gravity.END means x increases toward left
-                                  int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
-                                  int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
+                                      int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
+                                      int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
 
-                                  layoutParams.x = nextX;
-                                  layoutParams.y = nextY;
-                                  currentX = nextX;
-                                  currentY = nextY;
-                                  try {
-                                      windowManager.updateViewLayout(overlayView, layoutParams);
-                                  } catch (Exception ignored) {
+                                      layoutParams.x = nextX;
+                                      layoutParams.y = nextY;
+                                      currentX = nextX;
+                                      currentY = nextY;
+                                      try {
+                                          windowManager.updateViewLayout(overlayView, layoutParams);
+                                      } catch (Exception ignored) {
+                                      }
+                                      return true;
                                   }
-                                  return true;
+                                  return false;
 
                               case MotionEvent.ACTION_UP:
                               case MotionEvent.ACTION_CANCEL:
-                                  savePositionState();
-                                  if (!moved) {
-                                      sendServiceAction(ProSongWidgetProvider.ACTION_PLAY_PAUSE);
+                                  mainHandler.removeCallbacks(engageDragRunnable);
+                                  if (moved) {
+                                      savePositionState();
+                                      dragEngaged = false;
+                                      moved = false;
+                                      return true;
+                                  }
+                                  dragEngaged = false;
+                                  if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                                      v.performClick();
                                   }
                                   return true;
 
@@ -2809,7 +2956,13 @@ jobs:
                                   return false;
                           }
                       }
-                  });
+                  };
+
+                  overlayView.setOnTouchListener(fullDragListener);
+                  LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
+                  if (col != null) col.setOnTouchListener(fullDragListener);
+                  View dragHandle = overlayView.findViewById(R.id.edge_drag_handle);
+                  if (dragHandle != null) dragHandle.setOnTouchListener(fullDragListener);
               }
 
               private void bindOverlayState() {
@@ -2840,7 +2993,7 @@ jobs:
                           GradientDrawable micBg = new GradientDrawable();
                           micBg.setShape(GradientDrawable.OVAL);
                           micBg.setColor(0xFF18181B);
-                          micBg.setStroke(dp(1.2f), darken(accentColor, 0.55f));
+                          micBg.setStroke(dp(1.2f), darken(primaryColor, 0.55f));
                           micBtn.setBackground(micBg);
                       }
                       micBtn.setOnClickListener(v -> triggerMicOverlay());
@@ -2882,10 +3035,14 @@ jobs:
                               PixelFormat.TRANSLUCENT
                       );
 
-                      final int[] draftColor = new int[]{accentColor};
+                      final int[] slotColors = new int[]{primaryColor, mixColor};
+                      final int[] activeSlot = new int[]{0};
+
                       View backdrop = colorPickerView.findViewById(R.id.color_picker_backdrop);
                       View previewSwatch = colorPickerView.findViewById(R.id.v_picked_color_preview);
                       TextView hexTv = colorPickerView.findViewById(R.id.tv_picked_hex);
+                      Button btnSlot1 = colorPickerView.findViewById(R.id.btn_slot_primary);
+                      Button btnSlot2 = colorPickerView.findViewById(R.id.btn_slot_mix);
                       FrameLayout svHost = colorPickerView.findViewById(R.id.fl_sv_box_host);
                       FrameLayout hueHost = colorPickerView.findViewById(R.id.fl_hue_bar_host);
                       Button btnGold = colorPickerView.findViewById(R.id.btn_color_reset);
@@ -2895,49 +3052,78 @@ jobs:
                       final ColorGradientPickerView svView = new ColorGradientPickerView(this);
                       final HueSpectrumBarView hueView = new HueSpectrumBarView(this);
 
-                      svView.setInitialColor(draftColor[0]);
-                      hueView.setInitialColor(draftColor[0]);
+                      svView.setInitialColor(slotColors[0]);
+                      hueView.setInitialColor(slotColors[0]);
 
-                      Runnable syncSwatch = () -> {
-                          int c = draftColor[0];
+                      Runnable syncSwatchAndTabs = () -> {
+                          int c1 = slotColors[0];
+                          int c2 = slotColors[1];
                           if (previewSwatch != null) {
-                              GradientDrawable sw = new GradientDrawable();
-                              sw.setShape(GradientDrawable.OVAL);
-                              sw.setColor(c);
-                              sw.setStroke(dp(1.5f), Color.WHITE);
-                              previewSwatch.setBackground(sw);
+                              GradientDrawable mixBar = new GradientDrawable(
+                                      GradientDrawable.Orientation.LEFT_RIGHT,
+                                      new int[]{c1, c2}
+                              );
+                              mixBar.setCornerRadius(dp(8f));
+                              mixBar.setStroke(dp(1.5f), Color.WHITE);
+                              previewSwatch.setBackground(mixBar);
                           }
                           if (hexTv != null) {
-                              hexTv.setText(String.format("#%06X", (0xFFFFFF & c)));
+                              hexTv.setText(String.format("#%06X+%06X", (0xFFFFFF & c1), (0xFFFFFF & c2)));
+                          }
+                          if (btnSlot1 != null) {
+                              btnSlot1.setBackgroundResource(activeSlot[0] == 0
+                                      ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                          }
+                          if (btnSlot2 != null) {
+                              btnSlot2.setBackgroundResource(activeSlot[0] == 1
+                                      ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
                           }
                       };
 
+                      if (btnSlot1 != null) {
+                          btnSlot1.setOnClickListener(v -> {
+                              activeSlot[0] = 0;
+                              svView.setInitialColor(slotColors[0]);
+                              hueView.setInitialColor(slotColors[0]);
+                              syncSwatchAndTabs.run();
+                          });
+                      }
+
+                      if (btnSlot2 != null) {
+                          btnSlot2.setOnClickListener(v -> {
+                              activeSlot[0] = 1;
+                              svView.setInitialColor(slotColors[1]);
+                              hueView.setInitialColor(slotColors[1]);
+                              syncSwatchAndTabs.run();
+                          });
+                      }
+
                       svView.setOnColorChanged(c -> {
-                          draftColor[0] = c;
-                          syncSwatch.run();
+                          slotColors[activeSlot[0]] = c;
+                          syncSwatchAndTabs.run();
                       });
 
                       hueView.setOnHueChanged(h -> {
                           svView.setHue(h);
-                          draftColor[0] = svView.getSelectedColor();
-                          syncSwatch.run();
+                          slotColors[activeSlot[0]] = svView.getSelectedColor();
+                          syncSwatchAndTabs.run();
                       });
 
                       if (svHost != null) svHost.addView(svView);
                       if (hueHost != null) hueHost.addView(hueView);
-                      syncSwatch.run();
+                      syncSwatchAndTabs.run();
 
                       if (backdrop != null) backdrop.setOnClickListener(v -> closeColorGradientPicker());
                       if (btnCancel != null) btnCancel.setOnClickListener(v -> closeColorGradientPicker());
                       if (btnGold != null) {
                           btnGold.setOnClickListener(v -> {
-                              saveAccentColor(DEFAULT_GOLD);
+                              saveGradientColors(DEFAULT_GOLD_1, DEFAULT_GOLD_2);
                               closeColorGradientPicker();
                           });
                       }
                       if (btnApply != null) {
                           btnApply.setOnClickListener(v -> {
-                              saveAccentColor(draftColor[0]);
+                              saveGradientColors(slotColors[0], slotColors[1]);
                               closeColorGradientPicker();
                           });
                       }
@@ -3009,15 +3195,17 @@ jobs:
                   return null;
               }
 
-              private static class CustomAccentPillDrawable extends Drawable {
-                  private final int accent;
+              private static class GradientMixPillDrawable extends Drawable {
+                  private final int c1;
+                  private final int c2;
                   private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint bodyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint streakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-                  CustomAccentPillDrawable(int accentColor) {
-                      this.accent = accentColor;
+                  GradientMixPillDrawable(int color1, int color2) {
+                      this.c1 = color1;
+                      this.c2 = color2;
                   }
 
                   private static int withAlpha(int rgb, int alpha) {
@@ -3034,17 +3222,18 @@ jobs:
                       float inset = 4.5f;
                       RectF pillRect = new RectF(inset, inset, w - inset, h - inset);
                       float radius = (w - inset * 2f) / 2f;
+                      int mid = blendColors(c1, c2, 0.5f);
 
                       glowPaint.setStyle(Paint.Style.STROKE);
                       glowPaint.setStrokeWidth(7f);
-                      glowPaint.setColor(withAlpha(accent, 0x2E));
+                      glowPaint.setColor(withAlpha(mid, 0x30));
                       canvas.drawRoundRect(new RectF(2f, 2f, w - 2f, h - 2f), radius + 2f, radius + 2f, glowPaint);
 
                       glowPaint.setStrokeWidth(3.5f);
-                      glowPaint.setColor(withAlpha(accent, 0x55));
+                      glowPaint.setColor(withAlpha(c1, 0x58));
                       canvas.drawRoundRect(new RectF(3.5f, 3.5f, w - 3.5f, h - 3.5f), radius + 1f, radius + 1f, glowPaint);
 
-                      int midTint = (0xFA << 24) | (darken(accent, 0.16f) & 0x00FFFFFF);
+                      int midTint = (0xFA << 24) | (darken(mid, 0.16f) & 0x00FFFFFF);
                       bodyPaint.setShader(new LinearGradient(
                               0f, 0f, w, h,
                               new int[]{0xF7070709, midTint, 0xF7060608},
@@ -3058,10 +3247,10 @@ jobs:
                       clipPath.addRoundRect(pillRect, radius, radius, Path.Direction.CW);
                       canvas.clipPath(clipPath);
 
-                      int hiStreak = withAlpha(lighten(accent, 0.25f), 0x3D);
+                      int hiStreak = withAlpha(lighten(c2, 0.25f), 0x42);
                       streakPaint.setShader(new LinearGradient(
                               0f, h * 0.15f, w, h * 0.45f,
-                              new int[]{withAlpha(accent, 0x00), hiStreak, withAlpha(accent, 0x00)},
+                              new int[]{withAlpha(c1, 0x00), hiStreak, withAlpha(c2, 0x00)},
                               new float[]{0f, 0.5f, 1f},
                               Shader.TileMode.CLAMP
                       ));
@@ -3084,15 +3273,15 @@ jobs:
                       canvas.restoreToCount(save);
 
                       borderPaint.setStyle(Paint.Style.STROKE);
-                      borderPaint.setStrokeWidth(2.2f);
+                      borderPaint.setStrokeWidth(2.3f);
                       borderPaint.setShader(new LinearGradient(
                               0f, 0f, 0f, h,
                               new int[]{
-                                      lighten(accent, 0.25f),
-                                      accent,
-                                      lighten(accent, 0.15f),
-                                      darken(accent, 0.72f),
-                                      lighten(accent, 0.25f)
+                                      lighten(c1, 0.25f),
+                                      c1,
+                                      mid,
+                                      c2,
+                                      lighten(c2, 0.25f)
                               },
                               null,
                               Shader.TileMode.CLAMP
@@ -3114,6 +3303,7 @@ jobs:
           }
           """)
 
+          # Bottom 50% Song Queue Activity
           write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
           package com.vidofy.widgetplay;
 
@@ -3134,6 +3324,7 @@ jobs:
           import android.widget.BaseAdapter;
           import android.widget.Button;
           import android.widget.EditText;
+          import android.widget.LinearLayout;
           import android.widget.ListView;
           import android.widget.Spinner;
           import android.widget.TextView;
@@ -3180,6 +3371,14 @@ jobs:
                       w.setNavigationBarColor(Color.TRANSPARENT);
                   }
                   setContentView(R.layout.activity_song_queue);
+
+                  LinearLayout cardContainer = findViewById(R.id.queue_card_container);
+                  if (cardContainer != null) {
+                      int screenH = getResources().getDisplayMetrics().heightPixels;
+                      ViewGroup.LayoutParams lp = cardContainer.getLayoutParams();
+                      lp.height = Math.max(220, Math.round(screenH * 0.50f));
+                      cardContainer.setLayoutParams(lp);
+                  }
 
                   View outsideBackdrop = findViewById(R.id.queue_outside_backdrop);
                   if (outsideBackdrop != null) {
@@ -4182,6 +4381,7 @@ jobs:
           import android.graphics.Paint;
           import android.graphics.RectF;
           import android.graphics.Shader;
+          import android.graphics.drawable.Drawable;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.os.Build;
@@ -4223,8 +4423,8 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v21";
-              private static final int NOTIF_ID = 821;
+              private static final String CH_ID = "vidofy_original_popular_ch_v22";
+              private static final int NOTIF_ID = 822;
               private static final int MAX_SONGS = 120;
 
               private static final String[] BLOCKED_TERMS = new String[]{
@@ -4444,6 +4644,10 @@ jobs:
                   );
                   Bitmap scaled = Bitmap.createScaledBitmap(square, 240, 240, true);
 
+                  int c1 = EdgeStickyOverlayService.getSavedPrimaryColor(this);
+                  int c2 = EdgeStickyOverlayService.getSavedMixColor(this);
+                  int borderMix = EdgeStickyOverlayService.blendColors(c1, c2, 0.5f);
+
                   Bitmap rounded = Bitmap.createBitmap(240, 240, Bitmap.Config.ARGB_8888);
                   Canvas canvas = new Canvas(rounded);
                   Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -4453,10 +4657,19 @@ jobs:
 
                   Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
                   stroke.setStyle(Paint.Style.STROKE);
-                  stroke.setStrokeWidth(3f);
-                  stroke.setColor(0xFFFBBF24);
+                  stroke.setStrokeWidth(3.5f);
+                  stroke.setColor(borderMix);
                   canvas.drawRoundRect(rect, 38f, 38f, stroke);
                   return rounded;
+              }
+
+              private Bitmap drawableToBitmap(Drawable d, int w, int h) {
+                  if (d == null) return null;
+                  Bitmap bmp = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+                  Canvas c = new Canvas(bmp);
+                  d.setBounds(0, 0, c.getWidth(), c.getHeight());
+                  d.draw(c);
+                  return bmp;
               }
 
               private String formatTime(int ms) {
@@ -4533,10 +4746,15 @@ jobs:
                   return PendingIntent.getService(this, reqCode, i, flags);
               }
 
-              private void bindCompactControls(RemoteViews rv, String liveTime) {
+              private void bindCompactControls(RemoteViews rv, String liveTime, Bitmap cardBgBmp, int c1, int c2) {
+                  if (cardBgBmp != null && !cardBgBmp.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.notif_root_box, cardBgBmp);
+                  }
                   rv.setTextViewText(R.id.tv_notif_title, SHARED_SONG_NAME);
                   rv.setTextViewText(R.id.tv_notif_time, liveTime);
+                  rv.setTextColor(R.id.tv_notif_time, c2);
                   rv.setTextViewText(R.id.tv_notif_dev, "Developer: " + DEV_NAME);
+                  rv.setTextColor(R.id.tv_notif_dev, c1);
                   rv.setImageViewResource(
                           R.id.btn_n_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
@@ -4568,10 +4786,15 @@ jobs:
                   );
               }
 
-              private void bindExpandedControls(RemoteViews rv, String liveTime) {
+              private void bindExpandedControls(RemoteViews rv, String liveTime, Bitmap cardBgBmp, int c1, int c2) {
+                  if (cardBgBmp != null && !cardBgBmp.isRecycled()) {
+                      rv.setImageViewBitmap(R.id.notif_big_root_box, cardBgBmp);
+                  }
                   rv.setTextViewText(R.id.tv_big_title, SHARED_SONG_NAME);
                   rv.setTextViewText(R.id.tv_big_dev, "Developer: " + DEV_NAME);
+                  rv.setTextColor(R.id.tv_big_dev, c1);
                   rv.setTextViewText(R.id.tv_big_time, liveTime);
+                  rv.setTextColor(R.id.tv_big_time, c2);
                   rv.setImageViewResource(
                           R.id.btn_b_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
@@ -4606,17 +4829,24 @@ jobs:
               private void pushNotification() {
                   try {
                       createChannel();
+                      int c1 = EdgeStickyOverlayService.getSavedPrimaryColor(this);
+                      int c2 = EdgeStickyOverlayService.getSavedMixColor(this);
+                      Drawable gradCard = EdgeStickyOverlayService.buildGradientCardDrawable(this, c1, c2);
+                      Bitmap cardBgBmp = drawableToBitmap(gradCard, 600, 180);
+
                       String liveTime = buildTimeLabel();
                       RemoteViews compactView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player);
                       RemoteViews bigView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player_big);
 
-                      bindCompactControls(compactView, liveTime);
-                      bindExpandedControls(bigView, liveTime);
+                      bindCompactControls(compactView, liveTime, cardBgBmp, c1, c2);
+                      bindExpandedControls(bigView, liveTime, cardBgBmp, c1, c2);
 
                       NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
                               .setSmallIcon(R.drawable.vidofy_app_logo)
                               .setContentTitle(SHARED_SONG_NAME)
                               .setContentText("Developer: " + DEV_NAME)
+                              .setColor(EdgeStickyOverlayService.blendColors(c1, c2, 0.5f))
+                              .setColorized(true)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
                               .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                               .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
