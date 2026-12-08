@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Exact #10 Golden Style Sticky Overlay + Dynamic Song Count + Transparent List
+      - name: Inject Free-Draggable Golden Pill + Millions-of-Colors Eye Picker + Transparent Queue
         run: |
           python3 - << 'PY'
           import os
@@ -376,7 +376,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Exact #10 Golden Style Vector Icons & Drawables
+          # Vector Drawables
           write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -520,7 +520,6 @@ jobs:
           </vector>
           """)
 
-          # Golden Style Pill Outer Glow & Metallic Dark Pill
           write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
@@ -566,7 +565,6 @@ jobs:
           </shape>
           """)
 
-          # Double-Ring Glowing Gold Center Play/Pause Button (Matches #10 Golden Style)
           write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
@@ -590,7 +588,6 @@ jobs:
           </layer-list>
           """)
 
-          # Gold-Rimmed Small Circle Buttons (Next / Prev / Loop)
           write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
@@ -599,7 +596,6 @@ jobs:
           </shape>
           """)
 
-          # Bar & Round Widget Drawables
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -791,7 +787,7 @@ jobs:
           </shape>
           """)
 
-          # Widget 1 Layout: Pure Dark Bar
+          # Widget Layouts
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -917,7 +913,6 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Round Widget
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1035,13 +1030,13 @@ jobs:
           </FrameLayout>
           """)
 
-          # EXACT #10 GOLDEN STYLE STICKY VERTICAL PILL LAYOUT
+          # Golden Pill Layout (Draggable Anywhere + Eye opens Millions-of-Colors Gradient Picker)
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/edge_outer_frame"
               android:layout_width="58dp"
               android:layout_height="wrap_content"
-              android:layout_gravity="end|center_vertical"
               android:clipChildren="false"
               android:clipToPadding="false"
               android:paddingTop="11dp"
@@ -1082,11 +1077,14 @@ jobs:
 
                       <ImageView
                           android:id="@+id/iv_e_eye"
-                          android:layout_width="17dp"
-                          android:layout_height="11dp"
+                          android:layout_width="22dp"
+                          android:layout_height="15dp"
                           android:layout_marginTop="2dp"
                           android:layout_marginBottom="1dp"
-                          android:contentDescription="Live Eye"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:padding="1dp"
+                          android:contentDescription="Pick Millions of Colors"
                           android:src="@drawable/ic_cyan_eye" />
 
                       <TextView
@@ -1180,7 +1178,127 @@ jobs:
           </FrameLayout>
           """)
 
-          # Notification Compact Layout
+          # Millions-of-Colors Gradient Picker Overlay Card
+          write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/color_picker_backdrop"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#66000000"
+              android:clickable="true"
+              android:focusable="true">
+
+              <LinearLayout
+                  android:id="@+id/color_picker_card"
+                  android:layout_width="290dp"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="center"
+                  android:background="@drawable/custom_popup_card"
+                  android:clickable="true"
+                  android:focusable="true"
+                  android:orientation="vertical"
+                  android:padding="12dp">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <TextView
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="Millions Color Gradient"
+                          android:textColor="#FFFFFF"
+                          android:textSize="13sp"
+                          android:textStyle="bold" />
+
+                      <View
+                          android:id="@+id/v_picked_color_preview"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:background="@drawable/golden_btn_small_circle" />
+
+                      <TextView
+                          android:id="@+id/tv_picked_hex"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:singleLine="true"
+                          android:text="#FBBF24"
+                          android:textColor="#00F0FF"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <FrameLayout
+                      android:id="@+id/fl_sv_box_host"
+                      android:layout_width="match_parent"
+                      android:layout_height="155dp"
+                      android:layout_marginTop="10dp" />
+
+                  <FrameLayout
+                      android:id="@+id/fl_hue_bar_host"
+                      android:layout_width="match_parent"
+                      android:layout_height="24dp"
+                      android:layout_marginTop="10dp" />
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="12dp"
+                      android:gravity="end"
+                      android:orientation="horizontal">
+
+                      <Button
+                          android:id="@+id/btn_color_reset"
+                          android:layout_width="wrap_content"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="6dp"
+                          android:background="@drawable/notif_btn_bg"
+                          android:minWidth="0dp"
+                          android:paddingLeft="10dp"
+                          android:paddingRight="10dp"
+                          android:text="Gold"
+                          android:textColor="#FDE047"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+
+                      <Button
+                          android:id="@+id/btn_color_cancel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="30dp"
+                          android:layout_marginEnd="6dp"
+                          android:background="@drawable/notif_btn_bg"
+                          android:minWidth="0dp"
+                          android:paddingLeft="10dp"
+                          android:paddingRight="10dp"
+                          android:text="Cancel"
+                          android:textColor="#94A3B8"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+
+                      <Button
+                          android:id="@+id/btn_color_apply"
+                          android:layout_width="wrap_content"
+                          android:layout_height="30dp"
+                          android:background="@drawable/notif_btn_play_bg"
+                          android:minWidth="0dp"
+                          android:paddingLeft="14dp"
+                          android:paddingRight="14dp"
+                          android:text="Apply"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+              </LinearLayout>
+          </FrameLayout>
+          """)
+
+          # Notification Layouts
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1320,7 +1438,6 @@ jobs:
           </LinearLayout>
           """)
 
-          # Notification Expanded Layout
           write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1458,7 +1575,6 @@ jobs:
           </LinearLayout>
           """)
 
-          # Clean List Row Layout
           write(os.path.join(base, "res/layout/item_queue_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1643,7 +1759,6 @@ jobs:
           </LinearLayout>
           """)
 
-          # Transparent Screen Around Compact Golden-Bordered Queue/Recent/Saved Card
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -2196,12 +2311,216 @@ jobs:
           }
           """)
 
+          # Millions-of-Colors 2D Saturation/Value + Hue Gradient Picker Views
+          write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.content.Context;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.ComposeShader;
+          import android.graphics.LinearGradient;
+          import android.graphics.Paint;
+          import android.graphics.PorterDuff;
+          import android.graphics.RectF;
+          import android.graphics.Shader;
+          import android.view.MotionEvent;
+          import android.view.View;
+
+          public class ColorGradientPickerView extends View {
+
+              public interface OnColorChanged {
+                  void onColor(int color);
+              }
+
+              private float hue = 45f; // Default Gold (~#FBBF24)
+              private float sat = 0.88f;
+              private float val = 0.98f;
+              private OnColorChanged listener;
+
+              private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint cursorOuter = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint cursorInner = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+              public ColorGradientPickerView(Context context) {
+                  super(context);
+                  cursorOuter.setStyle(Paint.Style.STROKE);
+                  cursorOuter.setStrokeWidth(3f);
+                  cursorOuter.setColor(Color.WHITE);
+
+                  cursorInner.setStyle(Paint.Style.STROKE);
+                  cursorInner.setStrokeWidth(1.5f);
+                  cursorInner.setColor(Color.BLACK);
+              }
+
+              public void setOnColorChanged(OnColorChanged cb) {
+                  this.listener = cb;
+              }
+
+              public void setInitialColor(int color) {
+                  float[] hsv = new float[3];
+                  Color.colorToHSV(color, hsv);
+                  this.hue = hsv[0];
+                  this.sat = Math.max(0.05f, hsv[1]);
+                  this.val = Math.max(0.15f, hsv[2]);
+                  invalidate();
+              }
+
+              public int getSelectedColor() {
+                  return Color.HSVToColor(new float[]{hue, sat, val});
+              }
+
+              @Override
+              protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+                  super.onSizeChanged(w, h, oldw, oldh);
+                  rebuildShader(w, h);
+              }
+
+              private void rebuildShader(int w, int h) {
+                  if (w <= 0 || h <= 0) return;
+                  int pureHue = Color.HSVToColor(new float[]{hue, 1f, 1f});
+                  Shader satShader = new LinearGradient(
+                          0f, 0f, (float) w, 0f,
+                          Color.WHITE, pureHue, Shader.TileMode.CLAMP);
+                  Shader valShader = new LinearGradient(
+                          0f, 0f, 0f, (float) h,
+                          Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP);
+                  boxPaint.setShader(new ComposeShader(satShader, valShader, PorterDuff.Mode.SRC_OVER));
+              }
+
+              public void setHue(float newHue) {
+                  this.hue = Math.max(0f, Math.min(359.9f, newHue));
+                  rebuildShader(getWidth(), getHeight());
+                  invalidate();
+                  if (listener != null) listener.onColor(getSelectedColor());
+              }
+
+              @Override
+              protected void onDraw(Canvas canvas) {
+                  super.onDraw(canvas);
+                  int w = getWidth();
+                  int h = getHeight();
+                  if (w <= 0 || h <= 0) return;
+                  if (boxPaint.getShader() == null) rebuildShader(w, h);
+
+                  RectF r = new RectF(0f, 0f, (float) w, (float) h);
+                  canvas.drawRoundRect(r, 18f, 18f, boxPaint);
+
+                  float cx = sat * w;
+                  float cy = (1f - val) * h;
+                  canvas.drawCircle(cx, cy, 10f, cursorOuter);
+                  canvas.drawCircle(cx, cy, 8.5f, cursorInner);
+              }
+
+              @Override
+              public boolean onTouchEvent(MotionEvent event) {
+                  int w = getWidth();
+                  int h = getHeight();
+                  if (w <= 0 || h <= 0) return false;
+
+                  float x = Math.max(0f, Math.min((float) w, event.getX()));
+                  float y = Math.max(0f, Math.min((float) h, event.getY()));
+
+                  sat = x / (float) w;
+                  val = 1f - (y / (float) h);
+                  invalidate();
+                  if (listener != null) listener.onColor(getSelectedColor());
+                  return true;
+              }
+          }
+          """)
+
+          write(os.path.join(pkg_dir, "HueSpectrumBarView.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.content.Context;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.LinearGradient;
+          import android.graphics.Paint;
+          import android.graphics.RectF;
+          import android.graphics.Shader;
+          import android.view.MotionEvent;
+          import android.view.View;
+
+          public class HueSpectrumBarView extends View {
+
+              public interface OnHueChanged {
+                  void onHue(float hue);
+              }
+
+              private float hue = 45f;
+              private OnHueChanged listener;
+              private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint thumbPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+              public HueSpectrumBarView(Context context) {
+                  super(context);
+                  thumbPaint.setStyle(Paint.Style.STROKE);
+                  thumbPaint.setStrokeWidth(3f);
+                  thumbPaint.setColor(Color.WHITE);
+              }
+
+              public void setOnHueChanged(OnHueChanged cb) {
+                  this.listener = cb;
+              }
+
+              public void setInitialColor(int color) {
+                  float[] hsv = new float[3];
+                  Color.colorToHSV(color, hsv);
+                  this.hue = hsv[0];
+                  invalidate();
+              }
+
+              @Override
+              protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+                  super.onSizeChanged(w, h, oldw, oldh);
+                  if (w > 0 && h > 0) {
+                      int[] spectrum = new int[]{
+                              0xFFFF0000, 0xFFFFFF00, 0xFF00FF00,
+                              0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000
+                      };
+                      barPaint.setShader(new LinearGradient(
+                              0f, 0f, (float) w, 0f,
+                              spectrum, null, Shader.TileMode.CLAMP));
+                  }
+              }
+
+              @Override
+              protected void onDraw(Canvas canvas) {
+                  super.onDraw(canvas);
+                  int w = getWidth();
+                  int h = getHeight();
+                  if (w <= 0 || h <= 0) return;
+
+                  RectF r = new RectF(0f, 3f, (float) w, (float) h - 3f);
+                  canvas.drawRoundRect(r, 12f, 12f, barPaint);
+
+                  float tx = (hue / 360f) * w;
+                  canvas.drawCircle(tx, h / 2f, (h / 2f) - 2f, thumbPaint);
+              }
+
+              @Override
+              public boolean onTouchEvent(MotionEvent event) {
+                  int w = getWidth();
+                  if (w <= 0) return false;
+                  float x = Math.max(0f, Math.min((float) w, event.getX()));
+                  hue = (x / (float) w) * 359.9f;
+                  invalidate();
+                  if (listener != null) listener.onHue(hue);
+                  return true;
+              }
+          }
+          """)
+
+          # Free-Draggable Golden Pill Overlay Service + Eye Color Gradient Picker
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.SharedPreferences;
           import android.graphics.Canvas;
           import android.graphics.Color;
           import android.graphics.LinearGradient;
@@ -2211,6 +2530,7 @@ jobs:
           import android.graphics.RectF;
           import android.graphics.Shader;
           import android.graphics.drawable.Drawable;
+          import android.graphics.drawable.GradientDrawable;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
@@ -2221,19 +2541,31 @@ jobs:
           import android.view.MotionEvent;
           import android.view.View;
           import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
           import android.widget.ImageButton;
+          import android.widget.ImageView;
           import android.widget.LinearLayout;
           import android.widget.TextView;
 
           public class EdgeStickyOverlayService extends Service {
+
+              private static final String PREFS_NAME = "vidofy_overlay_prefs_v2";
+              private static final String KEY_X = "pill_x";
+              private static final String KEY_Y = "pill_y";
+              private static final String KEY_COLOR = "pill_accent_color";
+              private static final int DEFAULT_GOLD = 0xFFFBBF24;
 
               private static EdgeStickyOverlayService instance;
               private static boolean promptedThisBoot = false;
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private WindowManager windowManager;
               private View overlayView;
+              private View colorPickerView;
               private WindowManager.LayoutParams layoutParams;
+              private int currentX = 0;
               private int currentY = 0;
+              private int accentColor = DEFAULT_GOLD;
 
               public static void ensureOrRequest(Context ctx) {
                   if (ctx == null) return;
@@ -2275,6 +2607,27 @@ jobs:
                   svc.mainHandler.post(svc::bindOverlayState);
               }
 
+              private SharedPreferences prefs() {
+                  return getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+              }
+
+              private void loadSavedState() {
+                  SharedPreferences p = prefs();
+                  currentX = p.getInt(KEY_X, 0);
+                  currentY = p.getInt(KEY_Y, 0);
+                  accentColor = p.getInt(KEY_COLOR, DEFAULT_GOLD);
+              }
+
+              private void savePositionState() {
+                  prefs().edit().putInt(KEY_X, currentX).putInt(KEY_Y, currentY).apply();
+              }
+
+              private void saveAccentColor(int col) {
+                  accentColor = col;
+                  prefs().edit().putInt(KEY_COLOR, col).apply();
+                  applyThemeColorToPill();
+              }
+
               @Override
               public void onCreate() {
                   super.onCreate();
@@ -2283,6 +2636,7 @@ jobs:
                       stopSelf();
                       return;
                   }
+                  loadSavedState();
                   attachGoldenEdgeOverlay();
               }
 
@@ -2292,9 +2646,11 @@ jobs:
                       stopSelf();
                       return START_NOT_STICKY;
                   }
+                  loadSavedState();
                   if (overlayView == null) {
                       attachGoldenEdgeOverlay();
                   } else {
+                      applyThemeColorToPill();
                       bindOverlayState();
                   }
                   return START_STICKY;
@@ -2320,7 +2676,7 @@ jobs:
                               PixelFormat.TRANSLUCENT
                       );
                       layoutParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
-                      layoutParams.x = 0;
+                      layoutParams.x = currentX;
                       layoutParams.y = currentY;
 
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -2328,60 +2684,127 @@ jobs:
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
                       }
 
-                      LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
-                      if (col != null) {
-                          col.setBackground(new GoldenShimmerPillDrawable());
-                      }
-
-                      setupVerticalDragSticky();
+                      setupFree2DDrag();
+                      applyThemeColorToPill();
                       bindOverlayState();
                       windowManager.addView(overlayView, layoutParams);
                   } catch (Exception ignored) {
                   }
               }
 
-              private void setupVerticalDragSticky() {
+              private void applyThemeColorToPill() {
+                  if (overlayView == null) return;
+                  LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
+                  if (col != null) {
+                      col.setBackground(new CustomAccentPillDrawable(accentColor));
+                  }
+
+                  ImageButton micBtn = overlayView.findViewById(R.id.btn_e_mic);
+                  if (micBtn != null && !ProSongWidgetProvider.isMicGreenState()) {
+                      GradientDrawable micBg = new GradientDrawable();
+                      micBg.setShape(GradientDrawable.OVAL);
+                      micBg.setColor(0xFF18181B);
+                      micBg.setStroke(dp(1.2f), darken(accentColor, 0.55f));
+                      micBtn.setBackground(micBg);
+                  }
+
+                  ImageButton playBtn = overlayView.findViewById(R.id.btn_e_play_pause);
+                  if (playBtn != null) {
+                      GradientDrawable playBg = new GradientDrawable();
+                      playBg.setShape(GradientDrawable.OVAL);
+                      playBg.setColor(0xFF0B0B0D);
+                      playBg.setStroke(dp(2.2f), lighten(accentColor, 0.25f));
+                      playBtn.setBackground(playBg);
+                  }
+
+                  int[] smallIds = new int[]{R.id.btn_e_next, R.id.btn_e_prev, R.id.btn_e_random};
+                  for (int id : smallIds) {
+                      ImageButton sb = overlayView.findViewById(id);
+                      if (sb != null) {
+                          GradientDrawable sBg = new GradientDrawable();
+                          sBg.setShape(GradientDrawable.OVAL);
+                          sBg.setColor(0xFF0D0D10);
+                          sBg.setStroke(dp(1.3f), accentColor);
+                          sb.setBackground(sBg);
+                      }
+                  }
+              }
+
+              private int dp(float val) {
+                  return Math.max(1, Math.round(val * getResources().getDisplayMetrics().density));
+              }
+
+              private static int darken(int color, float factor) {
+                  int r = Math.max(0, Math.min(255, Math.round(Color.red(color) * factor)));
+                  int g = Math.max(0, Math.min(255, Math.round(Color.green(color) * factor)));
+                  int b = Math.max(0, Math.min(255, Math.round(Color.blue(color) * factor)));
+                  return Color.rgb(r, g, b);
+              }
+
+              private static int lighten(int color, float factor) {
+                  int r = Math.min(255, Math.round(Color.red(color) + (255 - Color.red(color)) * factor));
+                  int g = Math.min(255, Math.round(Color.green(color) + (255 - Color.green(color)) * factor));
+                  int b = Math.min(255, Math.round(Color.blue(color) + (255 - Color.blue(color)) * factor));
+                  return Color.rgb(r, g, b);
+              }
+
+              // Free 2D dragging anywhere on screen so multitasking is never blocked
+              private void setupFree2DDrag() {
                   if (overlayView == null || layoutParams == null || windowManager == null) return;
                   View dragHandle = overlayView.findViewById(R.id.edge_drag_handle);
                   View target = (dragHandle != null) ? dragHandle : overlayView;
 
                   target.setOnTouchListener(new View.OnTouchListener() {
-                      private float initialTouchY = 0f;
-                      private int initialY = 0;
+                      private float startRawX = 0f;
+                      private float startRawY = 0f;
+                      private int initParamX = 0;
+                      private int initParamY = 0;
                       private boolean moved = false;
 
                       @Override
                       public boolean onTouch(View v, MotionEvent event) {
                           switch (event.getActionMasked()) {
                               case MotionEvent.ACTION_DOWN:
-                                  initialTouchY = event.getRawY();
-                                  initialY = layoutParams.y;
+                                  startRawX = event.getRawX();
+                                  startRawY = event.getRawY();
+                                  initParamX = layoutParams.x;
+                                  initParamY = layoutParams.y;
                                   moved = false;
                                   return true;
+
                               case MotionEvent.ACTION_MOVE:
-                                  int dy = (int) (event.getRawY() - initialTouchY);
-                                  if (Math.abs(dy) > 8) moved = true;
-                                  int maxRange = getResources().getDisplayMetrics().heightPixels / 2 - 160;
-                                  int nextY = Math.max(-maxRange, Math.min(maxRange, initialY + dy));
-                                  layoutParams.x = 0;
+                                  float dx = event.getRawX() - startRawX;
+                                  float dy = event.getRawY() - startRawY;
+                                  if (Math.hypot(dx, dy) > 8f) {
+                                      moved = true;
+                                  }
+                                  int screenW = getResources().getDisplayMetrics().widthPixels;
+                                  int screenH = getResources().getDisplayMetrics().heightPixels;
+                                  int maxX = Math.max(20, screenW - overlayView.getWidth() - 12);
+                                  int maxY = Math.max(60, screenH / 2 - 140);
+
+                                  // Gravity.END means x increases toward left
+                                  int nextX = Math.max(-24, Math.min(maxX, initParamX - Math.round(dx)));
+                                  int nextY = Math.max(-maxY, Math.min(maxY, initParamY + Math.round(dy)));
+
+                                  layoutParams.x = nextX;
                                   layoutParams.y = nextY;
+                                  currentX = nextX;
                                   currentY = nextY;
                                   try {
                                       windowManager.updateViewLayout(overlayView, layoutParams);
                                   } catch (Exception ignored) {
                                   }
                                   return true;
+
                               case MotionEvent.ACTION_UP:
                               case MotionEvent.ACTION_CANCEL:
-                                  layoutParams.x = 0;
-                                  try {
-                                      windowManager.updateViewLayout(overlayView, layoutParams);
-                                  } catch (Exception ignored) {
-                                  }
+                                  savePositionState();
                                   if (!moved) {
                                       sendServiceAction(ProSongWidgetProvider.ACTION_PLAY_PAUSE);
                                   }
                                   return true;
+
                               default:
                                   return false;
                           }
@@ -2395,6 +2818,7 @@ jobs:
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
                   int count = ProSongWidgetProvider.getQueueCountState();
 
+                  ImageView eyeIv = overlayView.findViewById(R.id.iv_e_eye);
                   TextView countTv = overlayView.findViewById(R.id.tv_e_count);
                   ImageButton micBtn = overlayView.findViewById(R.id.btn_e_mic);
                   ImageButton playBtn = overlayView.findViewById(R.id.btn_e_play_pause);
@@ -2403,13 +2827,22 @@ jobs:
                   ImageButton randBtn = overlayView.findViewById(R.id.btn_e_random);
                   ImageButton listBtn = overlayView.findViewById(R.id.btn_e_list);
 
+                  if (eyeIv != null) {
+                      eyeIv.setOnClickListener(v -> openColorGradientPicker());
+                  }
                   if (countTv != null) {
                       countTv.setText(String.valueOf(count));
                   }
                   if (micBtn != null) {
-                      micBtn.setBackgroundResource(micGreen
-                              ? R.drawable.golden_btn_mic_active
-                              : R.drawable.golden_btn_mic_circle);
+                      if (micGreen) {
+                          micBtn.setBackgroundResource(R.drawable.golden_btn_mic_active);
+                      } else {
+                          GradientDrawable micBg = new GradientDrawable();
+                          micBg.setShape(GradientDrawable.OVAL);
+                          micBg.setColor(0xFF18181B);
+                          micBg.setStroke(dp(1.2f), darken(accentColor, 0.55f));
+                          micBtn.setBackground(micBg);
+                      }
                       micBtn.setOnClickListener(v -> triggerMicOverlay());
                   }
                   if (playBtn != null) {
@@ -2429,6 +2862,98 @@ jobs:
                   }
                   if (listBtn != null) {
                       listBtn.setOnClickListener(v -> openTransparentListOverlay());
+                  }
+              }
+
+              private void openColorGradientPicker() {
+                  if (windowManager == null || colorPickerView != null) return;
+                  try {
+                      colorPickerView = LayoutInflater.from(this).inflate(R.layout.overlay_color_gradient_picker, null);
+
+                      int typeFlag = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                              ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                              : WindowManager.LayoutParams.TYPE_PHONE;
+
+                      WindowManager.LayoutParams pickerLp = new WindowManager.LayoutParams(
+                              WindowManager.LayoutParams.MATCH_PARENT,
+                              WindowManager.LayoutParams.MATCH_PARENT,
+                              typeFlag,
+                              WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                              PixelFormat.TRANSLUCENT
+                      );
+
+                      final int[] draftColor = new int[]{accentColor};
+                      View backdrop = colorPickerView.findViewById(R.id.color_picker_backdrop);
+                      View previewSwatch = colorPickerView.findViewById(R.id.v_picked_color_preview);
+                      TextView hexTv = colorPickerView.findViewById(R.id.tv_picked_hex);
+                      FrameLayout svHost = colorPickerView.findViewById(R.id.fl_sv_box_host);
+                      FrameLayout hueHost = colorPickerView.findViewById(R.id.fl_hue_bar_host);
+                      Button btnGold = colorPickerView.findViewById(R.id.btn_color_reset);
+                      Button btnCancel = colorPickerView.findViewById(R.id.btn_color_cancel);
+                      Button btnApply = colorPickerView.findViewById(R.id.btn_color_apply);
+
+                      final ColorGradientPickerView svView = new ColorGradientPickerView(this);
+                      final HueSpectrumBarView hueView = new HueSpectrumBarView(this);
+
+                      svView.setInitialColor(draftColor[0]);
+                      hueView.setInitialColor(draftColor[0]);
+
+                      Runnable syncSwatch = () -> {
+                          int c = draftColor[0];
+                          if (previewSwatch != null) {
+                              GradientDrawable sw = new GradientDrawable();
+                              sw.setShape(GradientDrawable.OVAL);
+                              sw.setColor(c);
+                              sw.setStroke(dp(1.5f), Color.WHITE);
+                              previewSwatch.setBackground(sw);
+                          }
+                          if (hexTv != null) {
+                              hexTv.setText(String.format("#%06X", (0xFFFFFF & c)));
+                          }
+                      };
+
+                      svView.setOnColorChanged(c -> {
+                          draftColor[0] = c;
+                          syncSwatch.run();
+                      });
+
+                      hueView.setOnHueChanged(h -> {
+                          svView.setHue(h);
+                          draftColor[0] = svView.getSelectedColor();
+                          syncSwatch.run();
+                      });
+
+                      if (svHost != null) svHost.addView(svView);
+                      if (hueHost != null) hueHost.addView(hueView);
+                      syncSwatch.run();
+
+                      if (backdrop != null) backdrop.setOnClickListener(v -> closeColorGradientPicker());
+                      if (btnCancel != null) btnCancel.setOnClickListener(v -> closeColorGradientPicker());
+                      if (btnGold != null) {
+                          btnGold.setOnClickListener(v -> {
+                              saveAccentColor(DEFAULT_GOLD);
+                              closeColorGradientPicker();
+                          });
+                      }
+                      if (btnApply != null) {
+                          btnApply.setOnClickListener(v -> {
+                              saveAccentColor(draftColor[0]);
+                              closeColorGradientPicker();
+                          });
+                      }
+
+                      windowManager.addView(colorPickerView, pickerLp);
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void closeColorGradientPicker() {
+                  if (windowManager != null && colorPickerView != null) {
+                      try {
+                          windowManager.removeView(colorPickerView);
+                      } catch (Exception ignored) {
+                      }
+                      colorPickerView = null;
                   }
               }
 
@@ -2465,6 +2990,7 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  closeColorGradientPicker();
                   if (instance == this) {
                       instance = null;
                   }
@@ -2483,13 +3009,20 @@ jobs:
                   return null;
               }
 
-              // Custom Canvas Drawable matching #10 Golden Style:
-              // Outer golden ambient glow + dark metallic capsule + diagonal gold shimmer streaks + bright gold rim
-              private static class GoldenShimmerPillDrawable extends Drawable {
+              private static class CustomAccentPillDrawable extends Drawable {
+                  private final int accent;
                   private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint bodyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint streakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                   private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  CustomAccentPillDrawable(int accentColor) {
+                      this.accent = accentColor;
+                  }
+
+                  private static int withAlpha(int rgb, int alpha) {
+                      return (alpha << 24) | (rgb & 0x00FFFFFF);
+                  }
 
                   @Override
                   public void draw(Canvas canvas) {
@@ -2502,34 +3035,33 @@ jobs:
                       RectF pillRect = new RectF(inset, inset, w - inset, h - inset);
                       float radius = (w - inset * 2f) / 2f;
 
-                      // Soft outer golden halo layers
                       glowPaint.setStyle(Paint.Style.STROKE);
                       glowPaint.setStrokeWidth(7f);
-                      glowPaint.setColor(0x2EFACC15);
+                      glowPaint.setColor(withAlpha(accent, 0x2E));
                       canvas.drawRoundRect(new RectF(2f, 2f, w - 2f, h - 2f), radius + 2f, radius + 2f, glowPaint);
 
                       glowPaint.setStrokeWidth(3.5f);
-                      glowPaint.setColor(0x55F59E0B);
+                      glowPaint.setColor(withAlpha(accent, 0x55));
                       canvas.drawRoundRect(new RectF(3.5f, 3.5f, w - 3.5f, h - 3.5f), radius + 1f, radius + 1f, glowPaint);
 
-                      // Deep obsidian metallic pill fill
+                      int midTint = (0xFA << 24) | (darken(accent, 0.16f) & 0x00FFFFFF);
                       bodyPaint.setShader(new LinearGradient(
                               0f, 0f, w, h,
-                              new int[]{0xF7070709, 0xFA14110B, 0xF7060608},
+                              new int[]{0xF7070709, midTint, 0xF7060608},
                               new float[]{0f, 0.5f, 1f},
                               Shader.TileMode.CLAMP
                       ));
                       canvas.drawRoundRect(pillRect, radius, radius, bodyPaint);
 
-                      // Clip inside pill and draw diagonal golden metallic streaks (exact #10 look)
                       int save = canvas.save();
                       Path clipPath = new Path();
                       clipPath.addRoundRect(pillRect, radius, radius, Path.Direction.CW);
                       canvas.clipPath(clipPath);
 
+                      int hiStreak = withAlpha(lighten(accent, 0.25f), 0x3D);
                       streakPaint.setShader(new LinearGradient(
                               0f, h * 0.15f, w, h * 0.45f,
-                              new int[]{0x00FACC15, 0x3DFDE047, 0x00F59E0B},
+                              new int[]{withAlpha(accent, 0x00), hiStreak, withAlpha(accent, 0x00)},
                               new float[]{0f, 0.5f, 1f},
                               Shader.TileMode.CLAMP
                       ));
@@ -2551,12 +3083,17 @@ jobs:
 
                       canvas.restoreToCount(save);
 
-                      // Crisp luminous golden rim stroke
                       borderPaint.setStyle(Paint.Style.STROKE);
                       borderPaint.setStrokeWidth(2.2f);
                       borderPaint.setShader(new LinearGradient(
                               0f, 0f, 0f, h,
-                              new int[]{0xFFFDE047, 0xFFD97706, 0xFFFACC15, 0xFFB45309, 0xFFFDE047},
+                              new int[]{
+                                      lighten(accent, 0.25f),
+                                      accent,
+                                      lighten(accent, 0.15f),
+                                      darken(accent, 0.72f),
+                                      lighten(accent, 0.25f)
+                              },
                               null,
                               Shader.TileMode.CLAMP
                       ));
