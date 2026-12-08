@@ -198,7 +198,7 @@ jobs:
                   super.onCreate(savedInstanceState);
                   enableFullScreenImmersive();
                   setupSmoothVidofyWebView();
-                  EdgeStickyOverlayService.ensureRunning(this);
+                  EdgeStickyOverlayService.ensureOrRequest(this);
               }
 
               @Override
@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Sticky Curved Edge Overlay + Transparent List Background + 100+ Songs
+      - name: Inject Exact #10 Golden Style Sticky Overlay + Dynamic Song Count + Transparent List
         run: |
           python3 - << 'PY'
           import os
@@ -342,7 +342,7 @@ jobs:
               with open(path, "w", encoding="utf-8") as f:
                   f.write(content.strip() + "\n")
 
-          # Widget 1: Bar Widget Provider XML
+          # Widget Provider XMLs
           write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
@@ -354,7 +354,6 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Widget 2: Round Widget Provider XML
           write(os.path.join(base, "res/xml/round_song_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
@@ -366,19 +365,241 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Widget 3: Curved Edge Vertical Futuristic Widget Provider XML
           write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_edge_vertical"
-              android:minWidth="56dp"
-              android:minHeight="240dp"
+              android:minWidth="60dp"
+              android:minHeight="280dp"
               android:resizeMode="vertical|horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          # Pure Dark & Futuristic Edge Drawables
+          # Exact #10 Golden Style Vector Icons & Drawables
+          write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="36dp"
+              android:height="20dp"
+              android:viewportWidth="36"
+              android:viewportHeight="20">
+              <path
+                  android:fillColor="#44FFD700"
+                  android:pathData="M3,17 L2,6 L11,12 L18,2 L25,12 L34,6 L33,17 Z" />
+              <path
+                  android:fillColor="#F59E0B"
+                  android:pathData="M5,17 L4,7.5 L12,12.5 L18,3.5 L24,12.5 L32,7.5 L31,17 Z" />
+              <path
+                  android:fillColor="#FDE047"
+                  android:pathData="M6,16.5 L5.2,8.5 L12.2,13 L18,4.5 L23.8,13 L30.8,8.5 L30,16.5 Z" />
+              <path
+                  android:fillColor="#FEF08A"
+                  android:pathData="M4.8,7.5 A1.3,1.3 0 1,1 4.8,7.51 M18,3.2 A1.5,1.5 0 1,1 18,3.21 M31.2,7.5 A1.3,1.3 0 1,1 31.2,7.51" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_cyan_eye.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp"
+              android:height="12dp"
+              android:viewportWidth="24"
+              android:viewportHeight="16">
+              <path
+                  android:fillColor="#2200F0FF"
+                  android:strokeColor="#00F0FF"
+                  android:strokeWidth="2.0"
+                  android:pathData="M1.5,8 C5.5,2.2 18.5,2.2 22.5,8 C18.5,13.8 5.5,13.8 1.5,8 Z" />
+              <path
+                  android:fillColor="#00F0FF"
+                  android:pathData="M12,5.3 A2.7,2.7 0 1,0 12,10.7 A2.7,2.7 0 1,0 12,5.3 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_mic.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp"
+              android:height="18dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#CBD5E1"
+                  android:pathData="M12,3 C10.34,3 9,4.34 9,6 L9,11 C9,12.66 10.34,14 12,14 C13.66,14 15,12.66 15,11 L15,6 C15,4.34 13.66,3 12,3 Z" />
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#94A3B8"
+                  android:strokeWidth="1.8"
+                  android:strokeLineCap="round"
+                  android:pathData="M6.5,11 C6.5,14.04 8.96,16.5 12,16.5 C15.04,16.5 17.5,14.04 17.5,11 M12,16.5 L12,20 M9,20 L15,20" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_pause.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="22dp"
+              android:height="22dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M6.5,5 H10.2 V19 H6.5 Z M13.8,5 H17.5 V19 H13.8 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_play.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="22dp"
+              android:height="22dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M8,5 L19,12 L8,19 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_next.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="17dp"
+              android:height="17dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M6,6 L14.5,12 L6,18 Z M16,6 H18.5 V18 H16 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_prev.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="17dp"
+              android:height="17dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M18,6 L9.5,12 L18,18 Z M5.5,6 H8 V18 H5.5 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_loop.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="17dp"
+              android:height="17dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="2.1"
+                  android:strokeLineCap="round"
+                  android:pathData="M17.5,14.5 A6,6 0 1,1 17.5,9.5" />
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M18.2,5.5 L19.2,10.5 L14.2,9.6 Z" />
+          </vector>
+          """)
+
+          write(os.path.join(base, "res/drawable/ic_golden_menu_lines.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="18dp"
+              android:height="14dp"
+              android:viewportWidth="24"
+              android:viewportHeight="18">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M4,2 H20 V4.2 H4 Z M4,7.9 H20 V10.1 H4 Z M4,13.8 H20 V16 H4 Z" />
+          </vector>
+          """)
+
+          # Golden Style Pill Outer Glow & Metallic Dark Pill
+          write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <shape android:shape="rectangle">
+                      <solid android:color="#1AFACC15" />
+                      <corners android:radius="29dp" />
+                  </shape>
+              </item>
+              <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#33F59E0B" />
+                      <corners android:radius="27dp" />
+                  </shape>
+              </item>
+              <item android:left="4dp" android:right="4dp" android:top="4dp" android:bottom="4dp">
+                  <shape android:shape="rectangle">
+                      <gradient
+                          android:angle="270"
+                          android:startColor="#F7060608"
+                          android:centerColor="#FA0D0C09"
+                          android:endColor="#F7050507" />
+                      <corners android:radius="25dp" />
+                      <stroke android:width="1.6dp" android:color="#FBBF24" />
+                  </shape>
+              </item>
+          </layer-list>
+          """)
+
+          write(os.path.join(base, "res/drawable/golden_btn_mic_circle.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#18181B" />
+              <stroke android:width="1.1dp" android:color="#6B531B" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/golden_btn_mic_active.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#065F46" />
+              <stroke android:width="1.6dp" android:color="#34D399" />
+          </shape>
+          """)
+
+          # Double-Ring Glowing Gold Center Play/Pause Button (Matches #10 Golden Style)
+          write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <shape android:shape="oval">
+                      <solid android:color="#38FACC15" />
+                  </shape>
+              </item>
+              <item android:left="2dp" android:right="2dp" android:top="2dp" android:bottom="2dp">
+                  <shape android:shape="oval">
+                      <solid android:color="#0B0B0D" />
+                      <stroke android:width="2dp" android:color="#FDE047" />
+                  </shape>
+              </item>
+              <item android:left="5dp" android:right="5dp" android:top="5dp" android:bottom="5dp">
+                  <shape android:shape="oval">
+                      <solid android:color="#121215" />
+                      <stroke android:width="1dp" android:color="#B45309" />
+                  </shape>
+              </item>
+          </layer-list>
+          """)
+
+          # Gold-Rimmed Small Circle Buttons (Next / Prev / Loop)
+          write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#0D0D10" />
+              <stroke android:width="1.25dp" android:color="#D97706" />
+          </shape>
+          """)
+
+          # Bar & Round Widget Drawables
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -393,7 +614,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0A0E14" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#00F0FF" />
+              <stroke android:width="2dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -411,7 +632,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0C1018" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#38BDF8" />
+              <stroke android:width="2dp" android:color="#00F0FF" />
           </shape>
           """)
 
@@ -420,121 +641,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B1310" />
               <corners android:radius="18dp" />
-              <stroke android:width="2dp" android:color="#6EE7B7" />
-          </shape>
-          """)
-
-          # Curved Edge Sticky Backgrounds (Right-Edge Curved Lip Radius)
-          write(os.path.join(base, "res/drawable/edge_vertical_idle.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#EB05070B"
-                  android:centerColor="#F50A0F17"
-                  android:endColor="#EB05070B" />
-              <corners
-                  android:topLeftRadius="24dp"
-                  android:bottomLeftRadius="24dp"
-                  android:topRightRadius="4dp"
-                  android:bottomRightRadius="4dp" />
-              <stroke android:width="1.6dp" android:color="#1E3A4C" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_vertical_neon_1.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#F2060D14"
-                  android:centerColor="#FA0B1822"
-                  android:endColor="#F2060D14" />
-              <corners
-                  android:topLeftRadius="24dp"
-                  android:bottomLeftRadius="24dp"
-                  android:topRightRadius="4dp"
-                  android:bottomRightRadius="4dp" />
-              <stroke android:width="2dp" android:color="#00F0FF" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_vertical_neon_2.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#F206120F"
-                  android:centerColor="#FA0B1E18"
-                  android:endColor="#F206120F" />
-              <corners
-                  android:topLeftRadius="24dp"
-                  android:bottomLeftRadius="24dp"
-                  android:topRightRadius="4dp"
-                  android:bottomRightRadius="4dp" />
-              <stroke android:width="2dp" android:color="#34D399" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_vertical_neon_3.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#F2080C18"
-                  android:centerColor="#FA10192B"
-                  android:endColor="#F2080C18" />
-              <corners
-                  android:topLeftRadius="24dp"
-                  android:bottomLeftRadius="24dp"
-                  android:topRightRadius="4dp"
-                  android:bottomRightRadius="4dp" />
-              <stroke android:width="2dp" android:color="#38BDF8" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_vertical_neon_4.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:startColor="#F2071310"
-                  android:centerColor="#FA0D211B"
-                  android:endColor="#F2071310" />
-              <corners
-                  android:topLeftRadius="24dp"
-                  android:bottomLeftRadius="24dp"
-                  android:topRightRadius="4dp"
-                  android:bottomRightRadius="4dp" />
-              <stroke android:width="2dp" android:color="#6EE7B7" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_pill_cap.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#131924" />
-              <corners android:radius="13dp" />
-              <stroke android:width="1.2dp" android:color="#00F0FF" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_btn_futuristic.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#121722" />
-              <stroke android:width="1.2dp" android:color="#263347" />
-          </shape>
-          """)
-
-          write(os.path.join(base, "res/drawable/edge_btn_play_glow.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <gradient
-                  android:angle="135"
-                  android:startColor="#0A4F5C"
-                  android:endColor="#065F46" />
-              <stroke android:width="1.8dp" android:color="#00F0FF" />
+              <stroke android:width="2dp" android:color="#FDE047" />
           </shape>
           """)
 
@@ -542,7 +649,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#090B0E" />
-              <stroke android:width="2.5dp" android:color="#00F0FF" />
+              <stroke android:width="2.5dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -550,7 +657,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#09120F" />
-              <stroke android:width="2.5dp" android:color="#34D399" />
+              <stroke android:width="2.5dp" android:color="#FDE047" />
           </shape>
           """)
 
@@ -559,7 +666,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#11141B" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#00F0FF" />
+              <stroke android:width="1.5dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -644,7 +751,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#121418" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.2dp" android:color="#00F0FF" />
+              <stroke android:width="1.2dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -660,9 +767,9 @@ jobs:
           write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0C5463" />
+              <solid android:color="#422006" />
               <corners android:radius="8dp" />
-              <stroke android:width="1dp" android:color="#00F0FF" />
+              <stroke android:width="1dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -671,7 +778,7 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0E1117" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#00F0FF" />
+              <stroke android:width="1.5dp" android:color="#FBBF24" />
           </shape>
           """)
 
@@ -810,7 +917,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Pure Dark Round Widget
+          # Widget 2 Layout: Round Widget
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -928,130 +1035,149 @@ jobs:
           </FrameLayout>
           """)
 
-          # Widget / Sticky Edge Layout: Curved Edge Vertical Futuristic Dock ("Khada" Sticky Side Widget)
+          # EXACT #10 GOLDEN STYLE STICKY VERTICAL PILL LAYOUT
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/edge_root_column"
-              android:layout_width="50dp"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="58dp"
               android:layout_height="wrap_content"
               android:layout_gravity="end|center_vertical"
-              android:background="@drawable/edge_vertical_idle"
-              android:gravity="center_horizontal"
-              android:orientation="vertical"
-              android:paddingTop="7dp"
-              android:paddingBottom="7dp"
-              android:paddingLeft="5dp"
-              android:paddingRight="4dp">
+              android:clipChildren="false"
+              android:clipToPadding="false"
+              android:paddingTop="11dp"
+              android:paddingBottom="4dp"
+              android:paddingLeft="3dp"
+              android:paddingRight="3dp">
 
               <LinearLayout
-                  android:id="@+id/edge_drag_handle"
-                  android:layout_width="38dp"
+                  android:id="@+id/edge_root_column"
+                  android:layout_width="52dp"
                   android:layout_height="wrap_content"
-                  android:layout_marginBottom="5dp"
-                  android:background="@drawable/edge_pill_cap"
-                  android:gravity="center"
+                  android:background="@drawable/golden_pill_outer_glow"
+                  android:gravity="center_horizontal"
                   android:orientation="vertical"
-                  android:paddingTop="4dp"
-                  android:paddingBottom="4dp">
+                  android:paddingTop="13dp"
+                  android:paddingBottom="10dp"
+                  android:paddingLeft="4dp"
+                  android:paddingRight="4dp">
 
-                  <TextView
-                      android:id="@+id/tv_e_logo"
-                      android:layout_width="wrap_content"
+                  <LinearLayout
+                      android:id="@+id/edge_drag_handle"
+                      android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:letterSpacing="0.06"
-                      android:singleLine="true"
-                      android:text="VFY"
-                      android:textColor="#E2E8F0"
-                      android:textSize="9sp"
-                      android:textStyle="bold" />
+                      android:gravity="center_horizontal"
+                      android:orientation="vertical"
+                      android:paddingBottom="6dp">
 
-                  <ImageView
-                      android:id="@+id/iv_e_dot"
-                      android:layout_width="6dp"
-                      android:layout_height="6dp"
+                      <TextView
+                          android:id="@+id/tv_e_logo"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:letterSpacing="0.06"
+                          android:singleLine="true"
+                          android:text="VFY"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+
+                      <ImageView
+                          android:id="@+id/iv_e_eye"
+                          android:layout_width="17dp"
+                          android:layout_height="11dp"
+                          android:layout_marginTop="2dp"
+                          android:layout_marginBottom="1dp"
+                          android:contentDescription="Live Eye"
+                          android:src="@drawable/ic_cyan_eye" />
+
+                      <TextView
+                          android:id="@+id/tv_e_count"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:singleLine="true"
+                          android:text="0"
+                          android:textColor="#00F0FF"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <ImageButton
+                      android:id="@+id/btn_e_mic"
+                      android:layout_width="32dp"
+                      android:layout_height="32dp"
                       android:layout_marginTop="2dp"
-                      android:layout_marginBottom="2dp"
-                      android:background="@drawable/vfy_dot_idle"
-                      android:contentDescription="Live Dot" />
+                      android:layout_marginBottom="7dp"
+                      android:background="@drawable/golden_btn_mic_circle"
+                      android:contentDescription="Voice Search"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_mic" />
 
-                  <TextView
-                      android:id="@+id/tv_e_count"
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:singleLine="true"
-                      android:text="0"
-                      android:textColor="#00F0FF"
-                      android:textSize="9sp"
-                      android:textStyle="bold" />
+                  <ImageButton
+                      android:id="@+id/btn_e_play_pause"
+                      android:layout_width="42dp"
+                      android:layout_height="42dp"
+                      android:layout_marginBottom="7dp"
+                      android:background="@drawable/golden_btn_play_double_ring"
+                      android:contentDescription="Play or Pause"
+                      android:padding="10dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_play" />
+
+                  <ImageButton
+                      android:id="@+id/btn_e_next"
+                      android:layout_width="30dp"
+                      android:layout_height="30dp"
+                      android:layout_marginBottom="6dp"
+                      android:background="@drawable/golden_btn_small_circle"
+                      android:contentDescription="Next Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_next" />
+
+                  <ImageButton
+                      android:id="@+id/btn_e_prev"
+                      android:layout_width="30dp"
+                      android:layout_height="30dp"
+                      android:layout_marginBottom="6dp"
+                      android:background="@drawable/golden_btn_small_circle"
+                      android:contentDescription="Previous Song"
+                      android:padding="7dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_prev" />
+
+                  <ImageButton
+                      android:id="@+id/btn_e_random"
+                      android:layout_width="30dp"
+                      android:layout_height="30dp"
+                      android:layout_marginBottom="6dp"
+                      android:background="@drawable/golden_btn_small_circle"
+                      android:contentDescription="Loop or Random"
+                      android:padding="6dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_loop" />
+
+                  <ImageButton
+                      android:id="@+id/btn_e_list"
+                      android:layout_width="28dp"
+                      android:layout_height="22dp"
+                      android:background="@android:color/transparent"
+                      android:contentDescription="Song Queue List"
+                      android:padding="4dp"
+                      android:scaleType="fitCenter"
+                      android:src="@drawable/ic_golden_menu_lines" />
+
               </LinearLayout>
 
-              <ImageButton
-                  android:id="@+id/btn_e_mic"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
-                  android:layout_marginBottom="4dp"
-                  android:background="@drawable/sq_mic_idle"
-                  android:contentDescription="Edge Voice Search"
-                  android:padding="7dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_btn_speak_now" />
-
-              <ImageButton
-                  android:id="@+id/btn_e_play_pause"
-                  android:layout_width="40dp"
-                  android:layout_height="40dp"
-                  android:layout_marginBottom="4dp"
-                  android:background="@drawable/edge_btn_play_glow"
-                  android:contentDescription="Edge Play Pause"
-                  android:padding="8dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_play" />
-
-              <ImageButton
-                  android:id="@+id/btn_e_next"
+              <ImageView
+                  android:id="@+id/iv_e_crown"
                   android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginBottom="4dp"
-                  android:background="@drawable/edge_btn_futuristic"
-                  android:contentDescription="Edge Next Song"
-                  android:padding="6dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_next" />
+                  android:layout_height="19dp"
+                  android:layout_gravity="top|center_horizontal"
+                  android:layout_marginTop="-9dp"
+                  android:contentDescription="Golden Crown"
+                  android:src="@drawable/ic_golden_crown" />
 
-              <ImageButton
-                  android:id="@+id/btn_e_prev"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginBottom="4dp"
-                  android:background="@drawable/edge_btn_futuristic"
-                  android:contentDescription="Edge Previous Song"
-                  android:padding="6dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_media_previous" />
-
-              <ImageButton
-                  android:id="@+id/btn_e_random"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginBottom="4dp"
-                  android:background="@drawable/edge_btn_futuristic"
-                  android:contentDescription="Edge Random Song"
-                  android:padding="6dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_menu_rotate" />
-
-              <ImageButton
-                  android:id="@+id/btn_e_list"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:background="@drawable/edge_btn_futuristic"
-                  android:contentDescription="Edge Queue List"
-                  android:padding="6dp"
-                  android:scaleType="fitCenter"
-                  android:src="@android:drawable/ic_menu_sort_by_size" />
-
-          </LinearLayout>
+          </FrameLayout>
           """)
 
           # Notification Compact Layout
@@ -1117,7 +1243,7 @@ jobs:
                       android:fontFamily="serif"
                       android:singleLine="true"
                       android:text="Developer: Vivek Kushwaha"
-                      android:textColor="#6EE7B7"
+                      android:textColor="#FDE047"
                       android:textSize="11sp"
                       android:textStyle="italic|bold" />
 
@@ -1243,7 +1369,7 @@ jobs:
                           android:fontFamily="serif"
                           android:singleLine="true"
                           android:text="Developer: Vivek Kushwaha"
-                          android:textColor="#6EE7B7"
+                          android:textColor="#FDE047"
                           android:textSize="11sp"
                           android:textStyle="italic|bold" />
 
@@ -1380,7 +1506,7 @@ jobs:
                   android:paddingLeft="7dp"
                   android:paddingRight="7dp"
                   android:text="+PL"
-                  android:textColor="#6EE7B7"
+                  android:textColor="#FDE047"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
@@ -1435,7 +1561,7 @@ jobs:
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:text="Playlist"
-                  android:textColor="#00F0FF"
+                  android:textColor="#FBBF24"
                   android:textSize="14sp"
                   android:textStyle="bold" />
 
@@ -1517,7 +1643,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Queue / Recent / Saved / Playlist Layout: Only Compact Card is Dark, Rest of Screen is 100% Transparent
+          # Transparent Screen Around Compact Golden-Bordered Queue/Recent/Saved Card
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1528,11 +1654,11 @@ jobs:
 
               <LinearLayout
                   android:id="@+id/queue_card_container"
-                  android:layout_width="312dp"
+                  android:layout_width="310dp"
                   android:layout_height="wrap_content"
                   android:layout_gravity="end|center_vertical"
-                  android:layout_marginEnd="54dp"
-                  android:background="@drawable/edge_vertical_neon_1"
+                  android:layout_marginEnd="60dp"
+                  android:background="@drawable/custom_popup_card"
                   android:clickable="true"
                   android:focusable="true"
                   android:orientation="vertical"
@@ -2045,7 +2171,7 @@ jobs:
                       finish();
                       return;
                   }
-                  Toast.makeText(this, "Curved edge sticky overlay ke liye permission on karein", Toast.LENGTH_LONG).show();
+                  Toast.makeText(this, "Golden Sticky Overlay ke liye permission allow karein", Toast.LENGTH_LONG).show();
                   try {
                       Intent intent = new Intent(
                               Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -2076,7 +2202,15 @@ jobs:
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.LinearGradient;
+          import android.graphics.Paint;
+          import android.graphics.Path;
           import android.graphics.PixelFormat;
+          import android.graphics.RectF;
+          import android.graphics.Shader;
+          import android.graphics.drawable.Drawable;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
@@ -2088,25 +2222,35 @@ jobs:
           import android.view.View;
           import android.view.WindowManager;
           import android.widget.ImageButton;
-          import android.widget.ImageView;
           import android.widget.LinearLayout;
           import android.widget.TextView;
 
           public class EdgeStickyOverlayService extends Service {
 
-              private static final int[] EDGE_NEON_FRAMES = new int[]{
-                      R.drawable.edge_vertical_neon_1,
-                      R.drawable.edge_vertical_neon_2,
-                      R.drawable.edge_vertical_neon_3,
-                      R.drawable.edge_vertical_neon_4
-              };
-
               private static EdgeStickyOverlayService instance;
+              private static boolean promptedThisBoot = false;
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private WindowManager windowManager;
               private View overlayView;
               private WindowManager.LayoutParams layoutParams;
               private int currentY = 0;
+
+              public static void ensureOrRequest(Context ctx) {
+                  if (ctx == null) return;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(ctx)) {
+                      if (!promptedThisBoot) {
+                          promptedThisBoot = true;
+                          Intent pi = new Intent(ctx, EdgeOverlayPermissionActivity.class);
+                          pi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                          try {
+                              ctx.startActivity(pi);
+                          } catch (Exception ignored) {
+                          }
+                      }
+                      return;
+                  }
+                  startOverlay(ctx);
+              }
 
               public static void ensureRunning(Context ctx) {
                   if (ctx == null) return;
@@ -2139,7 +2283,7 @@ jobs:
                       stopSelf();
                       return;
                   }
-                  attachCurvedEdgeOverlay();
+                  attachGoldenEdgeOverlay();
               }
 
               @Override
@@ -2149,14 +2293,14 @@ jobs:
                       return START_NOT_STICKY;
                   }
                   if (overlayView == null) {
-                      attachCurvedEdgeOverlay();
+                      attachGoldenEdgeOverlay();
                   } else {
                       bindOverlayState();
                   }
                   return START_STICKY;
               }
 
-              private void attachCurvedEdgeOverlay() {
+              private void attachGoldenEdgeOverlay() {
                   try {
                       windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
                       if (windowManager == null) return;
@@ -2182,6 +2326,11 @@ jobs:
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                           layoutParams.layoutInDisplayCutoutMode =
                                   WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      }
+
+                      LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
+                      if (col != null) {
+                          col.setBackground(new GoldenShimmerPillDrawable());
                       }
 
                       setupVerticalDragSticky();
@@ -2212,7 +2361,7 @@ jobs:
                               case MotionEvent.ACTION_MOVE:
                                   int dy = (int) (event.getRawY() - initialTouchY);
                                   if (Math.abs(dy) > 8) moved = true;
-                                  int maxRange = getResources().getDisplayMetrics().heightPixels / 2 - 140;
+                                  int maxRange = getResources().getDisplayMetrics().heightPixels / 2 - 160;
                                   int nextY = Math.max(-maxRange, Math.min(maxRange, initialY + dy));
                                   layoutParams.x = 0;
                                   layoutParams.y = nextY;
@@ -2230,8 +2379,7 @@ jobs:
                                   } catch (Exception ignored) {
                                   }
                                   if (!moved) {
-                                      sendBroadcast(ProSongWidgetProvider.makeBroadcast(
-                                              EdgeStickyOverlayService.this, ProSongWidgetProvider.ACTION_PLAY_PAUSE));
+                                      sendServiceAction(ProSongWidgetProvider.ACTION_PLAY_PAUSE);
                                   }
                                   return true;
                               default:
@@ -2246,10 +2394,7 @@ jobs:
                   boolean playing = ProSongWidgetProvider.isPlayingState();
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
                   int count = ProSongWidgetProvider.getQueueCountState();
-                  int frame = ProSongWidgetProvider.getBorderFrameState();
 
-                  LinearLayout col = overlayView.findViewById(R.id.edge_root_column);
-                  ImageView dot = overlayView.findViewById(R.id.iv_e_dot);
                   TextView countTv = overlayView.findViewById(R.id.tv_e_count);
                   ImageButton micBtn = overlayView.findViewById(R.id.btn_e_mic);
                   ImageButton playBtn = overlayView.findViewById(R.id.btn_e_play_pause);
@@ -2258,24 +2403,19 @@ jobs:
                   ImageButton randBtn = overlayView.findViewById(R.id.btn_e_random);
                   ImageButton listBtn = overlayView.findViewById(R.id.btn_e_list);
 
-                  if (col != null) {
-                      int bgRes = playing
-                              ? EDGE_NEON_FRAMES[Math.abs(frame) % EDGE_NEON_FRAMES.length]
-                              : R.drawable.edge_vertical_idle;
-                      col.setBackgroundResource(bgRes);
-                  }
-                  if (dot != null) {
-                      dot.setBackgroundResource(playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle);
-                  }
                   if (countTv != null) {
                       countTv.setText(String.valueOf(count));
                   }
                   if (micBtn != null) {
-                      micBtn.setBackgroundResource(micGreen ? R.drawable.sq_mic_green : R.drawable.sq_mic_idle);
+                      micBtn.setBackgroundResource(micGreen
+                              ? R.drawable.golden_btn_mic_active
+                              : R.drawable.golden_btn_mic_circle);
                       micBtn.setOnClickListener(v -> triggerMicOverlay());
                   }
                   if (playBtn != null) {
-                      playBtn.setImageResource(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);
+                      playBtn.setImageResource(playing
+                              ? R.drawable.ic_golden_pause
+                              : R.drawable.ic_golden_play);
                       playBtn.setOnClickListener(v -> sendServiceAction(ProSongWidgetProvider.ACTION_PLAY_PAUSE));
                   }
                   if (nextBtn != null) {
@@ -2341,6 +2481,98 @@ jobs:
               @Override
               public IBinder onBind(Intent intent) {
                   return null;
+              }
+
+              // Custom Canvas Drawable matching #10 Golden Style:
+              // Outer golden ambient glow + dark metallic capsule + diagonal gold shimmer streaks + bright gold rim
+              private static class GoldenShimmerPillDrawable extends Drawable {
+                  private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final Paint bodyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final Paint streakPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  @Override
+                  public void draw(Canvas canvas) {
+                      android.graphics.Rect b = getBounds();
+                      float w = b.width();
+                      float h = b.height();
+                      if (w <= 4f || h <= 4f) return;
+
+                      float inset = 4.5f;
+                      RectF pillRect = new RectF(inset, inset, w - inset, h - inset);
+                      float radius = (w - inset * 2f) / 2f;
+
+                      // Soft outer golden halo layers
+                      glowPaint.setStyle(Paint.Style.STROKE);
+                      glowPaint.setStrokeWidth(7f);
+                      glowPaint.setColor(0x2EFACC15);
+                      canvas.drawRoundRect(new RectF(2f, 2f, w - 2f, h - 2f), radius + 2f, radius + 2f, glowPaint);
+
+                      glowPaint.setStrokeWidth(3.5f);
+                      glowPaint.setColor(0x55F59E0B);
+                      canvas.drawRoundRect(new RectF(3.5f, 3.5f, w - 3.5f, h - 3.5f), radius + 1f, radius + 1f, glowPaint);
+
+                      // Deep obsidian metallic pill fill
+                      bodyPaint.setShader(new LinearGradient(
+                              0f, 0f, w, h,
+                              new int[]{0xF7070709, 0xFA14110B, 0xF7060608},
+                              new float[]{0f, 0.5f, 1f},
+                              Shader.TileMode.CLAMP
+                      ));
+                      canvas.drawRoundRect(pillRect, radius, radius, bodyPaint);
+
+                      // Clip inside pill and draw diagonal golden metallic streaks (exact #10 look)
+                      int save = canvas.save();
+                      Path clipPath = new Path();
+                      clipPath.addRoundRect(pillRect, radius, radius, Path.Direction.CW);
+                      canvas.clipPath(clipPath);
+
+                      streakPaint.setShader(new LinearGradient(
+                              0f, h * 0.15f, w, h * 0.45f,
+                              new int[]{0x00FACC15, 0x3DFDE047, 0x00F59E0B},
+                              new float[]{0f, 0.5f, 1f},
+                              Shader.TileMode.CLAMP
+                      ));
+                      Path streak1 = new Path();
+                      streak1.moveTo(-10f, h * 0.22f);
+                      streak1.lineTo(w + 10f, h * 0.34f);
+                      streak1.lineTo(w + 10f, h * 0.44f);
+                      streak1.lineTo(-10f, h * 0.32f);
+                      streak1.close();
+                      canvas.drawPath(streak1, streakPaint);
+
+                      Path streak2 = new Path();
+                      streak2.moveTo(-10f, h * 0.58f);
+                      streak2.lineTo(w + 10f, h * 0.70f);
+                      streak2.lineTo(w + 10f, h * 0.77f);
+                      streak2.lineTo(-10f, h * 0.65f);
+                      streak2.close();
+                      canvas.drawPath(streak2, streakPaint);
+
+                      canvas.restoreToCount(save);
+
+                      // Crisp luminous golden rim stroke
+                      borderPaint.setStyle(Paint.Style.STROKE);
+                      borderPaint.setStrokeWidth(2.2f);
+                      borderPaint.setShader(new LinearGradient(
+                              0f, 0f, 0f, h,
+                              new int[]{0xFFFDE047, 0xFFD97706, 0xFFFACC15, 0xFFB45309, 0xFFFDE047},
+                              null,
+                              Shader.TileMode.CLAMP
+                      ));
+                      canvas.drawRoundRect(pillRect, radius, radius, borderPaint);
+                  }
+
+                  @Override
+                  public void setAlpha(int alpha) {}
+
+                  @Override
+                  public void setColorFilter(android.graphics.ColorFilter colorFilter) {}
+
+                  @Override
+                  public int getOpacity() {
+                      return PixelFormat.TRANSLUCENT;
+                  }
               }
           }
           """)
@@ -2643,8 +2875,8 @@ jobs:
 
                       boolean hasSong = !currentItems.isEmpty() && position < currentItems.size();
                       boolean isCurrentQueueSong = (mode == Mode.QUEUE && position == ProSongService.getCurrentIndex());
-                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#34D399") : Color.parseColor("#E2E8F0"));
-                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#141C24") : Color.TRANSPARENT);
+                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#FDE047") : Color.parseColor("#E2E8F0"));
+                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#1D1910") : Color.TRANSPARENT);
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
@@ -2666,6 +2898,7 @@ jobs:
                           if (!hasSong) return;
                           if (mode == Mode.QUEUE) {
                               ProSongService.removeQueueIndex(position);
+                              ProSongWidgetProvider.refreshAll(SongQueueActivity.this);
                               refreshView();
                           } else if (mode == Mode.RECENT) {
                               PlaylistStorage.deleteRecentSongAt(SongQueueActivity.this, position);
@@ -3029,7 +3262,6 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.os.Build;
-          import android.provider.Settings;
           import android.widget.RemoteViews;
 
           public class ProSongWidgetProvider extends AppWidgetProvider {
@@ -3220,7 +3452,7 @@ jobs:
               }
 
               static int getQueueCountState() {
-                  return queueCount;
+                  return Math.max(0, ProSongService.getLiveSongCount());
               }
 
               static int getBorderFrameState() {
@@ -3322,13 +3554,6 @@ jobs:
 
           public class EdgeVerticalWidgetProvider extends AppWidgetProvider {
 
-              private static final int[] EDGE_NEON_FRAMES = new int[]{
-                      R.drawable.edge_vertical_neon_1,
-                      R.drawable.edge_vertical_neon_2,
-                      R.drawable.edge_vertical_neon_3,
-                      R.drawable.edge_vertical_neon_4
-              };
-
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Settings.canDrawOverlays(ctx)) {
@@ -3352,28 +3577,17 @@ jobs:
                   boolean playing = ProSongWidgetProvider.isPlayingState();
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
                   int count = ProSongWidgetProvider.getQueueCountState();
-                  int frame = ProSongWidgetProvider.getBorderFrameState();
 
-                  int bgRes = playing
-                          ? EDGE_NEON_FRAMES[Math.abs(frame) % EDGE_NEON_FRAMES.length]
-                          : R.drawable.edge_vertical_idle;
-                  v.setInt(R.id.edge_root_column, "setBackgroundResource", bgRes);
-
-                  v.setInt(
-                          R.id.iv_e_dot,
-                          "setBackgroundResource",
-                          playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
-                  );
                   v.setTextViewText(R.id.tv_e_count, String.valueOf(count));
 
                   v.setInt(
                           R.id.btn_e_mic,
                           "setBackgroundResource",
-                          micGreen ? R.drawable.sq_mic_green : R.drawable.sq_mic_idle
+                          micGreen ? R.drawable.golden_btn_mic_active : R.drawable.golden_btn_mic_circle
                   );
                   v.setImageViewResource(
                           R.id.btn_e_play_pause,
-                          playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                          playing ? R.drawable.ic_golden_pause : R.drawable.ic_golden_play
                   );
 
                   int flags = ProSongWidgetProvider.pendingFlags();
@@ -3591,6 +3805,10 @@ jobs:
               private static volatile String SHARED_SONG_NAME = "Vidofy";
               private static volatile Bitmap CURVED_POSTER = null;
 
+              public static synchronized int getLiveSongCount() {
+                  return playlistModeActive ? PLAYLIST_QUEUE.size() : SHARED_QUEUE.size();
+              }
+
               public static synchronized int getCurrentIndex() {
                   if (playlistModeActive) return PLAYLIST_INDEX;
                   return SHARED_INDEX;
@@ -3699,7 +3917,7 @@ jobs:
                   Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
                   stroke.setStyle(Paint.Style.STROKE);
                   stroke.setStrokeWidth(3f);
-                  stroke.setColor(0xFF00F0FF);
+                  stroke.setColor(0xFFFBBF24);
                   canvas.drawRoundRect(rect, 38f, 38f, stroke);
                   return rounded;
               }
