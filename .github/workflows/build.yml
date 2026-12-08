@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Anywhere-Draggable Pill + Crown Color Sync + Bottom 50% Queue Sheet
+      - name: Inject Light Grey Borderless Queue + Stylish Footer + Global Color Sync
         run: |
           python3 - << 'PY'
           import os
@@ -772,27 +772,34 @@ jobs:
           write(os.path.join(base, "res/drawable/custom_popup_card.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0E1117" />
+              <solid android:color="#E2E8F0" />
               <corners android:radius="14dp" />
-              <stroke android:width="1.5dp" android:color="#FBBF24" />
           </shape>
           """)
 
+          # Border-free professional light grey bottom sheet
           write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0B0D12" />
-              <corners android:topLeftRadius="22dp" android:topRightRadius="22dp" />
-              <stroke android:width="1.5dp" android:color="#FBBF24" />
+              <solid android:color="#DCE2EA" />
+              <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+          </shape>
+          """)
+
+          # Border-free light grey spinner / row container
+          write(os.path.join(base, "res/drawable/light_grey_box_bg.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#CBD5E1" />
+              <corners android:radius="10dp" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#151922" />
+              <solid android:color="#CBD5E1" />
               <corners android:radius="10dp" />
-              <stroke android:width="1.2dp" android:color="#2C3547" />
           </shape>
           """)
 
@@ -1039,7 +1046,6 @@ jobs:
           </FrameLayout>
           """)
 
-          # Golden Pill Layout (Draggable from ANYWHERE on Widget + Crown Color Sync)
           write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1187,7 +1193,7 @@ jobs:
           </FrameLayout>
           """)
 
-          # Millions-of-Colors Gradient Picker Overlay Card
+          # Color Gradient Picker Overlay Card
           write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1203,7 +1209,7 @@ jobs:
                   android:layout_width="290dp"
                   android:layout_height="wrap_content"
                   android:layout_gravity="center"
-                  android:background="@drawable/custom_popup_card"
+                  android:background="#0E1117"
                   android:clickable="true"
                   android:focusable="true"
                   android:orientation="vertical"
@@ -1307,10 +1313,11 @@ jobs:
           </FrameLayout>
           """)
 
-          # Notification Layouts
+          # Notification Layouts (accent sync applied dynamically from service)
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/ll_notif_root"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:background="@drawable/notif_card_bg"
@@ -1450,6 +1457,7 @@ jobs:
           write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/ll_big_notif_root"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:background="@drawable/notif_card_bg"
@@ -1584,6 +1592,7 @@ jobs:
           </LinearLayout>
           """)
 
+          # Light grey borderless queue row item
           write(os.path.join(base, "res/layout/item_queue_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1591,10 +1600,10 @@ jobs:
               android:layout_height="wrap_content"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingTop="8dp"
-              android:paddingBottom="8dp"
-              android:paddingLeft="4dp"
-              android:paddingRight="4dp">
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp"
+              android:paddingLeft="6dp"
+              android:paddingRight="6dp">
 
               <TextView
                   android:id="@+id/tv_item_song"
@@ -1604,48 +1613,48 @@ jobs:
                   android:ellipsize="end"
                   android:singleLine="true"
                   android:text="1. Song Title"
-                  android:textColor="#E2E8F0"
+                  android:textColor="#0F172A"
                   android:textSize="12sp" />
 
               <Button
                   android:id="@+id/btn_item_save"
                   android:layout_width="wrap_content"
-                  android:layout_height="26dp"
+                  android:layout_height="25dp"
                   android:layout_marginStart="4dp"
-                  android:background="@drawable/notif_btn_bg"
+                  android:background="@drawable/light_grey_box_bg"
                   android:minWidth="0dp"
                   android:paddingLeft="8dp"
                   android:paddingRight="8dp"
                   android:text="Save"
-                  android:textColor="#00F0FF"
+                  android:textColor="#0F172A"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
               <Button
                   android:id="@+id/btn_item_pl"
                   android:layout_width="wrap_content"
-                  android:layout_height="26dp"
+                  android:layout_height="25dp"
                   android:layout_marginStart="4dp"
-                  android:background="@drawable/notif_btn_bg"
+                  android:background="@drawable/light_grey_box_bg"
                   android:minWidth="0dp"
                   android:paddingLeft="7dp"
                   android:paddingRight="7dp"
                   android:text="+PL"
-                  android:textColor="#FDE047"
+                  android:textColor="#0F172A"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
               <Button
                   android:id="@+id/btn_item_del"
                   android:layout_width="wrap_content"
-                  android:layout_height="26dp"
+                  android:layout_height="25dp"
                   android:layout_marginStart="4dp"
-                  android:background="@drawable/notif_btn_bg"
+                  android:background="@drawable/light_grey_box_bg"
                   android:minWidth="0dp"
                   android:paddingLeft="7dp"
                   android:paddingRight="7dp"
                   android:text="Del"
-                  android:textColor="#FDA4AF"
+                  android:textColor="#0F172A"
                   android:textSize="10sp"
                   android:textStyle="bold" />
 
@@ -1658,16 +1667,16 @@ jobs:
               android:id="@+id/tv_popup_row"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:background="@drawable/notif_btn_bg"
+              android:background="@drawable/light_grey_box_bg"
               android:ellipsize="end"
               android:gravity="center_vertical"
               android:singleLine="true"
               android:paddingLeft="12dp"
               android:paddingRight="12dp"
-              android:paddingTop="10dp"
-              android:paddingBottom="10dp"
+              android:paddingTop="9dp"
+              android:paddingBottom="9dp"
               android:text="Option"
-              android:textColor="#E2E8F0"
+              android:textColor="#0F172A"
               android:textSize="12sp"
               android:textStyle="bold" />
           """)
@@ -1686,7 +1695,7 @@ jobs:
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:text="Playlist"
-                  android:textColor="#FBBF24"
+                  android:textColor="#0F172A"
                   android:textSize="14sp"
                   android:textStyle="bold" />
 
@@ -1701,8 +1710,8 @@ jobs:
                   android:paddingLeft="12dp"
                   android:paddingRight="12dp"
                   android:singleLine="true"
-                  android:textColor="#E2E8F0"
-                  android:textColorHint="#64748B"
+                  android:textColor="#0F172A"
+                  android:textColorHint="#475569"
                   android:textSize="12sp"
                   android:visibility="gone" />
 
@@ -1726,12 +1735,12 @@ jobs:
                       android:layout_width="wrap_content"
                       android:layout_height="30dp"
                       android:layout_marginEnd="6dp"
-                      android:background="@drawable/notif_btn_bg"
+                      android:background="@drawable/light_grey_box_bg"
                       android:minWidth="0dp"
                       android:paddingLeft="10dp"
                       android:paddingRight="10dp"
                       android:text="Delete"
-                      android:textColor="#FDA4AF"
+                      android:textColor="#0F172A"
                       android:textSize="10sp"
                       android:textStyle="bold"
                       android:visibility="gone" />
@@ -1741,12 +1750,12 @@ jobs:
                       android:layout_width="wrap_content"
                       android:layout_height="30dp"
                       android:layout_marginEnd="6dp"
-                      android:background="@drawable/notif_btn_bg"
+                      android:background="@drawable/light_grey_box_bg"
                       android:minWidth="0dp"
                       android:paddingLeft="12dp"
                       android:paddingRight="12dp"
                       android:text="Close"
-                      android:textColor="#94A3B8"
+                      android:textColor="#334155"
                       android:textSize="10sp"
                       android:textStyle="bold" />
 
@@ -1754,12 +1763,12 @@ jobs:
                       android:id="@+id/btn_dialog_confirm"
                       android:layout_width="wrap_content"
                       android:layout_height="30dp"
-                      android:background="@drawable/notif_btn_play_bg"
+                      android:background="@drawable/light_grey_box_bg"
                       android:minWidth="0dp"
                       android:paddingLeft="12dp"
                       android:paddingRight="12dp"
                       android:text="Add"
-                      android:textColor="#E2E8F0"
+                      android:textColor="#0F172A"
                       android:textSize="10sp"
                       android:textStyle="bold"
                       android:visibility="gone" />
@@ -1768,14 +1777,14 @@ jobs:
           </LinearLayout>
           """)
 
-          # Bottom 50% Sheet + Stylish Powered by Vidofy & Dev Vivek Masona (h2 & h6 hierarchy)
+          # Bottom 50% Borderless Light Grey Sheet + Sleek Stylish Footer (h2 & h6)
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/queue_outside_backdrop"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#55000000">
+              android:background="#44000000">
 
               <LinearLayout
                   android:id="@+id/queue_card_container"
@@ -1788,15 +1797,15 @@ jobs:
                   android:orientation="vertical"
                   android:paddingLeft="14dp"
                   android:paddingRight="14dp"
-                  android:paddingTop="10dp"
-                  android:paddingBottom="10dp">
+                  android:paddingTop="8dp"
+                  android:paddingBottom="6dp">
 
                   <View
-                      android:layout_width="40dp"
-                      android:layout_height="4dp"
+                      android:layout_width="36dp"
+                      android:layout_height="3dp"
                       android:layout_gravity="center_horizontal"
-                      android:layout_marginBottom="8dp"
-                      android:background="#334155" />
+                      android:layout_marginBottom="6dp"
+                      android:background="#94A3B8" />
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -1812,63 +1821,63 @@ jobs:
                           android:ellipsize="end"
                           android:singleLine="true"
                           android:text="Queue 0"
-                          android:textColor="#E2E8F0"
+                          android:textColor="#0F172A"
                           android:textSize="13sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_tab_queue"
                           android:layout_width="wrap_content"
-                          android:layout_height="26dp"
+                          android:layout_height="25dp"
                           android:layout_marginStart="4dp"
-                          android:background="@drawable/notif_btn_play_bg"
+                          android:background="@drawable/light_grey_box_bg"
                           android:minWidth="0dp"
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="Q"
-                          android:textColor="#E2E8F0"
+                          android:textColor="#0F172A"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_tab_recent"
                           android:layout_width="wrap_content"
-                          android:layout_height="26dp"
+                          android:layout_height="25dp"
                           android:layout_marginStart="4dp"
-                          android:background="@drawable/notif_btn_bg"
+                          android:background="@drawable/light_grey_box_bg"
                           android:minWidth="0dp"
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="Rec"
-                          android:textColor="#34D399"
+                          android:textColor="#0F172A"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_tab_saved"
                           android:layout_width="wrap_content"
-                          android:layout_height="26dp"
+                          android:layout_height="25dp"
                           android:layout_marginStart="4dp"
-                          android:background="@drawable/notif_btn_bg"
+                          android:background="@drawable/light_grey_box_bg"
                           android:minWidth="0dp"
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="Sav"
-                          android:textColor="#00F0FF"
+                          android:textColor="#0F172A"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_new_playlist"
                           android:layout_width="wrap_content"
-                          android:layout_height="26dp"
+                          android:layout_height="25dp"
                           android:layout_marginStart="4dp"
-                          android:background="@drawable/notif_btn_bg"
+                          android:background="@drawable/light_grey_box_bg"
                           android:minWidth="0dp"
                           android:paddingLeft="8dp"
                           android:paddingRight="8dp"
                           android:text="PL"
-                          android:textColor="#FBBF24"
+                          android:textColor="#0F172A"
                           android:textSize="10sp"
                           android:textStyle="bold" />
                   </LinearLayout>
@@ -1876,10 +1885,10 @@ jobs:
                   <Spinner
                       android:id="@+id/sp_song_dropdown"
                       android:layout_width="match_parent"
-                      android:layout_height="36dp"
-                      android:layout_marginTop="7dp"
-                      android:background="@drawable/vfy_logo_badge"
-                      android:popupBackground="#0E1117"
+                      android:layout_height="34dp"
+                      android:layout_marginTop="6dp"
+                      android:background="@drawable/light_grey_box_bg"
+                      android:popupBackground="#E2E8F0"
                       android:padding="5dp" />
 
                   <ListView
@@ -1887,48 +1896,44 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="0dp"
                       android:layout_weight="1"
-                      android:layout_marginTop="6dp"
-                      android:layout_marginBottom="6dp"
-                      android:divider="#1E2430"
+                      android:layout_marginTop="5dp"
+                      android:layout_marginBottom="4dp"
+                      android:divider="#CBD5E1"
                       android:dividerHeight="1dp" />
 
                   <LinearLayout
                       android:id="@+id/ll_vfy_footer"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:background="#121620"
                       android:gravity="center"
                       android:orientation="vertical"
-                      android:paddingTop="6dp"
-                      android:paddingBottom="6dp"
-                      android:paddingLeft="10dp"
-                      android:paddingRight="10dp">
+                      android:paddingTop="3dp"
+                      android:paddingBottom="2dp">
 
-                      <!-- h2 scale heading -->
+                      <!-- h2 sleek heading -->
                       <TextView
                           android:id="@+id/tv_footer_powered_h2"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:fontFamily="sans-serif-black"
-                          android:letterSpacing="0.06"
+                          android:fontFamily="sans-serif-medium"
+                          android:letterSpacing="0.09"
                           android:singleLine="true"
                           android:text="Powered by Vidofy"
-                          android:textColor="#FBBF24"
-                          android:textSize="22sp"
+                          android:textColor="#1E293B"
+                          android:textSize="16sp"
                           android:textStyle="bold" />
 
-                      <!-- h6 scale sub-heading -->
+                      <!-- h6 sleek sub-heading -->
                       <TextView
                           android:id="@+id/tv_footer_dev_h6"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginTop="1dp"
                           android:fontFamily="serif"
-                          android:letterSpacing="0.08"
+                          android:letterSpacing="0.10"
                           android:singleLine="true"
                           android:text="Dev Vivek Masona"
-                          android:textColor="#00F0FF"
-                          android:textSize="11sp"
+                          android:textColor="#475569"
+                          android:textSize="10sp"
                           android:textStyle="italic|bold" />
                   </LinearLayout>
 
@@ -2573,7 +2578,7 @@ jobs:
           }
           """)
 
-          # Anywhere-on-Pill Drag + Crown Color Sync + Eye Color Gradient Picker
+          # Anywhere-on-Pill Drag + Crown Color Sync + Global Accent Sync to Notification & Queue Buttons
           write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
@@ -2616,7 +2621,7 @@ jobs:
               private static final String KEY_X = "pill_x";
               private static final String KEY_Y = "pill_y";
               private static final String KEY_COLOR = "pill_accent_color";
-              private static final int DEFAULT_GOLD = 0xFFFBBF24;
+              public static final int DEFAULT_GOLD = 0xFFFBBF24;
 
               private static EdgeStickyOverlayService instance;
               private static boolean promptedThisBoot = false;
@@ -2628,6 +2633,14 @@ jobs:
               private int currentX = 0;
               private int currentY = 0;
               private int accentColor = DEFAULT_GOLD;
+
+              public static int getCurrentAccentColor(Context ctx) {
+                  if (instance != null) return instance.accentColor;
+                  if (ctx == null) return DEFAULT_GOLD;
+                  return ctx.getApplicationContext()
+                          .getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                          .getInt(KEY_COLOR, DEFAULT_GOLD);
+              }
 
               public static void ensureOrRequest(Context ctx) {
                   if (ctx == null) return;
@@ -2688,6 +2701,22 @@ jobs:
                   accentColor = col;
                   prefs().edit().putInt(KEY_COLOR, col).apply();
                   applyThemeColorToPill();
+                  notifyThemeListeners();
+              }
+
+              private void notifyThemeListeners() {
+                  Context appCtx = getApplicationContext();
+                  Intent notifSync = new Intent(appCtx, ProSongService.class);
+                  notifSync.setAction(ProSongService.ACTION_REFRESH_THEME);
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          appCtx.startForegroundService(notifSync);
+                      } else {
+                          appCtx.startService(notifSync);
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  SongQueueActivity.refreshOpenQueueTheme();
               }
 
               @Override
@@ -2844,7 +2873,6 @@ jobs:
                   }
               }
 
-              // Allows dragging from ANYWHERE on the pill while preserving child button clicks on tap
               private void setupAnywhere2DDragOnPill() {
                   if (overlayView == null || layoutParams == null || windowManager == null) return;
 
@@ -3198,6 +3226,7 @@ jobs:
           }
           """)
 
+          # Light grey borderless queue + button-only accent color sync
           write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
           package com.vidofy.widgetplay;
 
@@ -3206,8 +3235,11 @@ jobs:
           import android.content.Intent;
           import android.graphics.Color;
           import android.graphics.drawable.ColorDrawable;
+          import android.graphics.drawable.GradientDrawable;
           import android.os.Build;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.view.Gravity;
           import android.view.LayoutInflater;
           import android.view.View;
@@ -3226,6 +3258,7 @@ jobs:
           import android.widget.Toast;
           import org.json.JSONArray;
           import org.json.JSONObject;
+          import java.lang.ref.WeakReference;
           import java.util.ArrayList;
           import java.util.List;
 
@@ -3239,6 +3272,18 @@ jobs:
 
               private interface ConfirmAction {
                   void onConfirm(String inputText);
+              }
+
+              private static WeakReference<SongQueueActivity> activeRef = new WeakReference<>(null);
+              private static final Handler uiHandler = new Handler(Looper.getMainLooper());
+
+              public static void refreshOpenQueueTheme() {
+                  uiHandler.post(() -> {
+                      SongQueueActivity act = activeRef.get();
+                      if (act != null && !act.isFinishing()) {
+                          act.refreshView();
+                      }
+                  });
               }
 
               private Mode mode = Mode.QUEUE;
@@ -3257,6 +3302,7 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  activeRef = new WeakReference<>(this);
                   Window w = getWindow();
                   if (w != null) {
                       w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -3312,11 +3358,57 @@ jobs:
                   refreshView();
               }
 
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  activeRef = new WeakReference<>(this);
+                  refreshView();
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (activeRef.get() == this) {
+                      activeRef.clear();
+                  }
+                  super.onDestroy();
+              }
+
+              private int dp(float val) {
+                  return Math.max(1, Math.round(val * getResources().getDisplayMetrics().density));
+              }
+
+              private static int mixWithLightGrey(int accent, float accentRatio) {
+                  int baseR = 0xCB;
+                  int baseG = 0xD5;
+                  int baseB = 0xE1;
+                  float rMix = Math.max(0f, Math.min(1f, accentRatio));
+                  int r = Math.round(baseR * (1f - rMix) + Color.red(accent) * rMix);
+                  int g = Math.round(baseG * (1f - rMix) + Color.green(accent) * rMix);
+                  int b = Math.round(baseB * (1f - rMix) + Color.blue(accent) * rMix);
+                  return Color.rgb(r, g, b);
+              }
+
+              private void styleButtonWithAccent(Button btn, boolean active, int accent) {
+                  if (btn == null) return;
+                  GradientDrawable gd = new GradientDrawable();
+                  gd.setShape(GradientDrawable.RECTANGLE);
+                  gd.setCornerRadius(dp(8f));
+                  if (active) {
+                      gd.setColor(mixWithLightGrey(accent, 0.34f));
+                      btn.setTextColor(Color.parseColor("#090D16"));
+                  } else {
+                      gd.setColor(mixWithLightGrey(accent, 0.14f));
+                      btn.setTextColor(Color.parseColor("#0F172A"));
+                  }
+                  btn.setBackground(gd);
+              }
+
               private void styleTabButtons() {
-                  btnTabQueue.setBackgroundResource(mode == Mode.QUEUE ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
-                  btnTabRecent.setBackgroundResource(mode == Mode.RECENT ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
-                  btnTabSaved.setBackgroundResource(mode == Mode.SAVED_ALL ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
-                  btnNewPlaylist.setBackgroundResource(mode == Mode.PLAYLIST ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                  int accent = EdgeStickyOverlayService.getCurrentAccentColor(this);
+                  styleButtonWithAccent(btnTabQueue, mode == Mode.QUEUE, accent);
+                  styleButtonWithAccent(btnTabRecent, mode == Mode.RECENT, accent);
+                  styleButtonWithAccent(btnTabSaved, mode == Mode.SAVED_ALL, accent);
+                  styleButtonWithAccent(btnNewPlaylist, mode == Mode.PLAYLIST, accent);
               }
 
               private void refreshView() {
@@ -3380,7 +3472,7 @@ jobs:
                       public View getView(int position, View convertView, ViewGroup parent) {
                           View view = super.getView(position, convertView, parent);
                           if (view instanceof TextView) {
-                              ((TextView) view).setTextColor(Color.parseColor("#E2E8F0"));
+                              ((TextView) view).setTextColor(Color.parseColor("#0F172A"));
                               ((TextView) view).setTextSize(12f);
                               ((TextView) view).setSingleLine(true);
                           }
@@ -3396,7 +3488,7 @@ jobs:
                           }
                           TextView tv = v.findViewById(R.id.tv_popup_row);
                           tv.setText(labels.get(position));
-                          tv.setTextColor(Color.parseColor("#E2E8F0"));
+                          tv.setTextColor(Color.parseColor("#0F172A"));
                           return v;
                       }
                   };
@@ -3500,6 +3592,7 @@ jobs:
                                   .inflate(R.layout.item_queue_song, parent, false);
                       }
 
+                      int accent = EdgeStickyOverlayService.getCurrentAccentColor(SongQueueActivity.this);
                       TextView tvSong = v.findViewById(R.id.tv_item_song);
                       Button btnSave = v.findViewById(R.id.btn_item_save);
                       Button btnPl = v.findViewById(R.id.btn_item_pl);
@@ -3510,8 +3603,12 @@ jobs:
 
                       boolean hasSong = !currentItems.isEmpty() && position < currentItems.size();
                       boolean isCurrentQueueSong = (mode == Mode.QUEUE && position == ProSongService.getCurrentIndex());
-                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#FDE047") : Color.parseColor("#E2E8F0"));
-                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#1D1910") : Color.TRANSPARENT);
+                      tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#090D16") : Color.parseColor("#1E293B"));
+                      v.setBackgroundColor(isCurrentQueueSong ? mixWithLightGrey(accent, 0.25f) : Color.TRANSPARENT);
+
+                      styleButtonWithAccent(btnSave, false, accent);
+                      styleButtonWithAccent(btnPl, false, accent);
+                      styleButtonWithAccent(btnDel, false, accent);
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
@@ -3571,6 +3668,7 @@ jobs:
                       );
                   }
 
+                  int accent = EdgeStickyOverlayService.getCurrentAccentColor(this);
                   TextView tvTitle = dialog.findViewById(R.id.tv_dialog_title);
                   EditText etInput = dialog.findViewById(R.id.et_dialog_input);
                   ListView lvOpts = dialog.findViewById(R.id.lv_dialog_options);
@@ -3579,6 +3677,9 @@ jobs:
                   Button btnNeutral = dialog.findViewById(R.id.btn_dialog_neutral);
 
                   tvTitle.setText(title);
+                  styleButtonWithAccent(btnCancel, false, accent);
+                  styleButtonWithAccent(btnConfirm, true, accent);
+                  styleButtonWithAccent(btnNeutral, false, accent);
 
                   if (hint != null) {
                       etInput.setVisibility(View.VISIBLE);
@@ -4277,6 +4378,8 @@ jobs:
           import android.graphics.BitmapFactory;
           import android.graphics.BitmapShader;
           import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.Bitmap.Config;
           import android.graphics.Paint;
           import android.graphics.RectF;
           import android.graphics.Shader;
@@ -4318,10 +4421,11 @@ jobs:
               public static final String ACTION_SEEK_BACK = "com.vidofy.widgetplay.SEEK_BACK";
               public static final String ACTION_SEEK_FWD = "com.vidofy.widgetplay.SEEK_FWD";
               public static final String ACTION_WEB_MEDIA_SYNC = "com.vidofy.widgetplay.WEB_MEDIA_SYNC";
+              public static final String ACTION_REFRESH_THEME = "com.vidofy.widgetplay.REFRESH_THEME";
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_original_popular_ch_v21";
+              private static final String CH_ID = "vidofy_original_popular_ch_v22";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 120;
 
@@ -4528,7 +4632,7 @@ jobs:
                   pushNotification();
               }
 
-              private Bitmap makeCurvedSquarePoster(Bitmap raw) {
+              private Bitmap makeCurvedSquarePoster(Bitmap raw, int strokeColor) {
                   if (raw == null || raw.isRecycled()) return null;
                   int size = Math.min(raw.getWidth(), raw.getHeight());
                   if (size <= 0) return null;
@@ -4551,10 +4655,27 @@ jobs:
 
                   Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
                   stroke.setStyle(Paint.Style.STROKE);
-                  stroke.setStrokeWidth(3f);
-                  stroke.setColor(0xFFFBBF24);
+                  stroke.setStrokeWidth(3.5f);
+                  stroke.setColor(strokeColor);
                   canvas.drawRoundRect(rect, 38f, 38f, stroke);
                   return rounded;
+              }
+
+              private Bitmap buildAccentCardBitmap(int accentColor) {
+                  Bitmap bmp = Bitmap.createBitmap(640, 220, Config.ARGB_8888);
+                  Canvas c = new Canvas(bmp);
+                  Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  fill.setStyle(Paint.Style.FILL);
+                  fill.setColor(0xFF121418);
+                  RectF r = new RectF(2f, 2f, 638f, 218f);
+                  c.drawRoundRect(r, 28f, 28f, fill);
+
+                  Paint border = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  border.setStyle(Paint.Style.STROKE);
+                  border.setStrokeWidth(4.5f);
+                  border.setColor(accentColor);
+                  c.drawRoundRect(r, 28f, 28f, border);
+                  return bmp;
               }
 
               private String formatTime(int ms) {
@@ -4586,9 +4707,10 @@ jobs:
               @Override
               public void onCreate() {
                   super.onCreate();
+                  int accent = EdgeStickyOverlayService.getCurrentAccentColor(this);
                   Bitmap fallbackLogo = BitmapFactory.decodeResource(getResources(), R.drawable.vidofy_app_logo);
                   if (fallbackLogo != null) {
-                      CURVED_POSTER = makeCurvedSquarePoster(fallbackLogo);
+                      CURVED_POSTER = makeCurvedSquarePoster(fallbackLogo, accent);
                   }
                   createChannel();
                   pushNotification();
@@ -4631,10 +4753,14 @@ jobs:
                   return PendingIntent.getService(this, reqCode, i, flags);
               }
 
-              private void bindCompactControls(RemoteViews rv, String liveTime) {
+              private void bindCompactControls(RemoteViews rv, String liveTime, int accentColor, Bitmap cardBmp) {
+                  rv.setImageViewBitmap(R.id.ll_notif_root, cardBmp);
                   rv.setTextViewText(R.id.tv_notif_title, SHARED_SONG_NAME);
+                  rv.setTextColor(R.id.tv_notif_title, accentColor);
                   rv.setTextViewText(R.id.tv_notif_time, liveTime);
+                  rv.setTextColor(R.id.tv_notif_time, accentColor);
                   rv.setTextViewText(R.id.tv_notif_dev, "Developer: " + DEV_NAME);
+                  rv.setTextColor(R.id.tv_notif_dev, accentColor);
                   rv.setImageViewResource(
                           R.id.btn_n_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
@@ -4666,10 +4792,14 @@ jobs:
                   );
               }
 
-              private void bindExpandedControls(RemoteViews rv, String liveTime) {
+              private void bindExpandedControls(RemoteViews rv, String liveTime, int accentColor, Bitmap cardBmp) {
+                  rv.setImageViewBitmap(R.id.ll_big_notif_root, cardBmp);
                   rv.setTextViewText(R.id.tv_big_title, SHARED_SONG_NAME);
+                  rv.setTextColor(R.id.tv_big_title, accentColor);
                   rv.setTextViewText(R.id.tv_big_dev, "Developer: " + DEV_NAME);
+                  rv.setTextColor(R.id.tv_big_dev, accentColor);
                   rv.setTextViewText(R.id.tv_big_time, liveTime);
+                  rv.setTextColor(R.id.tv_big_time, accentColor);
                   rv.setImageViewResource(
                           R.id.btn_b_play,
                           isPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
@@ -4704,15 +4834,18 @@ jobs:
               private void pushNotification() {
                   try {
                       createChannel();
+                      int accentColor = EdgeStickyOverlayService.getCurrentAccentColor(this);
                       String liveTime = buildTimeLabel();
+                      Bitmap cardBmp = buildAccentCardBitmap(accentColor);
                       RemoteViews compactView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player);
                       RemoteViews bigView = new RemoteViews(getPackageName(), R.layout.notif_vfy_player_big);
 
-                      bindCompactControls(compactView, liveTime);
-                      bindExpandedControls(bigView, liveTime);
+                      bindCompactControls(compactView, liveTime, accentColor, cardBmp);
+                      bindExpandedControls(bigView, liveTime, accentColor, cardBmp);
 
                       NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CH_ID)
                               .setSmallIcon(R.drawable.vidofy_app_logo)
+                              .setColor(accentColor)
                               .setContentTitle(SHARED_SONG_NAME)
                               .setContentText("Developer: " + DEV_NAME)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -4740,6 +4873,7 @@ jobs:
               }
 
               private void fetchPosterAndUpdateNotif(String posterUrl) {
+                  int accent = EdgeStickyOverlayService.getCurrentAccentColor(this);
                   if (posterUrl == null || posterUrl.trim().isEmpty()) {
                       pushNotification();
                       return;
@@ -4756,7 +4890,7 @@ jobs:
                               InputStream is = c.getInputStream();
                               Bitmap decoded = BitmapFactory.decodeStream(is);
                               is.close();
-                              curved = makeCurvedSquarePoster(decoded);
+                              curved = makeCurvedSquarePoster(decoded, accent);
                           }
                           c.disconnect();
                       } catch (Exception ignored) {
@@ -4859,7 +4993,14 @@ jobs:
                   pushNotification();
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
+                      if (ACTION_REFRESH_THEME.equals(act)) {
+                          int accent = EdgeStickyOverlayService.getCurrentAccentColor(this);
+                          Bitmap fallbackLogo = BitmapFactory.decodeResource(getResources(), R.drawable.vidofy_app_logo);
+                          if (fallbackLogo != null) {
+                              CURVED_POSTER = makeCurvedSquarePoster(fallbackLogo, accent);
+                          }
+                          pushNotification();
+                      } else if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
                           handleWebMediaSync(intent);
                       } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           webSourceActive = false;
