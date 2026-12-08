@@ -1,4 +1,4 @@
-name: Build Vidofy Widget & WebView Notification APK
+name: Build Vidofy  Widget & WebView Notification APK
 
 on:
   push:
