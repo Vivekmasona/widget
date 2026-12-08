@@ -1,4 +1,4 @@
-name: Build Vidofy  Widget & WebView Notification APK
+name: Build Vidofy Widget & WebView Notification APK
 
 on:
   push:
@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Pure Dark Bar + Round Widgets (No Brand Name, No Poster Image) + Bridge + Local JSON
+      - name: Inject Pure Dark Widgets + Custom Dark Playlist & Popups + Bhojpuri Artist Filter
         run: |
           python3 - << 'PY'
           import os
@@ -591,6 +591,24 @@ jobs:
           </shape>
           """)
 
+          write(os.path.join(base, "res/drawable/custom_popup_card.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#101318" />
+              <corners android:radius="16dp" />
+              <stroke android:width="1.5dp" android:color="#00F0FF" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#181C24" />
+              <corners android:radius="10dp" />
+              <stroke android:width="1.2dp" android:color="#2E384B" />
+          </shape>
+          """)
+
           # Widget 1 Layout: Pure Dark Bar (No Brand Name)
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
@@ -727,7 +745,6 @@ jobs:
               android:layout_gravity="center"
               android:background="@drawable/round_widget_ring_bg">
 
-              <!-- Top Row: Mic & Queue -->
               <LinearLayout
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
@@ -758,7 +775,6 @@ jobs:
                       android:src="@android:drawable/ic_menu_sort_by_size" />
               </LinearLayout>
 
-              <!-- Center Row: Prev, Play/Pause, Next -->
               <LinearLayout
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
@@ -799,7 +815,6 @@ jobs:
                       android:src="@android:drawable/ic_media_next" />
               </LinearLayout>
 
-              <!-- Bottom Row: Random Next & Count -->
               <LinearLayout
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
@@ -1121,10 +1136,10 @@ jobs:
               android:layout_height="wrap_content"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingTop="6dp"
-              android:paddingBottom="6dp"
-              android:paddingLeft="4dp"
-              android:paddingRight="4dp">
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp"
+              android:paddingLeft="6dp"
+              android:paddingRight="6dp">
 
               <TextView
                   android:id="@+id/tv_item_song"
@@ -1182,6 +1197,134 @@ jobs:
           </LinearLayout>
           """)
 
+          write(os.path.join(base, "res/layout/item_custom_popup_row.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/tv_popup_row"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@drawable/notif_btn_bg"
+              android:ellipsize="end"
+              android:gravity="center_vertical"
+              android:maxLines="2"
+              android:paddingLeft="12dp"
+              android:paddingRight="12dp"
+              android:paddingTop="10dp"
+              android:paddingBottom="10dp"
+              android:text="Option"
+              android:textColor="#E2E8F0"
+              android:textSize="12sp"
+              android:textStyle="bold" />
+          """)
+
+          write(os.path.join(base, "res/layout/dialog_vfy_custom.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@drawable/custom_popup_card"
+              android:orientation="vertical"
+              android:padding="14dp">
+
+              <TextView
+                  android:id="@+id/tv_dialog_title"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:text="VFY Option"
+                  android:textColor="#00F0FF"
+                  android:textSize="14sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_dialog_subtitle"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
+                  android:ellipsize="end"
+                  android:maxLines="2"
+                  android:text=""
+                  android:textColor="#94A3B8"
+                  android:textSize="11sp"
+                  android:visibility="gone" />
+
+              <EditText
+                  android:id="@+id/et_dialog_input"
+                  android:layout_width="match_parent"
+                  android:layout_height="40dp"
+                  android:layout_marginTop="10dp"
+                  android:background="@drawable/custom_input_dark"
+                  android:hint="Naam likhein..."
+                  android:inputType="textCapWords"
+                  android:paddingLeft="12dp"
+                  android:paddingRight="12dp"
+                  android:singleLine="true"
+                  android:textColor="#E2E8F0"
+                  android:textColorHint="#64748B"
+                  android:textSize="12sp"
+                  android:visibility="gone" />
+
+              <ListView
+                  android:id="@+id/lv_dialog_options"
+                  android:layout_width="match_parent"
+                  android:layout_height="190dp"
+                  android:layout_marginTop="10dp"
+                  android:divider="#00000000"
+                  android:dividerHeight="6dp" />
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="12dp"
+                  android:gravity="end"
+                  android:orientation="horizontal">
+
+                  <Button
+                      android:id="@+id/btn_dialog_neutral"
+                      android:layout_width="wrap_content"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/notif_btn_bg"
+                      android:minWidth="0dp"
+                      android:paddingLeft="10dp"
+                      android:paddingRight="10dp"
+                      android:text="Delete"
+                      android:textColor="#FDA4AF"
+                      android:textSize="10sp"
+                      android:textStyle="bold"
+                      android:visibility="gone" />
+
+                  <Button
+                      android:id="@+id/btn_dialog_cancel"
+                      android:layout_width="wrap_content"
+                      android:layout_height="32dp"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/notif_btn_bg"
+                      android:minWidth="0dp"
+                      android:paddingLeft="12dp"
+                      android:paddingRight="12dp"
+                      android:text="Close"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <Button
+                      android:id="@+id/btn_dialog_confirm"
+                      android:layout_width="wrap_content"
+                      android:layout_height="32dp"
+                      android:background="@drawable/notif_btn_play_bg"
+                      android:minWidth="0dp"
+                      android:paddingLeft="12dp"
+                      android:paddingRight="12dp"
+                      android:text="Save"
+                      android:textColor="#E2E8F0"
+                      android:textSize="10sp"
+                      android:textStyle="bold"
+                      android:visibility="gone" />
+              </LinearLayout>
+
+          </LinearLayout>
+          """)
+
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1210,34 +1353,50 @@ jobs:
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
+                          android:ellipsize="end"
+                          android:singleLine="true"
                           android:text="VFY Queue (0/100)"
                           android:textColor="#E2E8F0"
-                          android:textSize="14sp"
+                          android:textSize="13sp"
                           android:textStyle="bold" />
 
                       <Button
                           android:id="@+id/btn_tab_queue"
                           android:layout_width="wrap_content"
-                          android:layout_height="28dp"
-                          android:layout_marginStart="4dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_play_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="8dp"
-                          android:paddingRight="8dp"
+                          android:paddingLeft="7dp"
+                          android:paddingRight="7dp"
                           android:text="Queue"
                           android:textColor="#E2E8F0"
                           android:textSize="10sp"
                           android:textStyle="bold" />
 
                       <Button
-                          android:id="@+id/btn_tab_saved"
+                          android:id="@+id/btn_tab_recent"
                           android:layout_width="wrap_content"
-                          android:layout_height="28dp"
-                          android:layout_marginStart="4dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="8dp"
-                          android:paddingRight="8dp"
+                          android:paddingLeft="7dp"
+                          android:paddingRight="7dp"
+                          android:text="Recent"
+                          android:textColor="#34D399"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+
+                      <Button
+                          android:id="@+id/btn_tab_saved"
+                          android:layout_width="wrap_content"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="3dp"
+                          android:background="@drawable/notif_btn_bg"
+                          android:minWidth="0dp"
+                          android:paddingLeft="7dp"
+                          android:paddingRight="7dp"
                           android:text="Saved"
                           android:textColor="#00F0FF"
                           android:textSize="10sp"
@@ -1246,14 +1405,14 @@ jobs:
                       <Button
                           android:id="@+id/btn_new_playlist"
                           android:layout_width="wrap_content"
-                          android:layout_height="28dp"
-                          android:layout_marginStart="4dp"
+                          android:layout_height="26dp"
+                          android:layout_marginStart="3dp"
                           android:background="@drawable/notif_btn_bg"
                           android:minWidth="0dp"
-                          android:paddingLeft="8dp"
-                          android:paddingRight="8dp"
-                          android:text="+New PL"
-                          android:textColor="#6EE7B7"
+                          android:paddingLeft="7dp"
+                          android:paddingRight="7dp"
+                          android:text="PL"
+                          android:textColor="#FBBF24"
                           android:textSize="10sp"
                           android:textStyle="bold" />
                   </LinearLayout>
@@ -1276,17 +1435,18 @@ jobs:
                       android:layout_marginTop="3dp"
                       android:ellipsize="end"
                       android:maxLines="1"
-                      android:text="Tap song to play or Save/PL/Del"
+                      android:text="Tap song to play below current track"
                       android:textColor="#94A3B8"
                       android:textSize="11sp" />
 
                   <Spinner
                       android:id="@+id/sp_song_dropdown"
                       android:layout_width="match_parent"
-                      android:layout_height="44dp"
+                      android:layout_height="42dp"
                       android:layout_marginTop="8dp"
                       android:background="@drawable/vfy_logo_badge"
-                      android:padding="8dp" />
+                      android:popupBackground="#12151C"
+                      android:padding="6dp" />
 
                   <ListView
                       android:id="@+id/lv_song_queue"
@@ -1314,9 +1474,11 @@ jobs:
 
           public class PlaylistStorage {
 
-              private static final String PREFS_NAME = "vidofy_local_json_store_v1";
-              private static final String KEY_SAVED_SONGS = "saved_songs_json_list";
-              private static final String KEY_PLAYLISTS = "playlists_map_json";
+              private static final String PREFS_NAME = "vidofy_local_json_store_v2";
+              private static final String KEY_SAVED_SONGS = "saved_songs_append_list";
+              private static final String KEY_PLAYLISTS = "playlists_append_map";
+              private static final String KEY_RECENT_SONGS = "recent_played_songs_list";
+              private static final int MAX_RECENT = 60;
 
               private static SharedPreferences prefs(Context ctx) {
                   return ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -1324,6 +1486,15 @@ jobs:
 
               public static JSONArray getSavedSongsArray(Context ctx) {
                   String raw = prefs(ctx).getString(KEY_SAVED_SONGS, "[]");
+                  try {
+                      return new JSONArray(raw);
+                  } catch (Exception e) {
+                      return new JSONArray();
+                  }
+              }
+
+              public static JSONArray getRecentSongsArray(Context ctx) {
+                  String raw = prefs(ctx).getString(KEY_RECENT_SONGS, "[]");
                   try {
                       return new JSONArray(raw);
                   } catch (Exception e) {
@@ -1383,6 +1554,52 @@ jobs:
                   }
               }
 
+              public static void recordRecentSong(Context ctx, JSONObject songJson) {
+                  if (ctx == null || songJson == null) return;
+                  try {
+                      String targetUrl = songJson.optString("url", "").trim();
+                      String targetTitle = songJson.optString("title", "").trim();
+                      JSONArray arr = getRecentSongsArray(ctx);
+                      JSONArray filtered = new JSONArray();
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject old = arr.optJSONObject(i);
+                          if (old == null) continue;
+                          String oldUrl = old.optString("url", "").trim();
+                          String oldTitle = old.optString("title", "").trim();
+                          if (!targetUrl.isEmpty() && targetUrl.equals(oldUrl)) continue;
+                          if (targetUrl.isEmpty() && !targetTitle.isEmpty() && targetTitle.equalsIgnoreCase(oldTitle)) continue;
+                          filtered.put(old);
+                      }
+
+                      JSONObject entry = new JSONObject(songJson.toString());
+                      entry.put("playedAt", System.currentTimeMillis());
+                      filtered.put(0, entry);
+
+                      JSONArray capped = new JSONArray();
+                      int limit = Math.min(filtered.length(), MAX_RECENT);
+                      for (int i = 0; i < limit; i++) {
+                          JSONObject item = filtered.optJSONObject(i);
+                          if (item != null) capped.put(item);
+                      }
+                      prefs(ctx).edit().putString(KEY_RECENT_SONGS, capped.toString()).apply();
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              public static void deleteRecentSongAt(Context ctx, int index) {
+                  JSONArray arr = getRecentSongsArray(ctx);
+                  if (index < 0 || index >= arr.length()) return;
+                  JSONArray updated = new JSONArray();
+                  for (int i = 0; i < arr.length(); i++) {
+                      if (i != index) {
+                          JSONObject item = arr.optJSONObject(i);
+                          if (item != null) updated.put(item);
+                      }
+                  }
+                  prefs(ctx).edit().putString(KEY_RECENT_SONGS, updated.toString()).apply();
+              }
+
+              // Append at end so last-added order is preserved
               public static void saveSongWithCategory(Context ctx, JSONObject songJson, String category) {
                   if (songJson == null) return;
                   String cat = (category == null || category.trim().isEmpty()) ? "Favorites" : category.trim();
@@ -1402,12 +1619,13 @@ jobs:
                           }
                           updated.put(old);
                       }
-                      updated.put(0, entry);
+                      updated.put(entry);
                       prefs(ctx).edit().putString(KEY_SAVED_SONGS, updated.toString()).apply();
                   } catch (Exception ignored) {
                   }
               }
 
+              // Append at end so last-added order in playlist is preserved
               public static void addSongToPlaylist(Context ctx, JSONObject songJson, String playlistName) {
                   if (songJson == null) return;
                   String pl = (playlistName == null || playlistName.trim().isEmpty()) ? "My Playlist" : playlistName.trim();
@@ -1430,7 +1648,7 @@ jobs:
                       JSONObject copy = new JSONObject(songJson.toString());
                       copy.put("playlist", pl);
                       copy.put("addedAt", System.currentTimeMillis());
-                      filtered.put(0, copy);
+                      filtered.put(copy);
 
                       plObj.put(pl, filtered);
                       prefs(ctx).edit().putString(KEY_PLAYLISTS, plObj.toString()).apply();
@@ -1636,14 +1854,16 @@ jobs:
           package com.vidofy.widgetplay;
 
           import android.app.Activity;
-          import android.app.AlertDialog;
+          import android.app.Dialog;
           import android.content.Intent;
           import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
           import android.os.Build;
           import android.os.Bundle;
           import android.view.LayoutInflater;
           import android.view.View;
           import android.view.ViewGroup;
+          import android.view.Window;
           import android.widget.AdapterView;
           import android.widget.ArrayAdapter;
           import android.widget.BaseAdapter;
@@ -1660,7 +1880,15 @@ jobs:
 
           public class SongQueueActivity extends Activity {
 
-              private enum Mode { QUEUE, SAVED_ALL, PLAYLIST }
+              private enum Mode { QUEUE, RECENT, SAVED_ALL, PLAYLIST }
+
+              private interface OptionPicked {
+                  void onPick(int position, String value);
+              }
+
+              private interface ConfirmAction {
+                  void onConfirm(String inputText);
+              }
 
               private Mode mode = Mode.QUEUE;
               private String activePlaylist = "My Playlist";
@@ -1673,6 +1901,7 @@ jobs:
               private Spinner dropdown;
               private ListView listView;
               private Button btnTabQueue;
+              private Button btnTabRecent;
               private Button btnTabSaved;
               private Button btnNewPlaylist;
 
@@ -1687,6 +1916,7 @@ jobs:
                   dropdown = findViewById(R.id.sp_song_dropdown);
                   listView = findViewById(R.id.lv_song_queue);
                   btnTabQueue = findViewById(R.id.btn_tab_queue);
+                  btnTabRecent = findViewById(R.id.btn_tab_recent);
                   btnTabSaved = findViewById(R.id.btn_tab_saved);
                   btnNewPlaylist = findViewById(R.id.btn_new_playlist);
 
@@ -1698,23 +1928,34 @@ jobs:
                       refreshView();
                   });
 
+                  btnTabRecent.setOnClickListener(v -> {
+                      mode = Mode.RECENT;
+                      refreshView();
+                  });
+
                   btnTabSaved.setOnClickListener(v -> {
                       mode = Mode.SAVED_ALL;
                       refreshView();
                   });
 
-                  btnNewPlaylist.setOnClickListener(v -> showCreatePlaylistDialog());
+                  btnNewPlaylist.setOnClickListener(v -> showCreatePlaylistPopup());
 
                   refreshView();
+              }
+
+              private void styleTabButtons() {
+                  btnTabQueue.setBackgroundResource(mode == Mode.QUEUE ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                  btnTabRecent.setBackgroundResource(mode == Mode.RECENT ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                  btnTabSaved.setBackgroundResource(mode == Mode.SAVED_ALL ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                  btnNewPlaylist.setBackgroundResource(mode == Mode.PLAYLIST ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
               }
 
               private void refreshView() {
                   currentItems.clear();
                   List<String> labels = new ArrayList<>();
+                  styleTabButtons();
 
                   if (mode == Mode.QUEUE) {
-                      btnTabQueue.setBackgroundResource(R.drawable.notif_btn_play_bg);
-                      btnTabSaved.setBackgroundResource(R.drawable.notif_btn_bg);
                       List<JSONObject> qJson = ProSongService.getQueueJsonSnapshot();
                       for (int i = 0; i < qJson.size(); i++) {
                           JSONObject obj = qJson.get(i);
@@ -1724,9 +1965,18 @@ jobs:
                           labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
                       }
                       headerTv.setText("VFY Queue (" + currentItems.size() + "/100)");
+                  } else if (mode == Mode.RECENT) {
+                      JSONArray arr = PlaylistStorage.getRecentSongsArray(this);
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject obj = arr.optJSONObject(i);
+                          if (obj == null) continue;
+                          currentItems.add(obj);
+                          String t = obj.optString("title", "Track");
+                          String a = obj.optString("artist", "");
+                          labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
+                      }
+                      headerTv.setText("Recent Played (" + currentItems.size() + ")");
                   } else if (mode == Mode.SAVED_ALL) {
-                      btnTabQueue.setBackgroundResource(R.drawable.notif_btn_bg);
-                      btnTabSaved.setBackgroundResource(R.drawable.notif_btn_play_bg);
                       JSONArray arr = PlaylistStorage.getSavedSongsArray(this);
                       for (int i = 0; i < arr.length(); i++) {
                           JSONObject obj = arr.optJSONObject(i);
@@ -1738,8 +1988,6 @@ jobs:
                       }
                       headerTv.setText("Saved JSON (" + currentItems.size() + ")");
                   } else {
-                      btnTabQueue.setBackgroundResource(R.drawable.notif_btn_bg);
-                      btnTabSaved.setBackgroundResource(R.drawable.notif_btn_bg);
                       JSONObject plObj = PlaylistStorage.getPlaylistsObject(this);
                       JSONArray arr = plObj.optJSONArray(activePlaylist);
                       if (arr != null) {
@@ -1775,18 +2023,17 @@ jobs:
 
                       @Override
                       public View getDropDownView(int position, View convertView, ViewGroup parent) {
-                          View view = super.getDropDownView(position, convertView, parent);
-                          view.setBackgroundColor(Color.parseColor("#14161A"));
-                          if (view instanceof TextView) {
-                              TextView tv = (TextView) view;
-                              tv.setTextColor(Color.parseColor("#E2E8F0"));
-                              tv.setTextSize(12f);
-                              tv.setPadding(20, 20, 20, 20);
+                          View v = convertView;
+                          if (v == null) {
+                              v = LayoutInflater.from(SongQueueActivity.this)
+                                      .inflate(R.layout.item_custom_popup_row, parent, false);
                           }
-                          return view;
+                          TextView tv = v.findViewById(R.id.tv_popup_row);
+                          tv.setText(labels.get(position));
+                          tv.setTextColor(Color.parseColor("#E2E8F0"));
+                          return v;
                       }
                   };
-                  spAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
                   dropdown.setAdapter(spAdapter);
 
                   int activeIdx = (mode == Mode.QUEUE) ? ProSongService.getCurrentIndex() : 0;
@@ -1802,7 +2049,7 @@ jobs:
                               return;
                           }
                           if (!currentItems.isEmpty() && position >= 0 && position < currentItems.size()) {
-                              playJsonSongAndClose(currentItems.get(position));
+                              playSongBelowCurrent(currentItems.get(position));
                           }
                       }
 
@@ -1861,24 +2108,27 @@ jobs:
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
-                              playJsonSongAndClose(currentItems.get(position));
+                              playSongBelowCurrent(currentItems.get(position));
                           }
                       });
 
                       btnSave.setOnClickListener(view -> {
                           if (!hasSong) return;
-                          showSaveCategoryDialog(currentItems.get(position));
+                          showSaveCategoryPopup(currentItems.get(position));
                       });
 
                       btnPl.setOnClickListener(view -> {
                           if (!hasSong) return;
-                          showAddToPlaylistDialog(currentItems.get(position));
+                          showAddToPlaylistPopup(currentItems.get(position));
                       });
 
                       btnDel.setOnClickListener(view -> {
                           if (!hasSong) return;
                           if (mode == Mode.QUEUE) {
                               ProSongService.removeQueueIndex(position);
+                              refreshView();
+                          } else if (mode == Mode.RECENT) {
+                              PlaylistStorage.deleteRecentSongAt(SongQueueActivity.this, position);
                               refreshView();
                           } else if (mode == Mode.SAVED_ALL) {
                               PlaylistStorage.deleteSavedSongAt(SongQueueActivity.this, position);
@@ -1893,112 +2143,202 @@ jobs:
                   }
               }
 
-              private void showSaveCategoryDialog(JSONObject songJson) {
-                  List<String> cats = PlaylistStorage.getCategories(this);
-                  final String[] catArr = cats.toArray(new String[0]);
-
-                  AlertDialog.Builder b = new AlertDialog.Builder(this);
-                  b.setTitle("Save JSON & Set Category");
-
-                  final EditText customInput = new EditText(this);
-                  customInput.setHint("Apni category likhein (e.g. Bhojpuri, Gym)");
-                  customInput.setTextColor(Color.WHITE);
-                  customInput.setHintTextColor(Color.GRAY);
-                  b.setView(customInput);
-
-                  b.setItems(catArr, (dialog, which) -> {
-                      String chosen = catArr[which];
-                      PlaylistStorage.saveSongWithCategory(this, songJson, chosen);
-                      Toast.makeText(this, "Saved in category: " + chosen, Toast.LENGTH_SHORT).show();
-                  });
-
-                  b.setPositiveButton("Save Custom", (dialog, which) -> {
-                      String typed = customInput.getText().toString().trim();
-                      String finalCat = typed.isEmpty() ? "Favorites" : typed;
-                      PlaylistStorage.saveSongWithCategory(this, songJson, finalCat);
-                      Toast.makeText(this, "Saved in category: " + finalCat, Toast.LENGTH_SHORT).show();
-                  });
-
-                  b.setNegativeButton("Cancel", null);
-                  b.show();
-              }
-
-              private void showCreatePlaylistDialog() {
-                  List<String> existing = PlaylistStorage.getPlaylistNames(this);
-                  final String[] plArr = existing.toArray(new String[0]);
-
-                  AlertDialog.Builder b = new AlertDialog.Builder(this);
-                  b.setTitle("Create or Open Playlist");
-
-                  final EditText input = new EditText(this);
-                  input.setHint("Nayi playlist ka naam likhein");
-                  input.setTextColor(Color.WHITE);
-                  input.setHintTextColor(Color.GRAY);
-                  b.setView(input);
-
-                  b.setItems(plArr, (dialog, which) -> {
-                      activePlaylist = plArr[which];
-                      mode = Mode.PLAYLIST;
-                      refreshView();
-                  });
-
-                  b.setPositiveButton("Create & Open", (dialog, which) -> {
-                      String name = input.getText().toString().trim();
-                      if (!name.isEmpty()) {
-                          PlaylistStorage.createPlaylist(this, name);
-                          activePlaylist = name;
-                          mode = Mode.PLAYLIST;
-                          refreshView();
-                          Toast.makeText(this, "Playlist ready: " + name, Toast.LENGTH_SHORT).show();
-                      }
-                  });
-
-                  if (mode == Mode.PLAYLIST && !activePlaylist.equals("My Playlist")) {
-                      b.setNeutralButton("Delete PL", (dialog, which) -> {
-                          PlaylistStorage.deletePlaylist(this, activePlaylist);
-                          activePlaylist = "My Playlist";
-                          mode = Mode.SAVED_ALL;
-                          refreshView();
-                          Toast.makeText(this, "Playlist deleted", Toast.LENGTH_SHORT).show();
-                      });
+              private void showCustomDarkPopup(String title,
+                                               String subtitle,
+                                               String hint,
+                                               String confirmText,
+                                               String neutralText,
+                                               List<String> options,
+                                               OptionPicked onOptionPicked,
+                                               ConfirmAction onConfirm,
+                                               Runnable onNeutral) {
+                  final Dialog dialog = new Dialog(this);
+                  dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                  dialog.setContentView(R.layout.dialog_vfy_custom);
+                  if (dialog.getWindow() != null) {
+                      dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                      dialog.getWindow().setLayout(
+                              (int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                              ViewGroup.LayoutParams.WRAP_CONTENT
+                      );
                   }
 
-                  b.setNegativeButton("Close", null);
-                  b.show();
+                  TextView tvTitle = dialog.findViewById(R.id.tv_dialog_title);
+                  TextView tvSub = dialog.findViewById(R.id.tv_dialog_subtitle);
+                  EditText etInput = dialog.findViewById(R.id.et_dialog_input);
+                  ListView lvOpts = dialog.findViewById(R.id.lv_dialog_options);
+                  Button btnCancel = dialog.findViewById(R.id.btn_dialog_cancel);
+                  Button btnConfirm = dialog.findViewById(R.id.btn_dialog_confirm);
+                  Button btnNeutral = dialog.findViewById(R.id.btn_dialog_neutral);
+
+                  tvTitle.setText(title);
+                  if (subtitle != null && !subtitle.trim().isEmpty()) {
+                      tvSub.setVisibility(View.VISIBLE);
+                      tvSub.setText(subtitle);
+                  } else {
+                      tvSub.setVisibility(View.GONE);
+                  }
+
+                  if (hint != null) {
+                      etInput.setVisibility(View.VISIBLE);
+                      etInput.setHint(hint);
+                  } else {
+                      etInput.setVisibility(View.GONE);
+                  }
+
+                  if (confirmText != null && onConfirm != null) {
+                      btnConfirm.setVisibility(View.VISIBLE);
+                      btnConfirm.setText(confirmText);
+                      btnConfirm.setOnClickListener(v -> {
+                          String typed = etInput.getText().toString().trim();
+                          dialog.dismiss();
+                          onConfirm.onConfirm(typed);
+                      });
+                  } else {
+                      btnConfirm.setVisibility(View.GONE);
+                  }
+
+                  if (neutralText != null && onNeutral != null) {
+                      btnNeutral.setVisibility(View.VISIBLE);
+                      btnNeutral.setText(neutralText);
+                      btnNeutral.setOnClickListener(v -> {
+                          dialog.dismiss();
+                          onNeutral.run();
+                      });
+                  } else {
+                      btnNeutral.setVisibility(View.GONE);
+                  }
+
+                  btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+                  if (options != null && !options.isEmpty()) {
+                      lvOpts.setVisibility(View.VISIBLE);
+                      lvOpts.setAdapter(new BaseAdapter() {
+                          @Override
+                          public int getCount() {
+                              return options.size();
+                          }
+
+                          @Override
+                          public Object getItem(int position) {
+                              return options.get(position);
+                          }
+
+                          @Override
+                          public long getItemId(int position) {
+                              return position;
+                          }
+
+                          @Override
+                          public View getView(int position, View convertView, ViewGroup parent) {
+                              View row = convertView;
+                              if (row == null) {
+                                  row = LayoutInflater.from(SongQueueActivity.this)
+                                          .inflate(R.layout.item_custom_popup_row, parent, false);
+                              }
+                              TextView tv = row.findViewById(R.id.tv_popup_row);
+                              tv.setText(options.get(position));
+                              row.setOnClickListener(view -> {
+                                  dialog.dismiss();
+                                  if (onOptionPicked != null) {
+                                      onOptionPicked.onPick(position, options.get(position));
+                                  }
+                              });
+                              return row;
+                          }
+                      });
+                  } else {
+                      lvOpts.setVisibility(View.GONE);
+                  }
+
+                  dialog.show();
               }
 
-              private void showAddToPlaylistDialog(JSONObject songJson) {
+              private void showSaveCategoryPopup(JSONObject songJson) {
+                  List<String> cats = PlaylistStorage.getCategories(this);
+                  String songTitle = songJson.optString("title", "Song");
+                  showCustomDarkPopup(
+                          "Save JSON & Category",
+                          songTitle,
+                          "Custom category (e.g. Pawan Singh, Khesari)",
+                          "Save",
+                          null,
+                          cats,
+                          (pos, chosen) -> {
+                              PlaylistStorage.saveSongWithCategory(this, songJson, chosen);
+                              Toast.makeText(this, "Saved in " + chosen, Toast.LENGTH_SHORT).show();
+                          },
+                          typed -> {
+                              String finalCat = typed.isEmpty() ? "Favorites" : typed;
+                              PlaylistStorage.saveSongWithCategory(this, songJson, finalCat);
+                              Toast.makeText(this, "Saved in " + finalCat, Toast.LENGTH_SHORT).show();
+                          },
+                          null
+                  );
+              }
+
+              private void showCreatePlaylistPopup() {
+                  List<String> existing = PlaylistStorage.getPlaylistNames(this);
+                  String neutral = (mode == Mode.PLAYLIST && !activePlaylist.equals("My Playlist")) ? "Delete PL" : null;
+                  Runnable neutralAction = (neutral != null) ? () -> {
+                      PlaylistStorage.deletePlaylist(this, activePlaylist);
+                      activePlaylist = "My Playlist";
+                      mode = Mode.SAVED_ALL;
+                      refreshView();
+                      Toast.makeText(this, "Playlist deleted", Toast.LENGTH_SHORT).show();
+                  } : null;
+
+                  showCustomDarkPopup(
+                          "Playlists",
+                          "Open existing or create new playlist",
+                          "Nayi playlist ka naam likhein",
+                          "Create & Open",
+                          neutral,
+                          existing,
+                          (pos, chosen) -> {
+                              activePlaylist = chosen;
+                              mode = Mode.PLAYLIST;
+                              refreshView();
+                          },
+                          name -> {
+                              if (!name.isEmpty()) {
+                                  PlaylistStorage.createPlaylist(this, name);
+                                  activePlaylist = name;
+                                  mode = Mode.PLAYLIST;
+                                  refreshView();
+                                  Toast.makeText(this, "Playlist ready: " + name, Toast.LENGTH_SHORT).show();
+                              }
+                          },
+                          neutralAction
+                  );
+              }
+
+              private void showAddToPlaylistPopup(JSONObject songJson) {
                   List<String> names = PlaylistStorage.getPlaylistNames(this);
-                  final String[] plArr = names.toArray(new String[0]);
-
-                  AlertDialog.Builder b = new AlertDialog.Builder(this);
-                  b.setTitle("Add Song JSON to Playlist");
-
-                  final EditText newPlInput = new EditText(this);
-                  newPlInput.setHint("Ya nayi playlist ka naam likhein");
-                  newPlInput.setTextColor(Color.WHITE);
-                  newPlInput.setHintTextColor(Color.GRAY);
-                  b.setView(newPlInput);
-
-                  b.setItems(plArr, (dialog, which) -> {
-                      String chosen = plArr[which];
-                      PlaylistStorage.addSongToPlaylist(this, songJson, chosen);
-                      Toast.makeText(this, "Added to " + chosen, Toast.LENGTH_SHORT).show();
-                  });
-
-                  b.setPositiveButton("New & Add", (dialog, which) -> {
-                      String typed = newPlInput.getText().toString().trim();
-                      String targetPl = typed.isEmpty() ? "My Playlist" : typed;
-                      PlaylistStorage.createPlaylist(this, targetPl);
-                      PlaylistStorage.addSongToPlaylist(this, songJson, targetPl);
-                      Toast.makeText(this, "Added to " + targetPl, Toast.LENGTH_SHORT).show();
-                  });
-
-                  b.setNegativeButton("Cancel", null);
-                  b.show();
+                  String songTitle = songJson.optString("title", "Song");
+                  showCustomDarkPopup(
+                          "Add to Playlist",
+                          songTitle,
+                          "Ya nayi playlist ka naam likhein",
+                          "New & Add",
+                          null,
+                          names,
+                          (pos, chosen) -> {
+                              PlaylistStorage.addSongToPlaylist(this, songJson, chosen);
+                              Toast.makeText(this, "Added to " + chosen, Toast.LENGTH_SHORT).show();
+                          },
+                          typed -> {
+                              String targetPl = typed.isEmpty() ? "My Playlist" : typed;
+                              PlaylistStorage.createPlaylist(this, targetPl);
+                              PlaylistStorage.addSongToPlaylist(this, songJson, targetPl);
+                              Toast.makeText(this, "Added to " + targetPl, Toast.LENGTH_SHORT).show();
+                          },
+                          null
+                  );
               }
 
-              private void playJsonSongAndClose(JSONObject songJson) {
+              private void playSongBelowCurrent(JSONObject songJson) {
+                  PlaylistStorage.recordRecentSong(this, songJson);
                   Intent svc = new Intent(this, ProSongService.class);
                   svc.setAction(ProSongService.ACTION_PLAY_JSON);
                   svc.putExtra("song_json", songJson.toString());
@@ -2504,20 +2844,25 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v16";
+              private static final String CH_ID = "vidofy_original_popular_ch_v17";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
               private static final String[] BLOCKED_TERMS = new String[]{
                       "dj", "remix", "mashup", "reverb", "slowed", "lofi", "lo-fi",
                       "bass boost", "club mix", "extended", "instrumental", "karaoke",
-                      "cover", "unplugged", "ringtone", "whatsapp status", "8d audio"
+                      "cover", "unplugged", "ringtone", "whatsapp status", "8d audio",
+                      "tribute", "fake", "copy", "impersonator"
               };
 
-              private static final String[] BHOJPURI_SEED_ARTISTS = new String[]{
-                      "Khesari Lal Yadav", "Pramod Premi Yadav", "Pawan Singh", "Neelkamal Singh",
-                      "Arvind Akela Kallu", "Chandan Chanchal", "Shilpi Raj", "Priyanka Singh",
-                      "Indu Sonali", "Kalpana Patowary", "Akshara Singh", "Shivani Singh"
+              // Strict allowed Bhojpuri artists only
+              private static final String[] ALLOWED_BHOJPURI_ARTISTS = new String[]{
+                      "Pramod Premi Yadav",
+                      "Khesari Lal Yadav",
+                      "Neelkamal Singh",
+                      "Ankush Raja",
+                      "Arvind Akela Kallu",
+                      "Pawan Singh"
               };
 
               private static final String[] HINDI_SEED_ARTISTS = new String[]{
@@ -3039,7 +3384,7 @@ jobs:
                           webSourceActive = false;
                           String jsonStr = intent.getStringExtra("song_json");
                           if (jsonStr != null && !jsonStr.isEmpty()) {
-                              playFromSavedJson(jsonStr);
+                              insertAndPlayBelowCurrent(jsonStr);
                           }
                       } else if (ACTION_SEEK_BACK.equals(act)) {
                           seekByOffset(-10000);
@@ -3067,7 +3412,8 @@ jobs:
                   return START_STICKY;
               }
 
-              private void playFromSavedJson(String jsonStr) {
+              // Insert right BELOW current song (SHARED_INDEX + 1) without shifting top or altering order
+              private void insertAndPlayBelowCurrent(String jsonStr) {
                   try {
                       JSONObject obj = new JSONObject(jsonStr);
                       String title = cleanHtml(obj.optString("title", obj.optString("name", "Vidofy Track")));
@@ -3080,15 +3426,50 @@ jobs:
                       if (url.isEmpty()) return;
 
                       Track t = new Track(id, title, artist, url, posterUrl, year, plays, 999999.0, jsonStr);
+                      int targetIdx;
                       synchronized (ProSongService.class) {
-                          if (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) {
-                              SHARED_QUEUE.add(SHARED_INDEX, t);
-                          } else {
-                              SHARED_QUEUE.add(0, t);
-                              SHARED_INDEX = 0;
+                          int existingIdx = -1;
+                          for (int i = 0; i < SHARED_QUEUE.size(); i++) {
+                              Track item = SHARED_QUEUE.get(i);
+                              if (url.equals(item.url) || (!id.isEmpty() && id.equals(item.id))) {
+                                  existingIdx = i;
+                                  break;
+                              }
                           }
+
+                          if (SHARED_QUEUE.isEmpty() || SHARED_INDEX < 0) {
+                              if (existingIdx >= 0) {
+                                  targetIdx = existingIdx;
+                              } else {
+                                  SHARED_QUEUE.add(t);
+                                  targetIdx = 0;
+                              }
+                          } else {
+                              int belowPos = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
+                              if (existingIdx >= 0) {
+                                  if (existingIdx == SHARED_INDEX) {
+                                      targetIdx = SHARED_INDEX;
+                                  } else {
+                                      Track existingTrack = SHARED_QUEUE.remove(existingIdx);
+                                      if (existingIdx < SHARED_INDEX) {
+                                          SHARED_INDEX = Math.max(0, SHARED_INDEX - 1);
+                                      }
+                                      int insertPos = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
+                                      SHARED_QUEUE.add(insertPos, existingTrack);
+                                      targetIdx = insertPos;
+                                  }
+                              } else {
+                                  SHARED_QUEUE.add(belowPos, t);
+                                  targetIdx = belowPos;
+                              }
+                          }
+                          SHARED_INDEX = targetIdx;
+                          playedRandomIndices.add(targetIdx);
                       }
-                      playTrackAt(SHARED_INDEX);
+
+                      ProSongWidgetProvider.pushState(
+                              this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      playTrackAt(targetIdx);
                   } catch (Exception ignored) {
                   }
               }
@@ -3129,7 +3510,7 @@ jobs:
                           if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
                           playTrackAt(SHARED_INDEX);
                       } else {
-                          buildRelatedOriginalQueue("arijit singh");
+                          buildRelatedOriginalQueue("pawan singh bhojpuri song");
                       }
                   }
               }
@@ -3137,7 +3518,7 @@ jobs:
               private void playSequentialNextTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX + 1) % size;
@@ -3148,7 +3529,7 @@ jobs:
               private void playRandomNextTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
                       return;
                   }
                   if (size == 1) {
@@ -3183,7 +3564,7 @@ jobs:
               private void playPrevTrack() {
                   int size = SHARED_QUEUE.size();
                   if (size == 0) {
-                      buildRelatedOriginalQueue("arijit singh");
+                      buildRelatedOriginalQueue("pawan singh bhojpuri song");
                       return;
                   }
                   SHARED_INDEX = (SHARED_INDEX - 1 + size) % size;
@@ -3191,23 +3572,100 @@ jobs:
                   playTrackAt(SHARED_INDEX);
               }
 
-              private boolean isOriginalSong(String title, String artist) {
-                  String combined = (title + " " + artist).toLowerCase(Locale.ROOT);
+              private boolean hasBlockedTerm(String title, String artist, String extraText) {
+                  String combined = (title + " " + artist + " " + extraText).toLowerCase(Locale.ROOT);
                   for (String bad : BLOCKED_TERMS) {
                       if (combined.contains(bad)) {
-                          return false;
+                          return true;
                       }
                   }
-                  return true;
+                  return false;
               }
 
               private boolean isBhojpuriContext(String query, String title, String artist, String language) {
                   String text = (query + " " + title + " " + artist + " " + language).toLowerCase(Locale.ROOT);
-                  if (text.contains("bhojpuri")) return true;
-                  for (String s : BHOJPURI_SEED_ARTISTS) {
-                      if (text.contains(s.toLowerCase(Locale.ROOT))) return true;
+                  if (text.contains("bhojpuri") || text.contains("pramod") || text.contains("khesari")
+                          || text.contains("neelkamal") || text.contains("ankush") || text.contains("kallu")
+                          || text.contains("pawan singh")) {
+                      return true;
                   }
                   return false;
+              }
+
+              private String detectMatchedAllowedBhojpuriArtist(String text) {
+                  String lower = text.toLowerCase(Locale.ROOT);
+                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
+                      String alLower = allowed.toLowerCase(Locale.ROOT);
+                      String firstName = alLower.split("\\s+")[0];
+                      if (lower.contains(alLower) || (!firstName.isEmpty() && lower.contains(firstName))) {
+                          return allowed;
+                      }
+                  }
+                  return null;
+              }
+
+              // Filter out fake singers / unauthorized name-droppers when searching Bhojpuri
+              private boolean passesBhojpuriArtistFilter(String query, String title, String artist, String extraMeta) {
+                  String combined = (title + " " + artist + " " + extraMeta).toLowerCase(Locale.ROOT);
+                  String matchedArtist = detectMatchedAllowedBhojpuriArtist(query + " " + combined);
+
+                  boolean queryTargetsSpecificArtist = false;
+                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
+                      String firstName = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
+                      if (query.toLowerCase(Locale.ROOT).contains(firstName)) {
+                          queryTargetsSpecificArtist = true;
+                          break;
+                      }
+                  }
+
+                  if (matchedArtist == null && !queryTargetsSpecificArtist) {
+                      return false;
+                  }
+
+                  // If query explicitly asks for one of the 6 allowed Bhojpuri artists, require that artist in title/artist/meta
+                  if (queryTargetsSpecificArtist) {
+                      String targetFirst = "";
+                      for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
+                          String fn = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
+                          if (query.toLowerCase(Locale.ROOT).contains(fn)) {
+                              targetFirst = fn;
+                              break;
+                          }
+                      }
+                      if (!targetFirst.isEmpty() && !combined.contains(targetFirst)) {
+                          return false;
+                      }
+                  }
+
+                  // Reject tracks that list unknown/unverified singer names alongside or instead of the 6 allowed singers
+                  String stripped = combined;
+                  for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
+                      for (String part : allowed.toLowerCase(Locale.ROOT).split("\\s+")) {
+                          stripped = stripped.replace(part, " ");
+                      }
+                  }
+                  for (String hArtist : HINDI_SEED_ARTISTS) {
+                      for (String part : hArtist.toLowerCase(Locale.ROOT).split("\\s+")) {
+                          if (part.length() > 3) {
+                              stripped = stripped.replace(part, " ");
+                          }
+                      }
+                  }
+
+                  String[] suspiciousTokens = new String[]{
+                          "feat.", "ft.", "singer:", "voice:", "vocal:", "by "
+                  };
+                  for (String tok : suspiciousTokens) {
+                      int idx = stripped.indexOf(tok);
+                      if (idx >= 0) {
+                          String after = stripped.substring(idx + tok.length()).trim();
+                          if (after.length() > 2 && !after.startsWith("bhojpuri") && !after.startsWith("202")) {
+                              return false;
+                          }
+                      }
+                  }
+
+                  return true;
               }
 
               private int extractYear(JSONObject item) {
@@ -3226,7 +3684,7 @@ jobs:
                   }
                   int curYear = getCurrentYear();
                   if (y < 1980 || y > curYear + 1) {
-                      return curYear - 5;
+                      return curYear - 4;
                   }
                   return y;
               }
@@ -3237,30 +3695,31 @@ jobs:
                   if (p <= 0) p = item.optLong("views", 0L);
                   if (p <= 0) p = item.optLong("streamCount", 0L);
                   if (p <= 0) {
-                      p = Math.max(1000L, 5000000L - (resultIndex * 180000L));
+                      p = Math.max(5000L, 10000000L - (resultIndex * 220000L));
                   }
                   return p;
               }
 
+              // Prioritize latest releases and highest views/plays
               private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int year, long plays) {
                   int curYear = getCurrentYear();
                   double playsLog = plays > 0 ? Math.log10((double) plays + 10.0) : 1.0;
-                  double popularityScore = playsLog * 42.0;
+                  double viewsScore = playsLog * 65.0;
 
-                  double newnessBoost = 0.0;
+                  double latestBoost = 0.0;
                   if (year >= curYear) {
-                      newnessBoost = 160.0;
+                      latestBoost = 220.0;
                   } else if (year == curYear - 1) {
-                      newnessBoost = 95.0;
+                      latestBoost = 135.0;
                   } else if (year == curYear - 2) {
-                      newnessBoost = 45.0;
+                      latestBoost = 65.0;
                   } else {
                       int ageGap = Math.max(3, curYear - year);
-                      newnessBoost = -Math.min(140.0, ageGap * 14.0);
+                      latestBoost = -Math.min(160.0, ageGap * 16.0);
                   }
 
-                  double orderBoost = Math.max(0.0, 20.0 - (resultIndex * 1.5));
-                  return seedWeight + popularityScore + newnessBoost + orderBoost;
+                  double orderBoost = Math.max(0.0, 18.0 - (resultIndex * 1.4));
+                  return seedWeight + viewsScore + latestBoost + orderBoost;
               }
 
               private String extractPosterUrl(JSONObject item) {
@@ -3313,8 +3772,10 @@ jobs:
 
                       int curYear = getCurrentYear();
                       String cleanSeed = seedQuery.trim();
-                      fetchOriginalBatch(cleanSeed + " " + curYear, 160.0, MAX_SONGS);
-                      fetchOriginalBatch(cleanSeed, 120.0, MAX_SONGS);
+                      boolean bhojpuriMode = isBhojpuriContext(cleanSeed, "", "", "");
+
+                      fetchOriginalBatch(cleanSeed + " " + curYear, 175.0, bhojpuriMode, cleanSeed);
+                      fetchOriginalBatch(cleanSeed, 130.0, bhojpuriMode, cleanSeed);
 
                       synchronized (ProSongService.class) {
                           Collections.sort(SHARED_QUEUE);
@@ -3331,7 +3792,7 @@ jobs:
                                   playTrackAt(0);
                               }
                           });
-                          expandQueueInBackground(cleanSeed, curYear, token);
+                          expandQueueInBackground(cleanSeed, curYear, token, bhojpuriMode);
                       } else if (token == searchToken) {
                           releaseWake();
                           stopMediaLoop();
@@ -3342,18 +3803,17 @@ jobs:
                   });
               }
 
-              private void expandQueueInBackground(String cleanSeed, int curYear, int token) {
-                  boolean bhojpuriMode = isBhojpuriContext(cleanSeed, "", "", "");
+              private void expandQueueInBackground(String cleanSeed, int curYear, int token, boolean bhojpuriMode) {
                   List<String> seeds = new ArrayList<>();
-                  seeds.add(cleanSeed + " song " + curYear);
-
                   if (bhojpuriMode) {
+                      seeds.add(cleanSeed + " latest bhojpuri " + curYear);
                       seeds.add("bhojpuri song " + curYear);
-                      seeds.add("bhojpuri hit song");
-                      for (String singer : BHOJPURI_SEED_ARTISTS) {
-                          seeds.add(singer);
+                      for (String singer : ALLOWED_BHOJPURI_ARTISTS) {
+                          seeds.add(singer + " bhojpuri song " + curYear);
+                          seeds.add(singer + " bhojpuri hit song");
                       }
                   } else {
+                      seeds.add(cleanSeed + " song " + curYear);
                       seeds.add("hindi song " + curYear);
                       seeds.add("hindi hit song");
                       for (String singer : HINDI_SEED_ARTISTS) {
@@ -3363,8 +3823,8 @@ jobs:
 
                   for (int i = 0; i < seeds.size(); i++) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      double w = Math.max(40.0, 110.0 - (i * 3.0));
-                      fetchOriginalBatch(seeds.get(i), w, MAX_SONGS);
+                      double w = Math.max(45.0, 115.0 - (i * 3.0));
+                      fetchOriginalBatch(seeds.get(i), w, bhojpuriMode, cleanSeed);
                       if (token == searchToken) {
                           synchronized (ProSongService.class) {
                               Collections.sort(SHARED_QUEUE);
@@ -3378,7 +3838,7 @@ jobs:
                   }
               }
 
-              private void fetchOriginalBatch(String query, double seedWeight, int limit) {
+              private void fetchOriginalBatch(String query, double seedWeight, boolean bhojpuriMode, String filterQuery) {
                   try {
                       String encoded = URLEncoder.encode(query, "UTF-8");
                       URL url = new URL(SVN_SEARCH_API + encoded);
@@ -3411,9 +3871,20 @@ jobs:
                                   String title = cleanHtml(item.optString("name", item.optString("title", "")));
                                   String artist = cleanHtml(item.optString("primaryArtists",
                                           item.optString("artist", "Original Artist")));
+                                  String lang = cleanHtml(item.optString("language", ""));
+                                  String albumName = "";
+                                  if (item.optJSONObject("album") != null) {
+                                      albumName = cleanHtml(item.optJSONObject("album").optString("name", ""));
+                                  }
                                   if (title.isEmpty()) continue;
 
-                                  if (!isOriginalSong(title, artist)) {
+                                  String extraMeta = lang + " " + albumName;
+                                  if (hasBlockedTerm(title, artist, extraMeta)) {
+                                      continue;
+                                  }
+
+                                  boolean isBhojTrack = bhojpuriMode || isBhojpuriContext(filterQuery, title, artist, lang);
+                                  if (isBhojTrack && !passesBhojpuriArtistFilter(filterQuery, title, artist, extraMeta)) {
                                       continue;
                                   }
 
@@ -3464,6 +3935,7 @@ jobs:
                   webSourceActive = false;
                   Track track = SHARED_QUEUE.get(index);
                   SHARED_SONG_NAME = track.title;
+                  PlaylistStorage.recordRecentSong(this, track.toJsonObject());
 
                   ProSongWidgetProvider.pushState(
                           this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
