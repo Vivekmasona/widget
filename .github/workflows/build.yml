@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Pure Dark Widgets + Custom Dark Playlist & Popups + Bhojpuri Artist Filter
+      - name: Inject Pure Dark Widgets + Simple Clean Playlist & Recent + Bhojpuri Artist Filter
         run: |
           python3 - << 'PY'
           import os
@@ -364,28 +364,20 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Pure Dark Drawables
+          # Pure Dark Drawables (Zero white, zero poster images)
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0D0F12"
-                  android:centerColor="#14171D"
-                  android:startColor="#1E232C" />
+              <solid android:color="#0B0D10" />
               <corners android:radius="18dp" />
-              <stroke android:width="1.5dp" android:color="#2A303D" />
+              <stroke android:width="1.5dp" android:color="#262C38" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0C0E12"
-                  android:centerColor="#121922"
-                  android:startColor="#1C2B3D" />
+              <solid android:color="#0A0E14" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#00F0FF" />
           </shape>
@@ -394,11 +386,7 @@ jobs:
           write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0C110F"
-                  android:centerColor="#101F1A"
-                  android:startColor="#173429" />
+              <solid android:color="#0A120F" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#34D399" />
           </shape>
@@ -407,11 +395,7 @@ jobs:
           write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0E1015"
-                  android:centerColor="#151A24"
-                  android:startColor="#212A3A" />
+              <solid android:color="#0C1018" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#38BDF8" />
           </shape>
@@ -420,11 +404,7 @@ jobs:
           write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0C1110"
-                  android:centerColor="#11221C"
-                  android:startColor="#193B2F" />
+              <solid android:color="#0B1310" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#6EE7B7" />
           </shape>
@@ -433,11 +413,7 @@ jobs:
           write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0A0C0F"
-                  android:centerColor="#12151B"
-                  android:startColor="#1D222C" />
+              <solid android:color="#090B0E" />
               <stroke android:width="2.5dp" android:color="#00F0FF" />
           </shape>
           """)
@@ -445,11 +421,7 @@ jobs:
           write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0A110E"
-                  android:centerColor="#10211B"
-                  android:startColor="#18382D" />
+              <solid android:color="#09120F" />
               <stroke android:width="2.5dp" android:color="#34D399" />
           </shape>
           """)
@@ -457,11 +429,7 @@ jobs:
           write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0F1115"
-                  android:centerColor="#161920"
-                  android:startColor="#212630" />
+              <solid android:color="#11141B" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
@@ -470,9 +438,9 @@ jobs:
           write(os.path.join(base, "res/drawable/count_pill_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#161A22" />
+              <solid android:color="#12161E" />
               <corners android:radius="8dp" />
-              <stroke android:width="1dp" android:color="#2E3646" />
+              <stroke android:width="1dp" android:color="#2A3242" />
           </shape>
           """)
 
@@ -486,10 +454,7 @@ jobs:
           write(os.path.join(base, "res/drawable/vfy_dot_glow_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#059669"
-                  android:startColor="#34D399" />
+              <solid android:color="#10B981" />
               <stroke android:width="1.5dp" android:color="#A7F3D0" />
           </shape>
           """)
@@ -497,11 +462,7 @@ jobs:
           write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#0A221B"
-                  android:centerColor="#0F3128"
-                  android:startColor="#154639" />
+              <solid android:color="#0D241E" />
               <corners android:radius="13dp" />
               <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
@@ -510,10 +471,7 @@ jobs:
           write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#059669"
-                  android:startColor="#34D399" />
+              <solid android:color="#059669" />
               <corners android:radius="13dp" />
               <stroke android:width="2dp" android:color="#A7F3D0" />
           </shape>
@@ -522,24 +480,16 @@ jobs:
           write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#111318"
-                  android:centerColor="#181C23"
-                  android:startColor="#222731" />
+              <solid android:color="#141820" />
               <corners android:radius="13dp" />
-              <stroke android:width="1.5dp" android:color="#2E3646" />
+              <stroke android:width="1.5dp" android:color="#2A3242" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#09323C"
-                  android:centerColor="#0C5463"
-                  android:startColor="#00B8D4" />
+              <solid android:color="#0A3D49" />
               <corners android:radius="14dp" />
               <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
@@ -548,18 +498,15 @@ jobs:
           write(os.path.join(base, "res/drawable/round_btn_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#151920" />
-              <stroke android:width="1.2dp" android:color="#2E3A4D" />
+              <solid android:color="#13171F" />
+              <stroke android:width="1.2dp" android:color="#2A3446" />
           </shape>
           """)
 
           write(os.path.join(base, "res/drawable/round_btn_play.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <gradient
-                  android:angle="270"
-                  android:endColor="#064E3B"
-                  android:startColor="#10B981" />
+              <solid android:color="#065F46" />
               <stroke android:width="1.5dp" android:color="#34D399" />
           </shape>
           """)
@@ -594,8 +541,8 @@ jobs:
           write(os.path.join(base, "res/drawable/custom_popup_card.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#101318" />
-              <corners android:radius="16dp" />
+              <solid android:color="#0E1117" />
+              <corners android:radius="14dp" />
               <stroke android:width="1.5dp" android:color="#00F0FF" />
           </shape>
           """)
@@ -603,13 +550,13 @@ jobs:
           write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#181C24" />
+              <solid android:color="#151922" />
               <corners android:radius="10dp" />
-              <stroke android:width="1.2dp" android:color="#2E384B" />
+              <stroke android:width="1.2dp" android:color="#2C3547" />
           </shape>
           """)
 
-          # Widget 1 Layout: Pure Dark Bar (No Brand Name)
+          # Widget 1 Layout: Pure Dark Bar (No Brand Name, No Image)
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -735,7 +682,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Pure Dark Round Widget with All Controls (No Poster Image)
+          # Widget 2 Layout: Pure Dark Round Widget (No Image)
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -853,6 +800,7 @@ jobs:
           </FrameLayout>
           """)
 
+          # Notification Compact Layout (Kept intact)
           write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -992,6 +940,7 @@ jobs:
           </LinearLayout>
           """)
 
+          # Notification Expanded Layout (Kept intact)
           write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1129,6 +1078,7 @@ jobs:
           </LinearLayout>
           """)
 
+          # Simple Clean List Row Layout
           write(os.path.join(base, "res/layout/item_queue_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1136,10 +1086,10 @@ jobs:
               android:layout_height="wrap_content"
               android:gravity="center_vertical"
               android:orientation="horizontal"
-              android:paddingTop="7dp"
-              android:paddingBottom="7dp"
-              android:paddingLeft="6dp"
-              android:paddingRight="6dp">
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp"
+              android:paddingLeft="4dp"
+              android:paddingRight="4dp">
 
               <TextView
                   android:id="@+id/tv_item_song"
@@ -1147,7 +1097,7 @@ jobs:
                   android:layout_height="wrap_content"
                   android:layout_weight="1"
                   android:ellipsize="end"
-                  android:maxLines="2"
+                  android:singleLine="true"
                   android:text="1. Song Title"
                   android:textColor="#E2E8F0"
                   android:textSize="12sp" />
@@ -1155,7 +1105,7 @@ jobs:
               <Button
                   android:id="@+id/btn_item_save"
                   android:layout_width="wrap_content"
-                  android:layout_height="28dp"
+                  android:layout_height="26dp"
                   android:layout_marginStart="4dp"
                   android:background="@drawable/notif_btn_bg"
                   android:minWidth="0dp"
@@ -1169,7 +1119,7 @@ jobs:
               <Button
                   android:id="@+id/btn_item_pl"
                   android:layout_width="wrap_content"
-                  android:layout_height="28dp"
+                  android:layout_height="26dp"
                   android:layout_marginStart="4dp"
                   android:background="@drawable/notif_btn_bg"
                   android:minWidth="0dp"
@@ -1183,7 +1133,7 @@ jobs:
               <Button
                   android:id="@+id/btn_item_del"
                   android:layout_width="wrap_content"
-                  android:layout_height="28dp"
+                  android:layout_height="26dp"
                   android:layout_marginStart="4dp"
                   android:background="@drawable/notif_btn_bg"
                   android:minWidth="0dp"
@@ -1206,7 +1156,7 @@ jobs:
               android:background="@drawable/notif_btn_bg"
               android:ellipsize="end"
               android:gravity="center_vertical"
-              android:maxLines="2"
+              android:singleLine="true"
               android:paddingLeft="12dp"
               android:paddingRight="12dp"
               android:paddingTop="10dp"
@@ -1230,30 +1180,18 @@ jobs:
                   android:id="@+id/tv_dialog_title"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="VFY Option"
+                  android:text="Playlist"
                   android:textColor="#00F0FF"
                   android:textSize="14sp"
                   android:textStyle="bold" />
 
-              <TextView
-                  android:id="@+id/tv_dialog_subtitle"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="2dp"
-                  android:ellipsize="end"
-                  android:maxLines="2"
-                  android:text=""
-                  android:textColor="#94A3B8"
-                  android:textSize="11sp"
-                  android:visibility="gone" />
-
               <EditText
                   android:id="@+id/et_dialog_input"
                   android:layout_width="match_parent"
-                  android:layout_height="40dp"
+                  android:layout_height="38dp"
                   android:layout_marginTop="10dp"
                   android:background="@drawable/custom_input_dark"
-                  android:hint="Naam likhein..."
+                  android:hint="Playlist naam likhein"
                   android:inputType="textCapWords"
                   android:paddingLeft="12dp"
                   android:paddingRight="12dp"
@@ -1266,7 +1204,7 @@ jobs:
               <ListView
                   android:id="@+id/lv_dialog_options"
                   android:layout_width="match_parent"
-                  android:layout_height="190dp"
+                  android:layout_height="180dp"
                   android:layout_marginTop="10dp"
                   android:divider="#00000000"
                   android:dividerHeight="6dp" />
@@ -1274,14 +1212,14 @@ jobs:
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="12dp"
+                  android:layout_marginTop="10dp"
                   android:gravity="end"
                   android:orientation="horizontal">
 
                   <Button
                       android:id="@+id/btn_dialog_neutral"
                       android:layout_width="wrap_content"
-                      android:layout_height="32dp"
+                      android:layout_height="30dp"
                       android:layout_marginEnd="6dp"
                       android:background="@drawable/notif_btn_bg"
                       android:minWidth="0dp"
@@ -1296,7 +1234,7 @@ jobs:
                   <Button
                       android:id="@+id/btn_dialog_cancel"
                       android:layout_width="wrap_content"
-                      android:layout_height="32dp"
+                      android:layout_height="30dp"
                       android:layout_marginEnd="6dp"
                       android:background="@drawable/notif_btn_bg"
                       android:minWidth="0dp"
@@ -1310,12 +1248,12 @@ jobs:
                   <Button
                       android:id="@+id/btn_dialog_confirm"
                       android:layout_width="wrap_content"
-                      android:layout_height="32dp"
+                      android:layout_height="30dp"
                       android:background="@drawable/notif_btn_play_bg"
                       android:minWidth="0dp"
                       android:paddingLeft="12dp"
                       android:paddingRight="12dp"
-                      android:text="Save"
+                      android:text="Add"
                       android:textColor="#E2E8F0"
                       android:textSize="10sp"
                       android:textStyle="bold"
@@ -1325,6 +1263,7 @@ jobs:
           </LinearLayout>
           """)
 
+          # Simple & Clean Queue / Recent / Saved / Playlist Layout
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1340,7 +1279,7 @@ jobs:
                   android:layout_height="wrap_content"
                   android:background="@drawable/amoled_bar_bg"
                   android:orientation="vertical"
-                  android:padding="14dp">
+                  android:padding="12dp">
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -1355,7 +1294,7 @@ jobs:
                           android:layout_weight="1"
                           android:ellipsize="end"
                           android:singleLine="true"
-                          android:text="VFY Queue (0/100)"
+                          android:text="Queue (0/100)"
                           android:textColor="#E2E8F0"
                           android:textSize="13sp"
                           android:textStyle="bold" />
@@ -1417,43 +1356,21 @@ jobs:
                           android:textStyle="bold" />
                   </LinearLayout>
 
-                  <TextView
-                      android:id="@+id/tv_queue_dev"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:fontFamily="serif"
-                      android:text="Developer: Vivek Kushwaha"
-                      android:textColor="#6EE7B7"
-                      android:textSize="11sp"
-                      android:textStyle="italic|bold" />
-
-                  <TextView
-                      android:id="@+id/tv_queue_now"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="3dp"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="Tap song to play below current track"
-                      android:textColor="#94A3B8"
-                      android:textSize="11sp" />
-
                   <Spinner
                       android:id="@+id/sp_song_dropdown"
                       android:layout_width="match_parent"
-                      android:layout_height="42dp"
+                      android:layout_height="40dp"
                       android:layout_marginTop="8dp"
                       android:background="@drawable/vfy_logo_badge"
-                      android:popupBackground="#12151C"
+                      android:popupBackground="#0E1117"
                       android:padding="6dp" />
 
                   <ListView
                       android:id="@+id/lv_song_queue"
                       android:layout_width="match_parent"
-                      android:layout_height="245dp"
+                      android:layout_height="250dp"
                       android:layout_marginTop="8dp"
-                      android:divider="#262B36"
+                      android:divider="#1E2430"
                       android:dividerHeight="1dp" />
 
               </LinearLayout>
@@ -1474,7 +1391,7 @@ jobs:
 
           public class PlaylistStorage {
 
-              private static final String PREFS_NAME = "vidofy_local_json_store_v2";
+              private static final String PREFS_NAME = "vidofy_local_json_store_v3";
               private static final String KEY_SAVED_SONGS = "saved_songs_append_list";
               private static final String KEY_PLAYLISTS = "playlists_append_map";
               private static final String KEY_RECENT_SONGS = "recent_played_songs_list";
@@ -1514,8 +1431,8 @@ jobs:
               public static List<String> getCategories(Context ctx) {
                   Set<String> cats = new LinkedHashSet<>();
                   cats.add("Favorites");
-                  cats.add("Bhojpuri Hits");
-                  cats.add("Hindi Hits");
+                  cats.add("Bhojpuri");
+                  cats.add("Hindi");
                   JSONArray arr = getSavedSongsArray(ctx);
                   for (int i = 0; i < arr.length(); i++) {
                       JSONObject obj = arr.optJSONObject(i);
@@ -1599,7 +1516,7 @@ jobs:
                   prefs(ctx).edit().putString(KEY_RECENT_SONGS, updated.toString()).apply();
               }
 
-              // Append at end so last-added order is preserved
+              // Always append at end so last-added song stays at the end
               public static void saveSongWithCategory(Context ctx, JSONObject songJson, String category) {
                   if (songJson == null) return;
                   String cat = (category == null || category.trim().isEmpty()) ? "Favorites" : category.trim();
@@ -1625,7 +1542,7 @@ jobs:
                   }
               }
 
-              // Append at end so last-added order in playlist is preserved
+              // Always append at end so last-added song in playlist stays at the end
               public static void addSongToPlaylist(Context ctx, JSONObject songJson, String playlistName) {
                   if (songJson == null) return;
                   String pl = (playlistName == null || playlistName.trim().isEmpty()) ? "My Playlist" : playlistName.trim();
@@ -1896,8 +1813,6 @@ jobs:
               private boolean suppressSpinnerOnce = false;
 
               private TextView headerTv;
-              private TextView devTv;
-              private TextView nowTv;
               private Spinner dropdown;
               private ListView listView;
               private Button btnTabQueue;
@@ -1911,17 +1826,12 @@ jobs:
                   setContentView(R.layout.activity_song_queue);
 
                   headerTv = findViewById(R.id.tv_queue_header);
-                  devTv = findViewById(R.id.tv_queue_dev);
-                  nowTv = findViewById(R.id.tv_queue_now);
                   dropdown = findViewById(R.id.sp_song_dropdown);
                   listView = findViewById(R.id.lv_song_queue);
                   btnTabQueue = findViewById(R.id.btn_tab_queue);
                   btnTabRecent = findViewById(R.id.btn_tab_recent);
                   btnTabSaved = findViewById(R.id.btn_tab_saved);
                   btnNewPlaylist = findViewById(R.id.btn_new_playlist);
-
-                  devTv.setText("Developer: Vivek Kushwaha");
-                  nowTv.setText("Now: " + ProSongService.getCurrentSongName());
 
                   btnTabQueue.setOnClickListener(v -> {
                       mode = Mode.QUEUE;
@@ -1961,10 +1871,9 @@ jobs:
                           JSONObject obj = qJson.get(i);
                           currentItems.add(obj);
                           String t = obj.optString("title", "Track");
-                          String a = obj.optString("artist", "");
-                          labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
+                          labels.add((i + 1) + ". " + t);
                       }
-                      headerTv.setText("VFY Queue (" + currentItems.size() + "/100)");
+                      headerTv.setText("Queue (" + currentItems.size() + "/100)");
                   } else if (mode == Mode.RECENT) {
                       JSONArray arr = PlaylistStorage.getRecentSongsArray(this);
                       for (int i = 0; i < arr.length(); i++) {
@@ -1972,10 +1881,9 @@ jobs:
                           if (obj == null) continue;
                           currentItems.add(obj);
                           String t = obj.optString("title", "Track");
-                          String a = obj.optString("artist", "");
-                          labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
+                          labels.add((i + 1) + ". " + t);
                       }
-                      headerTv.setText("Recent Played (" + currentItems.size() + ")");
+                      headerTv.setText("Recent (" + currentItems.size() + ")");
                   } else if (mode == Mode.SAVED_ALL) {
                       JSONArray arr = PlaylistStorage.getSavedSongsArray(this);
                       for (int i = 0; i < arr.length(); i++) {
@@ -1983,10 +1891,9 @@ jobs:
                           if (obj == null) continue;
                           currentItems.add(obj);
                           String t = obj.optString("title", "Track");
-                          String c = obj.optString("category", "Favorites");
-                          labels.add((i + 1) + ". [" + c + "] " + t);
+                          labels.add((i + 1) + ". " + t);
                       }
-                      headerTv.setText("Saved JSON (" + currentItems.size() + ")");
+                      headerTv.setText("Saved (" + currentItems.size() + ")");
                   } else {
                       JSONObject plObj = PlaylistStorage.getPlaylistsObject(this);
                       JSONArray arr = plObj.optJSONArray(activePlaylist);
@@ -1996,15 +1903,14 @@ jobs:
                               if (obj == null) continue;
                               currentItems.add(obj);
                               String t = obj.optString("title", "Track");
-                              String a = obj.optString("artist", "");
-                              labels.add((i + 1) + ". " + t + (a.isEmpty() ? "" : " • " + a));
+                              labels.add((i + 1) + ". " + t);
                           }
                       }
-                      headerTv.setText("PL: " + activePlaylist + " (" + currentItems.size() + ")");
+                      headerTv.setText(activePlaylist + " (" + currentItems.size() + ")");
                   }
 
                   if (labels.isEmpty()) {
-                      labels.add("No songs in this view - tap Mic or Play");
+                      labels.add("Empty");
                   }
 
                   suppressSpinnerOnce = true;
@@ -2104,7 +2010,7 @@ jobs:
                       boolean hasSong = !currentItems.isEmpty() && position < currentItems.size();
                       boolean isCurrentQueueSong = (mode == Mode.QUEUE && position == ProSongService.getCurrentIndex());
                       tvSong.setTextColor(isCurrentQueueSong ? Color.parseColor("#34D399") : Color.parseColor("#E2E8F0"));
-                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#1B222C") : Color.TRANSPARENT);
+                      v.setBackgroundColor(isCurrentQueueSong ? Color.parseColor("#141C24") : Color.TRANSPARENT);
 
                       tvSong.setOnClickListener(view -> {
                           if (hasSong) {
@@ -2144,7 +2050,6 @@ jobs:
               }
 
               private void showCustomDarkPopup(String title,
-                                               String subtitle,
                                                String hint,
                                                String confirmText,
                                                String neutralText,
@@ -2158,13 +2063,12 @@ jobs:
                   if (dialog.getWindow() != null) {
                       dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                       dialog.getWindow().setLayout(
-                              (int) (getResources().getDisplayMetrics().widthPixels * 0.92),
+                              (int) (getResources().getDisplayMetrics().widthPixels * 0.90),
                               ViewGroup.LayoutParams.WRAP_CONTENT
                       );
                   }
 
                   TextView tvTitle = dialog.findViewById(R.id.tv_dialog_title);
-                  TextView tvSub = dialog.findViewById(R.id.tv_dialog_subtitle);
                   EditText etInput = dialog.findViewById(R.id.et_dialog_input);
                   ListView lvOpts = dialog.findViewById(R.id.lv_dialog_options);
                   Button btnCancel = dialog.findViewById(R.id.btn_dialog_cancel);
@@ -2172,12 +2076,6 @@ jobs:
                   Button btnNeutral = dialog.findViewById(R.id.btn_dialog_neutral);
 
                   tvTitle.setText(title);
-                  if (subtitle != null && !subtitle.trim().isEmpty()) {
-                      tvSub.setVisibility(View.VISIBLE);
-                      tvSub.setText(subtitle);
-                  } else {
-                      tvSub.setVisibility(View.GONE);
-                  }
 
                   if (hint != null) {
                       etInput.setVisibility(View.VISIBLE);
@@ -2256,22 +2154,20 @@ jobs:
 
               private void showSaveCategoryPopup(JSONObject songJson) {
                   List<String> cats = PlaylistStorage.getCategories(this);
-                  String songTitle = songJson.optString("title", "Song");
                   showCustomDarkPopup(
-                          "Save JSON & Category",
-                          songTitle,
-                          "Custom category (e.g. Pawan Singh, Khesari)",
+                          "Save",
+                          "Category naam",
                           "Save",
                           null,
                           cats,
                           (pos, chosen) -> {
                               PlaylistStorage.saveSongWithCategory(this, songJson, chosen);
-                              Toast.makeText(this, "Saved in " + chosen, Toast.LENGTH_SHORT).show();
+                              Toast.makeText(this, "Saved: " + chosen, Toast.LENGTH_SHORT).show();
                           },
                           typed -> {
                               String finalCat = typed.isEmpty() ? "Favorites" : typed;
                               PlaylistStorage.saveSongWithCategory(this, songJson, finalCat);
-                              Toast.makeText(this, "Saved in " + finalCat, Toast.LENGTH_SHORT).show();
+                              Toast.makeText(this, "Saved: " + finalCat, Toast.LENGTH_SHORT).show();
                           },
                           null
                   );
@@ -2279,20 +2175,18 @@ jobs:
 
               private void showCreatePlaylistPopup() {
                   List<String> existing = PlaylistStorage.getPlaylistNames(this);
-                  String neutral = (mode == Mode.PLAYLIST && !activePlaylist.equals("My Playlist")) ? "Delete PL" : null;
+                  String neutral = (mode == Mode.PLAYLIST && !activePlaylist.equals("My Playlist")) ? "Delete" : null;
                   Runnable neutralAction = (neutral != null) ? () -> {
                       PlaylistStorage.deletePlaylist(this, activePlaylist);
                       activePlaylist = "My Playlist";
                       mode = Mode.SAVED_ALL;
                       refreshView();
-                      Toast.makeText(this, "Playlist deleted", Toast.LENGTH_SHORT).show();
                   } : null;
 
                   showCustomDarkPopup(
                           "Playlists",
-                          "Open existing or create new playlist",
-                          "Nayi playlist ka naam likhein",
-                          "Create & Open",
+                          "Nayi playlist naam",
+                          "Create",
                           neutral,
                           existing,
                           (pos, chosen) -> {
@@ -2306,7 +2200,6 @@ jobs:
                                   activePlaylist = name;
                                   mode = Mode.PLAYLIST;
                                   refreshView();
-                                  Toast.makeText(this, "Playlist ready: " + name, Toast.LENGTH_SHORT).show();
                               }
                           },
                           neutralAction
@@ -2315,23 +2208,21 @@ jobs:
 
               private void showAddToPlaylistPopup(JSONObject songJson) {
                   List<String> names = PlaylistStorage.getPlaylistNames(this);
-                  String songTitle = songJson.optString("title", "Song");
                   showCustomDarkPopup(
                           "Add to Playlist",
-                          songTitle,
-                          "Ya nayi playlist ka naam likhein",
-                          "New & Add",
+                          "Nayi playlist naam",
+                          "Add",
                           null,
                           names,
                           (pos, chosen) -> {
                               PlaylistStorage.addSongToPlaylist(this, songJson, chosen);
-                              Toast.makeText(this, "Added to " + chosen, Toast.LENGTH_SHORT).show();
+                              Toast.makeText(this, "Added: " + chosen, Toast.LENGTH_SHORT).show();
                           },
                           typed -> {
                               String targetPl = typed.isEmpty() ? "My Playlist" : typed;
                               PlaylistStorage.createPlaylist(this, targetPl);
                               PlaylistStorage.addSongToPlaylist(this, songJson, targetPl);
-                              Toast.makeText(this, "Added to " + targetPl, Toast.LENGTH_SHORT).show();
+                              Toast.makeText(this, "Added: " + targetPl, Toast.LENGTH_SHORT).show();
                           },
                           null
                   );
@@ -2844,7 +2735,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v17";
+              private static final String CH_ID = "vidofy_original_popular_ch_v18";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 100;
 
@@ -2855,7 +2746,6 @@ jobs:
                       "tribute", "fake", "copy", "impersonator"
               };
 
-              // Strict allowed Bhojpuri artists only
               private static final String[] ALLOWED_BHOJPURI_ARTISTS = new String[]{
                       "Pramod Premi Yadav",
                       "Khesari Lal Yadav",
@@ -3412,7 +3302,7 @@ jobs:
                   return START_STICKY;
               }
 
-              // Insert right BELOW current song (SHARED_INDEX + 1) without shifting top or altering order
+              // Place selected song right below current song (SHARED_INDEX + 1) and play from there
               private void insertAndPlayBelowCurrent(String jsonStr) {
                   try {
                       JSONObject obj = new JSONObject(jsonStr);
@@ -3444,25 +3334,22 @@ jobs:
                                   SHARED_QUEUE.add(t);
                                   targetIdx = 0;
                               }
+                          } else if (existingIdx == SHARED_INDEX) {
+                              targetIdx = SHARED_INDEX;
                           } else {
-                              int belowPos = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
                               if (existingIdx >= 0) {
-                                  if (existingIdx == SHARED_INDEX) {
-                                      targetIdx = SHARED_INDEX;
-                                  } else {
-                                      Track existingTrack = SHARED_QUEUE.remove(existingIdx);
-                                      if (existingIdx < SHARED_INDEX) {
-                                          SHARED_INDEX = Math.max(0, SHARED_INDEX - 1);
-                                      }
-                                      int insertPos = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
-                                      SHARED_QUEUE.add(insertPos, existingTrack);
-                                      targetIdx = insertPos;
+                                  Track moved = SHARED_QUEUE.remove(existingIdx);
+                                  if (existingIdx < SHARED_INDEX) {
+                                      SHARED_INDEX = Math.max(0, SHARED_INDEX - 1);
                                   }
+                                  targetIdx = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
+                                  SHARED_QUEUE.add(targetIdx, moved);
                               } else {
-                                  SHARED_QUEUE.add(belowPos, t);
-                                  targetIdx = belowPos;
+                                  targetIdx = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
+                                  SHARED_QUEUE.add(targetIdx, t);
                               }
                           }
+
                           SHARED_INDEX = targetIdx;
                           playedRandomIndices.add(targetIdx);
                       }
@@ -3584,12 +3471,9 @@ jobs:
 
               private boolean isBhojpuriContext(String query, String title, String artist, String language) {
                   String text = (query + " " + title + " " + artist + " " + language).toLowerCase(Locale.ROOT);
-                  if (text.contains("bhojpuri") || text.contains("pramod") || text.contains("khesari")
+                  return text.contains("bhojpuri") || text.contains("pramod") || text.contains("khesari")
                           || text.contains("neelkamal") || text.contains("ankush") || text.contains("kallu")
-                          || text.contains("pawan singh")) {
-                      return true;
-                  }
-                  return false;
+                          || text.contains("pawan singh");
               }
 
               private String detectMatchedAllowedBhojpuriArtist(String text) {
@@ -3604,16 +3488,17 @@ jobs:
                   return null;
               }
 
-              // Filter out fake singers / unauthorized name-droppers when searching Bhojpuri
               private boolean passesBhojpuriArtistFilter(String query, String title, String artist, String extraMeta) {
                   String combined = (title + " " + artist + " " + extraMeta).toLowerCase(Locale.ROOT);
                   String matchedArtist = detectMatchedAllowedBhojpuriArtist(query + " " + combined);
 
                   boolean queryTargetsSpecificArtist = false;
+                  String targetFirst = "";
                   for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
-                      String firstName = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
-                      if (query.toLowerCase(Locale.ROOT).contains(firstName)) {
+                      String fn = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
+                      if (query.toLowerCase(Locale.ROOT).contains(fn)) {
                           queryTargetsSpecificArtist = true;
+                          targetFirst = fn;
                           break;
                       }
                   }
@@ -3622,22 +3507,10 @@ jobs:
                       return false;
                   }
 
-                  // If query explicitly asks for one of the 6 allowed Bhojpuri artists, require that artist in title/artist/meta
-                  if (queryTargetsSpecificArtist) {
-                      String targetFirst = "";
-                      for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
-                          String fn = allowed.toLowerCase(Locale.ROOT).split("\\s+")[0];
-                          if (query.toLowerCase(Locale.ROOT).contains(fn)) {
-                              targetFirst = fn;
-                              break;
-                          }
-                      }
-                      if (!targetFirst.isEmpty() && !combined.contains(targetFirst)) {
-                          return false;
-                      }
+                  if (queryTargetsSpecificArtist && !targetFirst.isEmpty() && !combined.contains(targetFirst)) {
+                      return false;
                   }
 
-                  // Reject tracks that list unknown/unverified singer names alongside or instead of the 6 allowed singers
                   String stripped = combined;
                   for (String allowed : ALLOWED_BHOJPURI_ARTISTS) {
                       for (String part : allowed.toLowerCase(Locale.ROOT).split("\\s+")) {
@@ -3700,7 +3573,6 @@ jobs:
                   return p;
               }
 
-              // Prioritize latest releases and highest views/plays
               private double computeRankScore(JSONObject item, int resultIndex, double seedWeight, int year, long plays) {
                   int curYear = getCurrentYear();
                   double playsLog = plays > 0 ? Math.log10((double) plays + 10.0) : 1.0;
