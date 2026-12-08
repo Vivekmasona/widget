@@ -324,7 +324,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Pure Dark Widgets + 100+ Songs + Dynamic Single Count + Famous Singer Filter
+      - name: Inject Edge Vertical Widget + Transparent List Background + 100+ Songs
         run: |
           python3 - << 'PY'
           import os
@@ -364,7 +364,19 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          # Pure Dark Drawables
+          # Widget 3: Curved Edge Vertical Futuristic Widget Provider XML
+          write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/widget_edge_vertical"
+              android:minWidth="56dp"
+              android:minHeight="240dp"
+              android:resizeMode="vertical|horizontal"
+              android:updatePeriodMillis="0"
+              android:widgetCategory="home_screen" />
+          """)
+
+          # Pure Dark & Futuristic Edge Drawables
           write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -407,6 +419,100 @@ jobs:
               <solid android:color="#0B1310" />
               <corners android:radius="18dp" />
               <stroke android:width="2dp" android:color="#6EE7B7" />
+          </shape>
+          """)
+
+          # Curved Edge Vertical Futuristic Backgrounds (Idle + Neon Pulse Frames)
+          write(os.path.join(base, "res/drawable/edge_vertical_idle.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:startColor="#E605070B"
+                  android:centerColor="#F20B1018"
+                  android:endColor="#E605070B" />
+              <corners android:radius="26dp" />
+              <stroke android:width="1.6dp" android:color="#1E3A4C" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_vertical_neon_1.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:startColor="#F0060D14"
+                  android:centerColor="#F70B1822"
+                  android:endColor="#F0060D14" />
+              <corners android:radius="26dp" />
+              <stroke android:width="2dp" android:color="#00F0FF" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_vertical_neon_2.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:startColor="#F006120F"
+                  android:centerColor="#F70B1E18"
+                  android:endColor="#F006120F" />
+              <corners android:radius="26dp" />
+              <stroke android:width="2dp" android:color="#34D399" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_vertical_neon_3.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:startColor="#F0080C18"
+                  android:centerColor="#F710192B"
+                  android:endColor="#F0080C18" />
+              <corners android:radius="26dp" />
+              <stroke android:width="2dp" android:color="#38BDF8" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_vertical_neon_4.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:startColor="#F0071310"
+                  android:centerColor="#F70D211B"
+                  android:endColor="#F0071310" />
+              <corners android:radius="26dp" />
+              <stroke android:width="2dp" android:color="#6EE7B7" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_pill_cap.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#131924" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1.2dp" android:color="#00F0FF" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_btn_futuristic.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#121722" />
+              <stroke android:width="1.2dp" android:color="#263347" />
+          </shape>
+          """)
+
+          write(os.path.join(base, "res/drawable/edge_btn_play_glow.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <gradient
+                  android:angle="135"
+                  android:startColor="#0A4F5C"
+                  android:endColor="#065F46" />
+              <stroke android:width="1.8dp" android:color="#00F0FF" />
           </shape>
           """)
 
@@ -556,7 +662,7 @@ jobs:
           </shape>
           """)
 
-          # Widget 1 Layout: Pure Dark Bar (Dynamic single count without /100)
+          # Widget 1 Layout: Pure Dark Bar
           write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -682,7 +788,7 @@ jobs:
           </LinearLayout>
           """)
 
-          # Widget 2 Layout: Pure Dark Round Widget (Dynamic single count without /100)
+          # Widget 2 Layout: Pure Dark Round Widget
           write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -798,6 +904,131 @@ jobs:
               </LinearLayout>
 
           </FrameLayout>
+          """)
+
+          # Widget 3 Layout: Curved Edge Vertical Futuristic Dock ("Khada" Side Widget)
+          write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/edge_root_column"
+              android:layout_width="54dp"
+              android:layout_height="wrap_content"
+              android:layout_gravity="center"
+              android:background="@drawable/edge_vertical_idle"
+              android:gravity="center_horizontal"
+              android:orientation="vertical"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp"
+              android:paddingLeft="6dp"
+              android:paddingRight="6dp">
+
+              <LinearLayout
+                  android:layout_width="40dp"
+                  android:layout_height="wrap_content"
+                  android:layout_marginBottom="6dp"
+                  android:background="@drawable/edge_pill_cap"
+                  android:gravity="center"
+                  android:orientation="vertical"
+                  android:paddingTop="5dp"
+                  android:paddingBottom="5dp">
+
+                  <TextView
+                      android:id="@+id/tv_e_logo"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:letterSpacing="0.06"
+                      android:singleLine="true"
+                      android:text="VFY"
+                      android:textColor="#E2E8F0"
+                      android:textSize="9sp"
+                      android:textStyle="bold" />
+
+                  <ImageView
+                      android:id="@+id/iv_e_dot"
+                      android:layout_width="6dp"
+                      android:layout_height="6dp"
+                      android:layout_marginTop="3dp"
+                      android:layout_marginBottom="3dp"
+                      android:background="@drawable/vfy_dot_idle"
+                      android:contentDescription="Live Dot" />
+
+                  <TextView
+                      android:id="@+id/tv_e_count"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:singleLine="true"
+                      android:text="0"
+                      android:textColor="#00F0FF"
+                      android:textSize="9sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <ImageButton
+                  android:id="@+id/btn_e_mic"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="@drawable/sq_mic_idle"
+                  android:contentDescription="Edge Voice Search"
+                  android:padding="8dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_btn_speak_now" />
+
+              <ImageButton
+                  android:id="@+id/btn_e_play_pause"
+                  android:layout_width="42dp"
+                  android:layout_height="42dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="@drawable/edge_btn_play_glow"
+                  android:contentDescription="Edge Play Pause"
+                  android:padding="9dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_play" />
+
+              <ImageButton
+                  android:id="@+id/btn_e_next"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="@drawable/edge_btn_futuristic"
+                  android:contentDescription="Edge Next Song"
+                  android:padding="7dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_next" />
+
+              <ImageButton
+                  android:id="@+id/btn_e_prev"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="@drawable/edge_btn_futuristic"
+                  android:contentDescription="Edge Previous Song"
+                  android:padding="7dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_media_previous" />
+
+              <ImageButton
+                  android:id="@+id/btn_e_random"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="@drawable/edge_btn_futuristic"
+                  android:contentDescription="Edge Random Song"
+                  android:padding="7dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_rotate" />
+
+              <ImageButton
+                  android:id="@+id/btn_e_list"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
+                  android:background="@drawable/edge_btn_futuristic"
+                  android:contentDescription="Edge Queue List"
+                  android:padding="7dp"
+                  android:scaleType="fitCenter"
+                  android:src="@android:drawable/ic_menu_sort_by_size" />
+
+          </LinearLayout>
           """)
 
           # Notification Compact Layout
@@ -1263,21 +1494,25 @@ jobs:
           </LinearLayout>
           """)
 
-          # Clean Queue / Recent / Saved / Playlist Layout
+          # Queue / Recent / Saved / Playlist Layout: Only List Card is Dark, Rest of Screen is 100% Transparent
           write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/queue_outside_backdrop"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#E6000000"
+              android:background="@android:color/transparent"
               android:gravity="bottom|center_horizontal"
               android:orientation="vertical"
               android:padding="12dp">
 
               <LinearLayout
+                  android:id="@+id/queue_card_container"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:background="@drawable/amoled_bar_bg"
+                  android:background="@drawable/amoled_bar_neon_1"
+                  android:clickable="true"
+                  android:focusable="true"
                   android:orientation="vertical"
                   android:padding="12dp">
 
@@ -1779,6 +2014,7 @@ jobs:
           import android.view.View;
           import android.view.ViewGroup;
           import android.view.Window;
+          import android.view.WindowManager;
           import android.widget.AdapterView;
           import android.widget.ArrayAdapter;
           import android.widget.BaseAdapter;
@@ -1821,7 +2057,19 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  Window w = getWindow();
+                  if (w != null) {
+                      w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                      w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                      w.setStatusBarColor(Color.TRANSPARENT);
+                      w.setNavigationBarColor(Color.TRANSPARENT);
+                  }
                   setContentView(R.layout.activity_song_queue);
+
+                  View outsideBackdrop = findViewById(R.id.queue_outside_backdrop);
+                  if (outsideBackdrop != null) {
+                      outsideBackdrop.setOnClickListener(v -> finish());
+                  }
 
                   headerTv = findViewById(R.id.tv_queue_header);
                   dropdown = findViewById(R.id.sp_song_dropdown);
@@ -2102,6 +2350,7 @@ jobs:
                   dialog.setContentView(R.layout.dialog_vfy_custom);
                   if (dialog.getWindow() != null) {
                       dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                      dialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                       dialog.getWindow().setLayout(
                               (int) (getResources().getDisplayMetrics().widthPixels * 0.90),
                               ViewGroup.LayoutParams.WRAP_CONTENT
@@ -2535,6 +2784,13 @@ jobs:
                               RoundSongWidgetProvider.renderRound(ctx, mgr, id);
                           }
                       }
+
+                      int[] edgeIds = mgr.getAppWidgetIds(new ComponentName(ctx, EdgeVerticalWidgetProvider.class));
+                      if (edgeIds != null) {
+                          for (int id : edgeIds) {
+                              EdgeVerticalWidgetProvider.renderEdge(ctx, mgr, id);
+                          }
+                      }
                   } catch (Exception ignored) {
                   }
               }
@@ -2618,6 +2874,10 @@ jobs:
               static int getQueueCountState() {
                   return queueCount;
               }
+
+              static int getBorderFrameState() {
+                  return borderFrame;
+              }
           }
           """)
 
@@ -2628,7 +2888,6 @@ jobs:
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
           import android.content.Context;
-          import android.os.Build;
           import android.widget.RemoteViews;
 
           public class RoundSongWidgetProvider extends AppWidgetProvider {
@@ -2701,6 +2960,98 @@ jobs:
           }
           """)
 
+          write(os.path.join(pkg_dir, "EdgeVerticalWidgetProvider.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class EdgeVerticalWidgetProvider extends AppWidgetProvider {
+
+              private static final int[] EDGE_NEON_FRAMES = new int[]{
+                      R.drawable.edge_vertical_neon_1,
+                      R.drawable.edge_vertical_neon_2,
+                      R.drawable.edge_vertical_neon_3,
+                      R.drawable.edge_vertical_neon_4
+              };
+
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  for (int id : ids) {
+                      renderEdge(ctx, mgr, id);
+                  }
+              }
+
+              static void renderEdge(Context ctx, AppWidgetManager mgr, int id) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_edge_vertical);
+
+                  boolean playing = ProSongWidgetProvider.isPlayingState();
+                  boolean micGreen = ProSongWidgetProvider.isMicGreenState();
+                  int count = ProSongWidgetProvider.getQueueCountState();
+                  int frame = ProSongWidgetProvider.getBorderFrameState();
+
+                  int bgRes = playing
+                          ? EDGE_NEON_FRAMES[Math.abs(frame) % EDGE_NEON_FRAMES.length]
+                          : R.drawable.edge_vertical_idle;
+                  v.setInt(R.id.edge_root_column, "setBackgroundResource", bgRes);
+
+                  v.setInt(
+                          R.id.iv_e_dot,
+                          "setBackgroundResource",
+                          playing ? R.drawable.vfy_dot_glow_green : R.drawable.vfy_dot_idle
+                  );
+                  v.setTextViewText(R.id.tv_e_count, String.valueOf(count));
+
+                  v.setInt(
+                          R.id.btn_e_mic,
+                          "setBackgroundResource",
+                          micGreen ? R.drawable.sq_mic_green : R.drawable.sq_mic_idle
+                  );
+                  v.setImageViewResource(
+                          R.id.btn_e_play_pause,
+                          playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
+                  );
+
+                  int flags = ProSongWidgetProvider.pendingFlags();
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_mic,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 21,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_MIC), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_play_pause,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 22,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_PLAY_PAUSE), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_next,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 23,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_NEXT), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_prev,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 24,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_PREV), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_random,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 25,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_RANDOM_NEXT), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_e_list,
+                          PendingIntent.getBroadcast(ctx, id * 90 + 26,
+                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_OPEN_LIST), flags)
+                  );
+
+                  mgr.updateAppWidget(id, v);
+              }
+          }
+          """)
+
           write(os.path.join(pkg_dir, "ProSongService.java"), """
           package com.vidofy.widgetplay;
 
@@ -2760,7 +3111,7 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Kushwaha";
-              private static final String CH_ID = "vidofy_original_popular_ch_v20";
+              private static final String CH_ID = "vidofy_original_popular_ch_v21";
               private static final int NOTIF_ID = 821;
               private static final int MAX_SONGS = 120;
 
@@ -4063,6 +4414,16 @@ jobs:
                       <meta-data
                           android:name="android.appwidget.provider"
                           android:resource="@xml/round_song_widget_info" />
+                  </receiver>
+                  <receiver
+                      android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/edge_vertical_widget_info" />
                   </receiver>
           """
           if "com.vidofy.widgetplay.ProSongWidgetProvider" not in m:
