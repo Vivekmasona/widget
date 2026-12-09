@@ -172,7 +172,7 @@ jobs:
                       f.write(st)
 
           main_files = glob.glob(os.path.join(base, "java/**/MainActivity.java"), recursive=True)
-          smooth_main_java = """package com.vidofy.widgetplay;
+          smooth_main_java = r"""package com.vidofy.widgetplay;
 
           import android.graphics.Color;
           import android.os.Build;
@@ -342,7 +342,7 @@ jobs:
               with open(path, "w", encoding="utf-8") as f:
                   f.write(content.strip() + "\n")
 
-          write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), """
+          write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
@@ -353,7 +353,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/xml/round_song_widget_info.xml"), """
+          write(os.path.join(base, "res/xml/round_song_widget_info.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_round_song"
@@ -364,7 +364,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), """
+          write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_edge_vertical"
@@ -375,7 +375,7 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="36dp"
@@ -397,7 +397,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_cyan_eye.xml"), """
+          write(os.path.join(base, "res/drawable/ic_cyan_eye.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -415,7 +415,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_mic.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_mic.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -434,7 +434,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_pause.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_pause.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="22dp"
@@ -447,7 +447,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_play.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_play.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="22dp"
@@ -460,7 +460,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_next.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_next.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -473,7 +473,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_prev.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_prev.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -486,7 +486,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_loop.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_loop.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -505,7 +505,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_menu_lines.xml"), """
+          write(os.path.join(base, "res/drawable/ic_golden_menu_lines.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -518,7 +518,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_left_dock_arrow.xml"), """
+          write(os.path.join(base, "res/drawable/ic_left_dock_arrow.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -535,7 +535,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/left_arrow_dock_bg.xml"), """
+          write(os.path.join(base, "res/drawable/left_arrow_dock_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#A8090B0E" />
@@ -544,7 +544,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), """
+          write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item>
@@ -573,7 +573,7 @@ jobs:
           </layer-list>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_mic_circle.xml"), """
+          write(os.path.join(base, "res/drawable/golden_btn_mic_circle.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#18181B" />
@@ -581,7 +581,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_mic_active.xml"), """
+          write(os.path.join(base, "res/drawable/golden_btn_mic_active.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#065F46" />
@@ -589,7 +589,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), """
+          write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item>
@@ -612,7 +612,7 @@ jobs:
           </layer-list>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), """
+          write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#0D0D10" />
@@ -620,7 +620,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0D10" />
@@ -629,7 +629,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0A0E14" />
@@ -638,7 +638,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0A120F" />
@@ -647,7 +647,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0C1018" />
@@ -656,7 +656,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), """
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B1310" />
@@ -665,7 +665,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), """
+          write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#090B0E" />
@@ -673,7 +673,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), """
+          write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#09120F" />
@@ -681,7 +681,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
+          write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#14171F" />
@@ -689,7 +689,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/count_pill_dark.xml"), """
+          write(os.path.join(base, "res/drawable/count_pill_dark.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#14171F" />
@@ -697,21 +697,21 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), """
+          write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#475569" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_dot_glow_green.xml"), """
+          write(os.path.join(base, "res/drawable/vfy_dot_glow_green.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#E5E7EB" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
+          write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#161922" />
@@ -719,7 +719,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
+          write(os.path.join(base, "res/drawable/sq_mic_green.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1F2430" />
@@ -727,7 +727,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
+          write(os.path.join(base, "res/drawable/sq_step_dark.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#151820" />
@@ -735,7 +735,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
+          write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1C202B" />
@@ -743,21 +743,21 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_btn_dark.xml"), """
+          write(os.path.join(base, "res/drawable/round_btn_dark.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#13171F" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_btn_play.xml"), """
+          write(os.path.join(base, "res/drawable/round_btn_play.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#1C202B" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_card_bg.xml"), """
+          write(os.path.join(base, "res/drawable/notif_card_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0C0F14" />
@@ -765,7 +765,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), """
+          write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#151922" />
@@ -773,7 +773,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
+          write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#232938" />
@@ -781,7 +781,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/custom_popup_card.xml"), """
+          write(os.path.join(base, "res/drawable/custom_popup_card.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#10131A" />
@@ -789,7 +789,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), """
+          write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#D90B0E14" />
@@ -797,7 +797,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
+          write(os.path.join(base, "res/drawable/custom_input_dark.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#161A24" />
@@ -805,7 +805,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
+          write(os.path.join(base, "res/layout/widget_pro_song.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/vfy_root_bar"
@@ -944,7 +944,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/widget_round_song.xml"), """
+          write(os.path.join(base, "res/layout/widget_round_song.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/round_root_frame"
@@ -1061,7 +1061,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
+          write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/edge_outer_frame"
@@ -1269,7 +1269,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
+          write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/color_picker_backdrop"
@@ -1388,7 +1388,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
+          write(os.path.join(base, "res/layout/notif_vfy_player.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1526,7 +1526,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
+          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1661,7 +1661,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/item_queue_song.xml"), """
+          write(os.path.join(base, "res/layout/item_queue_song.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1726,7 +1726,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/item_custom_popup_row.xml"), """
+          write(os.path.join(base, "res/layout/item_custom_popup_row.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <TextView xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/tv_popup_row"
@@ -1745,7 +1745,7 @@ jobs:
               android:textSize="12sp" />
           """)
 
-          write(os.path.join(base, "res/layout/dialog_vfy_custom.xml"), """
+          write(os.path.join(base, "res/layout/dialog_vfy_custom.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1836,7 +1836,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
+          write(os.path.join(base, "res/layout/activity_song_queue.xml"), r"""
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/queue_outside_backdrop"
@@ -1966,7 +1966,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(pkg_dir, "PlaylistStorage.java"), """
+          write(os.path.join(pkg_dir, "PlaylistStorage.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2201,7 +2201,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "VidofyWebBridge.java"), """
+          write(os.path.join(pkg_dir, "VidofyWebBridge.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2271,7 +2271,7 @@ jobs:
                   WebView wv = webViewRef.get();
                   if (wv == null) return;
                   String safeCmd = (cmd == null ? "" : cmd).replaceAll("[^A-Z_]", "");
-                  String js = String.join("\\n",
+                  String js = String.join("\n",
                           "(function(){",
                           "var c='" + safeCmd + "';",
                           "var mediaList=document.querySelectorAll('audio,video');",
@@ -2299,7 +2299,7 @@ jobs:
               }
 
               public static String buildHookScript() {
-                  return String.join("\\n",
+                  return String.join("\n",
                           "(function(){",
                           "if(window.__vfyBridgeInstalled)return;",
                           "window.__vfyBridgeInstalled=true;",
@@ -2356,7 +2356,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "EdgeOverlayPermissionActivity.java"), """
+          write(os.path.join(pkg_dir, "EdgeOverlayPermissionActivity.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.Activity;
@@ -2404,7 +2404,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
+          write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2522,7 +2522,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "HueSpectrumBarView.java"), """
+          write(os.path.join(pkg_dir, "HueSpectrumBarView.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2605,7 +2605,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "HeyShreeWakeService.java"), """
+          write(os.path.join(pkg_dir, "HeyShreeWakeService.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.Notification;
@@ -2885,7 +2885,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
+          write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.Service;
@@ -3600,7 +3600,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
+          write(os.path.join(pkg_dir, "SongQueueActivity.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.Activity;
@@ -4140,7 +4140,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "MicTriggerActivity.java"), """
+          write(os.path.join(pkg_dir, "MicTriggerActivity.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.Manifest;
@@ -4319,7 +4319,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), """
+          write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4547,7 +4547,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "RoundSongWidgetProvider.java"), """
+          write(os.path.join(pkg_dir, "RoundSongWidgetProvider.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4626,7 +4626,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "EdgeVerticalWidgetProvider.java"), """
+          write(os.path.join(pkg_dir, "EdgeVerticalWidgetProvider.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4728,7 +4728,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ProSongService.java"), """
+          write(os.path.join(pkg_dir, "ProSongService.java"), r"""
           package com.vidofy.widgetplay;
 
           import android.app.Notification;
@@ -6051,169 +6051,158 @@ jobs:
                       extraSeeds.add(cleanSeed + " " + (curYear - 1));
                       extraSeeds.add(cleanSeed + " " + (curYear - 2));
                       extraSeeds.add(cleanSeed + " new song");
-                      extraSeeds.add(cleanSeed + " latest song");
-                      for (String s : FAMOUS_BHOJPURI_SINGERS) {
-                          extraSeeds.add(s + " bhojpuri");
-                      }
-                      for (String s : FAMOUS_HINDI_SINGERS) {
-                          extraSeeds.add(s + " hindi");
-                      }
+                      extraSeeds.add(cleanSeed + " popular song");
+                      extraSeeds.add(cleanSeed + " top song");
                   }
 
-                  for (String sq : extraSeeds) {
+                  for (String s : extraSeeds) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      fetchOriginalBatch(sq, 1, 100.0, cleanSeed);
-                      fetchOriginalBatch(sq, 2, 85.0, cleanSeed);
-
+                      fetchOriginalBatch(s, 1, 95.0, cleanSeed);
                       synchronized (ProSongService.class) {
-                          Track activeTrack = (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size())
-                                  ? SHARED_QUEUE.get(SHARED_INDEX) : null;
                           Collections.sort(SHARED_QUEUE);
-                          while (SHARED_QUEUE.size() > MAX_SONGS) {
-                              SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
-                          }
-                          if (activeTrack != null) {
-                              int updatedIdx = SHARED_QUEUE.indexOf(activeTrack);
-                              if (updatedIdx >= 0) {
-                                  SHARED_INDEX = updatedIdx;
-                              }
-                          }
                       }
-
-                      if (token == searchToken) {
-                          ProSongWidgetProvider.pushState(
-                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                      }
+                      ProSongWidgetProvider.pushState(
+                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                   }
               }
 
-              private void fetchOriginalBatch(String query, int page, double seedWeight, String rawUserQuery) {
+              private void fetchOriginalBatch(String query, int limit, double seedWeight, String rawUserQuery) {
                   try {
-                      String urlStr = SVN_SEARCH_API
-                              + URLEncoder.encode(query, "UTF-8")
-                              + "&page=" + page
-                              + "&limit=40";
-                      HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-                      conn.setConnectTimeout(7000);
-                      conn.setReadTimeout(7000);
+                      if (SHARED_QUEUE.size() >= MAX_SONGS) return;
+                      String encoded = URLEncoder.encode(query.trim(), "UTF-8");
+                      String fullUrl = SVN_SEARCH_API + encoded + "&limit=" + limit;
+                      URL url = new URL(fullUrl);
+                      HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                      conn.setConnectTimeout(8000);
+                      conn.setReadTimeout(8000);
                       conn.setRequestMethod("GET");
-                      if (conn.getResponseCode() != 200) return;
+                      conn.setRequestProperty("Accept", "application/json");
+
+                      if (conn.getResponseCode() != 200) {
+                          conn.disconnect();
+                          return;
+                      }
 
                       BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                       StringBuilder sb = new StringBuilder();
                       String line;
-                      while ((line = br.readLine()) != null) sb.append(line);
+                      while ((line = br.readLine()) != null) {
+                          sb.append(line);
+                      }
                       br.close();
                       conn.disconnect();
 
                       JSONObject root = new JSONObject(sb.toString());
-                      JSONObject data = root.optJSONObject("data");
-                      JSONArray results = (data != null) ? data.optJSONArray("results") : root.optJSONArray("results");
+                      JSONArray results = extractResultsArray(root);
                       if (results == null) return;
 
+                      int addedFromBatch = 0;
                       for (int i = 0; i < results.length(); i++) {
-                          if (SHARED_QUEUE.size() >= MAX_SONGS) break;
+                          if (addedFromBatch >= limit || SHARED_QUEUE.size() >= MAX_SONGS) break;
                           JSONObject item = results.optJSONObject(i);
                           if (item == null) continue;
 
-                          String id = item.optString("id", "").trim();
-                          String rawTitle = item.optString("name", item.optString("title", "Vidofy Track"));
-                          String title = cleanHtml(rawTitle);
-                          String artist = cleanHtml(extractArtist(item));
+                          String title = cleanHtml(item.optString("name", item.optString("title", "")));
+                          if (title.isEmpty()) continue;
+
+                          String artist = cleanHtml(item.optString("primaryArtists",
+                                  item.optString("singers", item.optString("artist", ""))));
                           String lang = cleanHtml(item.optString("language", ""));
-                          String albumName = "";
+                          String album = "";
                           if (item.optJSONObject("album") != null) {
-                              albumName = cleanHtml(item.optJSONObject("album").optString("name", ""));
+                              album = cleanHtml(item.optJSONObject("album").optString("name", ""));
                           }
 
-                          if (hasBlockedTerm(title, artist, lang + " " + albumName, rawUserQuery)) continue;
-                          if (!isAllowedTrackForQuery(rawUserQuery, title, artist, lang, albumName)) continue;
+                          if (!isAllowedTrackForQuery(rawUserQuery, title, artist, lang, album)) continue;
+                          if (hasBlockedTerm(title, artist, lang + " " + album, rawUserQuery)) continue;
 
-                          String audioUrl = extractBestUrl(item);
+                          String audioUrl = extractBestAudioUrl(item);
                           if (audioUrl == null || audioUrl.isEmpty()) continue;
 
-                          String posterUrl = extractPosterUrl(item);
-                          int year = extractYear(item);
+                          String id = item.optString("id", title);
+                          String dedupKey = id + "|" + title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+                          if (seenKeys.contains(dedupKey)) continue;
+                          seenKeys.add(dedupKey);
+
+                          int yr = extractYear(item);
                           long plays = extractPlays(item, i);
-                          double rankScore = computeRankScore(title, artist, i, seedWeight, year, plays);
+                          String posterUrl = extractPosterUrl(item);
+                          String songPayload = buildTrackJsonPayload(
+                                  item, id, title, artist, audioUrl, posterUrl, yr, plays);
+                          double score = computeRankScore(title, artist, i, seedWeight, yr, plays);
 
-                          String normTitle = title.toLowerCase(Locale.ROOT)
-                                  .replaceAll("\\(.*?\\)", "")
-                                  .replaceAll("[^a-z0-9]", "");
-                          String key = !id.isEmpty() ? ("id:" + id) : ("t:" + normTitle + "|u:" + audioUrl);
-                          String titleDedup = "title:" + normTitle;
-
-                          if (seenKeys.contains(key) || (!normTitle.isEmpty() && seenKeys.contains(titleDedup))) {
-                              continue;
-                          }
-                          seenKeys.add(key);
-                          if (!normTitle.isEmpty()) seenKeys.add(titleDedup);
-
-                          String payload = buildTrackJsonPayload(item, id, title, artist, audioUrl, posterUrl, year, plays);
+                          Track t = new Track(id, title, artist, audioUrl, posterUrl, yr, plays, score, songPayload);
                           synchronized (ProSongService.class) {
-                              SHARED_QUEUE.add(new Track(id, title, artist, audioUrl, posterUrl, year, plays, rankScore, payload));
+                              if (SHARED_QUEUE.size() < MAX_SONGS) {
+                                  SHARED_QUEUE.add(t);
+                                  addedFromBatch++;
+                              }
                           }
                       }
                   } catch (Exception ignored) {
                   }
               }
 
-              private String extractArtist(JSONObject item) {
-                  String primary = item.optString("primaryArtists", "").trim();
-                  if (!primary.isEmpty()) return primary;
-                  JSONObject artistsObj = item.optJSONObject("artists");
-                  if (artistsObj != null) {
-                      JSONArray pArr = artistsObj.optJSONArray("primary");
-                      if (pArr != null && pArr.length() > 0) {
-                          List<String> names = new ArrayList<>();
-                          for (int j = 0; j < pArr.length(); j++) {
-                              JSONObject a = pArr.optJSONObject(j);
-                              if (a != null) {
-                                  String n = a.optString("name", "").trim();
-                                  if (!n.isEmpty()) names.add(n);
-                              }
-                          }
-                          if (!names.isEmpty()) return String.join(", ", names);
-                      }
+              private JSONArray extractResultsArray(JSONObject root) {
+                  if (root == null) return null;
+                  if (root.optJSONArray("results") != null) return root.optJSONArray("results");
+                  JSONObject data = root.optJSONObject("data");
+                  if (data != null) {
+                      if (data.optJSONArray("results") != null) return data.optJSONArray("results");
+                      if (data.optJSONArray("songs") != null) return data.optJSONArray("songs");
                   }
-                  return "";
+                  if (root.optJSONArray("songs") != null) return root.optJSONArray("songs");
+                  return null;
               }
 
-              private String extractBestUrl(JSONObject item) {
+              private String extractBestAudioUrl(JSONObject item) {
                   JSONArray dl = item.optJSONArray("downloadUrl");
                   if (dl != null && dl.length() > 0) {
-                      for (int j = dl.length() - 1; j >= 0; j--) {
-                          JSONObject entry = dl.optJSONObject(j);
-                          if (entry != null) {
-                              String u = entry.optString("link", entry.optString("url", "")).trim();
-                              if (!u.isEmpty()) return u;
+                      String bestUrl = "";
+                      int bestScore = -1;
+                      for (int i = 0; i < dl.length(); i++) {
+                          JSONObject entry = dl.optJSONObject(i);
+                          if (entry == null) continue;
+                          String u = entry.optString("link", entry.optString("url", "")).trim();
+                          if (u.isEmpty()) continue;
+                          String q = entry.optString("quality", "").toLowerCase(Locale.ROOT);
+                          int sc = 1;
+                          if (q.contains("320")) sc = 4;
+                          else if (q.contains("160")) sc = 3;
+                          else if (q.contains("96")) sc = 2;
+                          if (sc > bestScore) {
+                              bestScore = sc;
+                              bestUrl = u;
                           }
                       }
+                      if (!bestUrl.isEmpty()) return bestUrl;
                   }
-                  return item.optString("url", "").trim();
+                  String fallback = item.optString("url", item.optString("media_url", "")).trim();
+                  return fallback.startsWith("http") ? fallback : "";
               }
 
               private void playTrackAt(Track track) {
                   if (track == null || track.url == null || track.url.isEmpty()) return;
-
                   webSourceActive = false;
-                  SHARED_SONG_NAME = cleanHtml(track.title);
+                  SHARED_SONG_NAME = track.title;
                   SHARED_ARTIST_NAME = track.artist.isEmpty()
                           ? ("Vidofy • Dev " + DEV_NAME)
-                          : (cleanHtml(track.artist) + " • Dev " + DEV_NAME);
-
+                          : (track.artist + " • Dev " + DEV_NAME);
                   PlaylistStorage.recordRecentSong(this, track.toJsonObject());
+                  pushNotification();
                   fetchPosterAndUpdateNotif(track.posterUrl);
-                  ProSongWidgetProvider.pushState(this, true, false, getActiveCount(), borderFrame);
 
                   try {
-                      acquireWake();
                       isPrepared = false;
                       mp.reset();
+                      mp.setAudioAttributes(new AudioAttributes.Builder()
+                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                              .setUsage(AudioAttributes.USAGE_MEDIA)
+                              .build());
                       mp.setDataSource(track.url);
-                      mp.prepareAsync();
                       mp.setOnPreparedListener(player -> {
                           isPrepared = true;
+                          acquireWake();
                           player.start();
                           isPlaying = true;
                           startMediaLoop();
@@ -6222,24 +6211,32 @@ jobs:
                       mp.setOnErrorListener((player, what, extra) -> {
                           isPlaying = false;
                           isPrepared = false;
+                          stopMediaLoop();
                           playSequentialNextTrack();
                           return true;
                       });
+                      mp.prepareAsync();
                   } catch (Exception e) {
                       isPlaying = false;
-                      releaseWake();
+                      isPrepared = false;
                       stopMediaLoop();
                   }
               }
 
               @Override
               public void onDestroy() {
+                  isPlaying = false;
+                  isPrepared = false;
+                  webSourceActive = false;
+                  mainHandler.removeCallbacks(mediaTicker);
                   releaseWake();
-                  stopMediaLoop();
-                  if (mp != null) {
-                      try { mp.release(); } catch (Exception ignored) {}
-                      mp = null;
-                  }
+                  try {
+                      if (mp != null) {
+                          mp.stop();
+                          mp.release();
+                          mp = null;
+                      }
+                  } catch (Exception ignored) {}
                   netPool.shutdownNow();
                   super.onDestroy();
               }
@@ -6250,124 +6247,23 @@ jobs:
               }
           }
           """)
-
-          manifest_path = os.path.join(base, "AndroidManifest.xml")
-          with open(manifest_path, "r", encoding="utf-8") as f:
-              xml = f.read()
-
-          perms = [
-              '<uses-permission android:name="android.permission.INTERNET" />',
-              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
-              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />',
-              '<uses-permission android:name="android.permission.WAKE_LOCK" />',
-              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
-              '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
-          ]
-          for p in perms:
-              if p not in xml:
-                  xml = xml.replace("<application", p + "\n    <application", 1)
-
-          components = """
-                  <service
-                      android:name="com.vidofy.widgetplay.ProSongService"
-                      android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
-
-                  <service
-                      android:name="com.vidofy.widgetplay.HeyShreeWakeService"
-                      android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="microphone" />
-
-                  <service
-                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
-                      android:enabled="true"
-                      android:exported="false" />
-
-                  <activity
-                      android:name="com.vidofy.widgetplay.EdgeOverlayPermissionActivity"
-                      android:exported="false"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-                  <activity
-                      android:name="com.vidofy.widgetplay.MicTriggerActivity"
-                      android:exported="false"
-                      android:excludeFromRecents="true"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-                  <activity
-                      android:name="com.vidofy.widgetplay.SongQueueActivity"
-                      android:exported="false"
-                      android:excludeFromRecents="true"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-                  <receiver
-                      android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
-                      android:exported="true"
-                      android:label="Vidofy Bar">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                          <action android:name="com.vidofy.widgetplay.CMD_TOGGLE_WAKE" />
-                          <action android:name="com.vidofy.widgetplay.CMD_MIC" />
-                          <action android:name="com.vidofy.widgetplay.CMD_PREV" />
-                          <action android:name="com.vidofy.widgetplay.CMD_PLAY_PAUSE" />
-                          <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
-                          <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
-                          <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/pro_song_widget_info" />
-                  </receiver>
-
-                  <receiver
-                      android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
-                      android:exported="true"
-                      android:label="Vidofy Round">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/round_song_widget_info" />
-                  </receiver>
-
-                  <receiver
-                      android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
-                      android:exported="true"
-                      android:label="Vidofy Golden Sticky Overlay">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/edge_vertical_widget_info" />
-                  </receiver>
-          """
-
-          if "ProSongWidgetProvider" not in xml:
-              xml = xml.replace("</application>", components + "\n    </application>", 1)
-
-          with open(manifest_path, "w", encoding="utf-8") as f:
-              f.write(xml)
           PY
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --stacktrace
 
       - name: Rename APK to Vidofy.apk
         run: |
-          mkdir -p apk_out
-          cp android/app/build/outputs/apk/debug/app-debug.apk apk_out/Vidofy.apk
+          APK_SRC=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_SRC"
+          cp "$APK_SRC" Vidofy.apk
 
-      - name: Upload Vidofy APK
+      - name: Upload Vidofy.apk Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Vidofy
-          path: apk_out/Vidofy.apk
+          name: Vidofy-APK
+          path: Vidofy.apk
+          if-no-files-found: error
