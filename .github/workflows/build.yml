@@ -1,4 +1,4 @@
-name: Build  Vidofy Widget & WebView Notification APK
+name: Build Vidofy Widget & WebView Notification APK
 
 on:
   push:
@@ -6060,226 +6060,186 @@ jobs:
                       }
                   }
 
-                  for (String seed : extraSeeds) {
+                  for (String sq : extraSeeds) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      fetchOriginalBatch(seed, 1, 90.0, cleanSeed);
-                  }
+                      fetchOriginalBatch(sq, 1, 100.0, cleanSeed);
+                      fetchOriginalBatch(sq, 2, 85.0, cleanSeed);
 
-                  synchronized (ProSongService.class) {
-                      Collections.sort(SHARED_QUEUE);
-                      while (SHARED_QUEUE.size() > MAX_SONGS) {
-                          SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
-                      }
-                      if (SHARED_INDEX < 0 && !SHARED_QUEUE.isEmpty()) {
-                          SHARED_INDEX = 0;
-                      }
-                  }
-
-                  if (token == searchToken) {
-                      ProSongWidgetProvider.pushState(
-                              ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                      pushNotification();
-                  }
-              }
-
-              private void fetchOriginalBatch(String query, int pages, double seedWeight, String rawQuery) {
-                  for (int p = 1; p <= pages; p++) {
-                      if (SHARED_QUEUE.size() >= MAX_SONGS) return;
-                      String raw = httpGet(SVN_SEARCH_API + urlEncode(query) + "&page=" + p + "&limit=40");
-                      if (raw == null || raw.isEmpty()) continue;
-
-                      try {
-                          JSONObject root = new JSONObject(raw);
-                          JSONArray results = extractResultsArray(root);
-                          if (results == null) continue;
-
-                          for (int i = 0; i < results.length(); i++) {
-                              if (SHARED_QUEUE.size() >= MAX_SONGS) break;
-                              JSONObject item = results.optJSONObject(i);
-                              if (item == null) continue;
-
-                              String title = cleanHtml(item.optString("name", item.optString("title", "")));
-                              if (title.isEmpty()) continue;
-
-                              String artist = cleanHtml(extractArtist(item));
-                              String lang = cleanHtml(item.optString("language", ""));
-                              String album = "";
-                              if (item.optJSONObject("album") != null) {
-                                  album = cleanHtml(item.optJSONObject("album").optString("name", ""));
-                              }
-                              String extraMeta = lang + " " + album;
-
-                              if (hasBlockedTerm(title, artist, extraMeta, rawQuery)) continue;
-                              if (!isAllowedTrackForQuery(rawQuery, title, artist, lang, album)) continue;
-
-                              String audioUrl = extractAudioUrl(item);
-                              if (audioUrl == null || audioUrl.isEmpty()) continue;
-
-                              String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-                              if (normTitle.length() < 2) continue;
-
-                              String key = normTitle + "|" + audioUrl;
-                              synchronized (seenKeys) {
-                                  if (seenKeys.contains(key)) continue;
-                                  seenKeys.add(key);
-                              }
-
-                              String id = item.optString("id", audioUrl);
-                              String posterUrl = extractPosterUrl(item);
-                              int year = extractYear(item);
-                              long plays = extractPlays(item, i);
-                              double score = computeRankScore(title, artist, i, seedWeight, year, plays);
-                              String payload = buildTrackJsonPayload(item, id, title, artist, audioUrl, posterUrl, year, plays);
-
-                              synchronized (ProSongService.class) {
-                                  SHARED_QUEUE.add(new Track(
-                                          id, title, artist, audioUrl, posterUrl, year, plays, score, payload
-                                  ));
+                      synchronized (ProSongService.class) {
+                          Track activeTrack = (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size())
+                                  ? SHARED_QUEUE.get(SHARED_INDEX) : null;
+                          Collections.sort(SHARED_QUEUE);
+                          while (SHARED_QUEUE.size() > MAX_SONGS) {
+                              SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                          }
+                          if (activeTrack != null) {
+                              int updatedIdx = SHARED_QUEUE.indexOf(activeTrack);
+                              if (updatedIdx >= 0) {
+                                  SHARED_INDEX = updatedIdx;
                               }
                           }
-                      } catch (Exception ignored) {
+                      }
+
+                      if (token == searchToken) {
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
                       }
                   }
               }
 
-              private JSONArray extractResultsArray(JSONObject root) {
-                  if (root.optJSONObject("data") != null) {
-                      JSONObject data = root.optJSONObject("data");
-                      if (data.optJSONArray("results") != null) return data.optJSONArray("results");
-                  }
-                  if (root.optJSONArray("results") != null) return root.optJSONArray("results");
-                  if (root.optJSONArray("data") != null) return root.optJSONArray("data");
-                  return null;
-              }
-
-              private String extractArtist(JSONObject item) {
-                  if (item.optString("primaryArtists", "").length() > 0) {
-                      return item.optString("primaryArtists", "");
-                  }
-                  if (item.optJSONObject("artists") != null) {
-                      JSONArray prim = item.optJSONObject("artists").optJSONArray("primary");
-                      if (prim != null && prim.length() > 0) {
-                          StringBuilder sb = new StringBuilder();
-                          for (int i = 0; i < prim.length(); i++) {
-                              JSONObject a = prim.optJSONObject(i);
-                              if (a != null) {
-                                  String nm = a.optString("name", "");
-                                  if (!nm.isEmpty()) {
-                                      if (sb.length() > 0) sb.append(", ");
-                                      sb.append(nm);
-                                  }
-                              }
-                          }
-                          if (sb.length() > 0) return sb.toString();
-                      }
-                  }
-                  return item.optString("singers", item.optString("subtitle", ""));
-              }
-
-              private String extractAudioUrl(JSONObject item) {
-                  JSONArray dl = item.optJSONArray("downloadUrl");
-                  if (dl != null && dl.length() > 0) {
-                      String best = null;
-                      for (int i = 0; i < dl.length(); i++) {
-                          JSONObject d = dl.optJSONObject(i);
-                          if (d == null) continue;
-                          String u = d.optString("link", d.optString("url", ""));
-                          if (u.startsWith("http")) {
-                              best = u;
-                              String q = d.optString("quality", "");
-                              if (q.contains("320") || q.contains("160")) return u;
-                          }
-                      }
-                      if (best != null) return best;
-                  }
-                  String direct = item.optString("url", item.optString("media_url", ""));
-                  return direct.startsWith("http") ? direct : "";
-              }
-
-              private void playTrackAt(Track t) {
-                  if (t == null || t.url == null || t.url.isEmpty()) return;
-                  webSourceActive = false;
-                  SHARED_SONG_NAME = t.title;
-                  SHARED_ARTIST_NAME = t.artist.isEmpty()
-                          ? ("Vidofy • Dev " + DEV_NAME)
-                          : (t.artist + " • Dev " + DEV_NAME);
-
-                  PlaylistStorage.recordRecentSong(this, t.toJsonObject());
-                  fetchPosterAndUpdateNotif(t.posterUrl);
-                  pushNotification();
-
-                  netPool.execute(() -> {
-                      try {
-                          if (mp == null) return;
-                          mp.reset();
-                          mp.setAudioAttributes(new AudioAttributes.Builder()
-                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                                  .setUsage(AudioAttributes.USAGE_MEDIA)
-                                  .build());
-                          mp.setDataSource(t.url);
-                          mp.prepare();
-                          acquireWake();
-                          mp.start();
-                          isPrepared = true;
-                          isPlaying = true;
-                          mainHandler.post(() -> {
-                              startMediaLoop();
-                              pushNotification();
-                          });
-                      } catch (Exception e) {
-                          isPrepared = false;
-                          isPlaying = false;
-                          mainHandler.post(this::stopMediaLoop);
-                      }
-                  });
-              }
-
-              private String urlEncode(String s) {
+              private void fetchOriginalBatch(String query, int page, double seedWeight, String rawUserQuery) {
                   try {
-                      return URLEncoder.encode(s, "UTF-8");
-                  } catch (Exception e) {
-                      return s;
-                  }
-              }
-
-              private String httpGet(String urlStr) {
-                  HttpURLConnection conn = null;
-                  try {
-                      URL url = new URL(urlStr);
-                      conn = (HttpURLConnection) url.openConnection();
-                      conn.setConnectTimeout(10000);
-                      conn.setReadTimeout(12000);
+                      String urlStr = SVN_SEARCH_API
+                              + URLEncoder.encode(query, "UTF-8")
+                              + "&page=" + page
+                              + "&limit=40";
+                      HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+                      conn.setConnectTimeout(7000);
+                      conn.setReadTimeout(7000);
                       conn.setRequestMethod("GET");
-                      conn.setRequestProperty("User-Agent", "VidofyWidgetApp/1.0");
-                      if (conn.getResponseCode() != 200) return "";
+                      if (conn.getResponseCode() != 200) return;
 
                       BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
                       StringBuilder sb = new StringBuilder();
                       String line;
-                      while ((line = br.readLine()) != null) {
-                          sb.append(line);
-                      }
+                      while ((line = br.readLine()) != null) sb.append(line);
                       br.close();
-                      return sb.toString();
+                      conn.disconnect();
+
+                      JSONObject root = new JSONObject(sb.toString());
+                      JSONObject data = root.optJSONObject("data");
+                      JSONArray results = (data != null) ? data.optJSONArray("results") : root.optJSONArray("results");
+                      if (results == null) return;
+
+                      for (int i = 0; i < results.length(); i++) {
+                          if (SHARED_QUEUE.size() >= MAX_SONGS) break;
+                          JSONObject item = results.optJSONObject(i);
+                          if (item == null) continue;
+
+                          String id = item.optString("id", "").trim();
+                          String rawTitle = item.optString("name", item.optString("title", "Vidofy Track"));
+                          String title = cleanHtml(rawTitle);
+                          String artist = cleanHtml(extractArtist(item));
+                          String lang = cleanHtml(item.optString("language", ""));
+                          String albumName = "";
+                          if (item.optJSONObject("album") != null) {
+                              albumName = cleanHtml(item.optJSONObject("album").optString("name", ""));
+                          }
+
+                          if (hasBlockedTerm(title, artist, lang + " " + albumName, rawUserQuery)) continue;
+                          if (!isAllowedTrackForQuery(rawUserQuery, title, artist, lang, albumName)) continue;
+
+                          String audioUrl = extractBestUrl(item);
+                          if (audioUrl == null || audioUrl.isEmpty()) continue;
+
+                          String posterUrl = extractPosterUrl(item);
+                          int year = extractYear(item);
+                          long plays = extractPlays(item, i);
+                          double rankScore = computeRankScore(title, artist, i, seedWeight, year, plays);
+
+                          String normTitle = title.toLowerCase(Locale.ROOT)
+                                  .replaceAll("\\(.*?\\)", "")
+                                  .replaceAll("[^a-z0-9]", "");
+                          String key = !id.isEmpty() ? ("id:" + id) : ("t:" + normTitle + "|u:" + audioUrl);
+                          String titleDedup = "title:" + normTitle;
+
+                          if (seenKeys.contains(key) || (!normTitle.isEmpty() && seenKeys.contains(titleDedup))) {
+                              continue;
+                          }
+                          seenKeys.add(key);
+                          if (!normTitle.isEmpty()) seenKeys.add(titleDedup);
+
+                          String payload = buildTrackJsonPayload(item, id, title, artist, audioUrl, posterUrl, year, plays);
+                          synchronized (ProSongService.class) {
+                              SHARED_QUEUE.add(new Track(id, title, artist, audioUrl, posterUrl, year, plays, rankScore, payload));
+                          }
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private String extractArtist(JSONObject item) {
+                  String primary = item.optString("primaryArtists", "").trim();
+                  if (!primary.isEmpty()) return primary;
+                  JSONObject artistsObj = item.optJSONObject("artists");
+                  if (artistsObj != null) {
+                      JSONArray pArr = artistsObj.optJSONArray("primary");
+                      if (pArr != null && pArr.length() > 0) {
+                          List<String> names = new ArrayList<>();
+                          for (int j = 0; j < pArr.length(); j++) {
+                              JSONObject a = pArr.optJSONObject(j);
+                              if (a != null) {
+                                  String n = a.optString("name", "").trim();
+                                  if (!n.isEmpty()) names.add(n);
+                              }
+                          }
+                          if (!names.isEmpty()) return String.join(", ", names);
+                      }
+                  }
+                  return "";
+              }
+
+              private String extractBestUrl(JSONObject item) {
+                  JSONArray dl = item.optJSONArray("downloadUrl");
+                  if (dl != null && dl.length() > 0) {
+                      for (int j = dl.length() - 1; j >= 0; j--) {
+                          JSONObject entry = dl.optJSONObject(j);
+                          if (entry != null) {
+                              String u = entry.optString("link", entry.optString("url", "")).trim();
+                              if (!u.isEmpty()) return u;
+                          }
+                      }
+                  }
+                  return item.optString("url", "").trim();
+              }
+
+              private void playTrackAt(Track track) {
+                  if (track == null || track.url == null || track.url.isEmpty()) return;
+
+                  webSourceActive = false;
+                  SHARED_SONG_NAME = cleanHtml(track.title);
+                  SHARED_ARTIST_NAME = track.artist.isEmpty()
+                          ? ("Vidofy • Dev " + DEV_NAME)
+                          : (cleanHtml(track.artist) + " • Dev " + DEV_NAME);
+
+                  PlaylistStorage.recordRecentSong(this, track.toJsonObject());
+                  fetchPosterAndUpdateNotif(track.posterUrl);
+                  ProSongWidgetProvider.pushState(this, true, false, getActiveCount(), borderFrame);
+
+                  try {
+                      acquireWake();
+                      isPrepared = false;
+                      mp.reset();
+                      mp.setDataSource(track.url);
+                      mp.prepareAsync();
+                      mp.setOnPreparedListener(player -> {
+                          isPrepared = true;
+                          player.start();
+                          isPlaying = true;
+                          startMediaLoop();
+                          pushNotification();
+                      });
+                      mp.setOnErrorListener((player, what, extra) -> {
+                          isPlaying = false;
+                          isPrepared = false;
+                          playSequentialNextTrack();
+                          return true;
+                      });
                   } catch (Exception e) {
-                      return "";
-                  } finally {
-                      if (conn != null) conn.disconnect();
+                      isPlaying = false;
+                      releaseWake();
+                      stopMediaLoop();
                   }
               }
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(mediaTicker);
                   releaseWake();
-                  try {
-                      if (mp != null) {
-                          mp.stop();
-                          mp.release();
-                      }
-                  } catch (Exception ignored) {
+                  stopMediaLoop();
+                  if (mp != null) {
+                      try { mp.release(); } catch (Exception ignored) {}
+                      mp = null;
                   }
-                  mp = null;
                   netPool.shutdownNow();
                   super.onDestroy();
               }
@@ -6292,116 +6252,122 @@ jobs:
           """)
 
           manifest_path = os.path.join(base, "AndroidManifest.xml")
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  m = f.read()
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              xml = f.read()
 
-              for perm in [
-                  "android.permission.RECORD_AUDIO",
-                  "android.permission.INTERNET",
-                  "android.permission.WAKE_LOCK",
-                  "android.permission.FOREGROUND_SERVICE",
-                  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-                  "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-                  "android.permission.POST_NOTIFICATIONS",
-                  "android.permission.SYSTEM_ALERT_WINDOW"
-              ]:
-                  tag = f'<uses-permission android:name="{perm}" />'
-                  if tag not in m:
-                      m = m.replace("<manifest", f'<manifest\n    xmlns:android="http://schemas.android.com/apk/res/android"', 1) if 'xmlns:android=' not in m else m
-                      m = m.replace("<application", f'{tag}\n\n    <application', 1)
+          perms = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />',
+              '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />'
+          ]
+          for p in perms:
+              if p not in xml:
+                  xml = xml.replace("<application", p + "\n    <application", 1)
 
-              extra_xml = """
-        <receiver
-            android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.vidofy.widgetplay.CMD_MIC" />
-                <action android:name="com.vidofy.widgetplay.CMD_PREV" />
-                <action android:name="com.vidofy.widgetplay.CMD_PLAY_PAUSE" />
-                <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
-                <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
-                <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
-                <action android:name="com.vidofy.widgetplay.CMD_TOGGLE_WAKE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/pro_song_widget_info" />
-        </receiver>
+          components = """
+                  <service
+                      android:name="com.vidofy.widgetplay.ProSongService"
+                      android:enabled="true"
+                      android:exported="false"
+                      android:foregroundServiceType="mediaPlayback" />
 
-        <receiver
-            android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/round_song_widget_info" />
-        </receiver>
+                  <service
+                      android:name="com.vidofy.widgetplay.HeyShreeWakeService"
+                      android:enabled="true"
+                      android:exported="false"
+                      android:foregroundServiceType="microphone" />
 
-        <receiver
-            android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/edge_vertical_widget_info" />
-        </receiver>
+                  <service
+                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
+                      android:enabled="true"
+                      android:exported="false" />
 
-        <activity
-            android:name="com.vidofy.widgetplay.MicTriggerActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.EdgeOverlayPermissionActivity"
+                      android:exported="false"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <activity
-            android:name="com.vidofy.widgetplay.EdgeOverlayPermissionActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.MicTriggerActivity"
+                      android:exported="false"
+                      android:excludeFromRecents="true"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <activity
-            android:name="com.vidofy.widgetplay.SongQueueActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+                  <activity
+                      android:name="com.vidofy.widgetplay.SongQueueActivity"
+                      android:exported="false"
+                      android:excludeFromRecents="true"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <service
-            android:name="com.vidofy.widgetplay.ProSongService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+                  <receiver
+                      android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
+                      android:exported="true"
+                      android:label="Vidofy Bar">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="com.vidofy.widgetplay.CMD_TOGGLE_WAKE" />
+                          <action android:name="com.vidofy.widgetplay.CMD_MIC" />
+                          <action android:name="com.vidofy.widgetplay.CMD_PREV" />
+                          <action android:name="com.vidofy.widgetplay.CMD_PLAY_PAUSE" />
+                          <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
+                          <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
+                          <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/pro_song_widget_info" />
+                  </receiver>
 
-        <service
-            android:name="com.vidofy.widgetplay.HeyShreeWakeService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
+                  <receiver
+                      android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
+                      android:exported="true"
+                      android:label="Vidofy Round">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/round_song_widget_info" />
+                  </receiver>
 
-        <service
-            android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
-            android:exported="false" />
-"""
-              if "com.vidofy.widgetplay.ProSongWidgetProvider" not in m:
-                  m = m.replace("</application>", extra_xml + "\n    </application>", 1)
+                  <receiver
+                      android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
+                      android:exported="true"
+                      android:label="Vidofy Golden Sticky Overlay">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/edge_vertical_widget_info" />
+                  </receiver>
+          """
 
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(m)
+          if "ProSongWidgetProvider" not in xml:
+              xml = xml.replace("</application>", components + "\n    </application>", 1)
+
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(xml)
           PY
 
-      - name: Build Debug APK with Gradle
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Rename APK to Vidofy.apk and upload artifact
+      - name: Rename APK to Vidofy.apk
         run: |
-          APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
-          mkdir -p dist
-          cp "$APK_SRC" "dist/Vidofy.apk"
-          ls -lh dist/Vidofy.apk
+          mkdir -p apk_out
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk_out/Vidofy.apk
+
+      - name: Upload Vidofy APK
         uses: actions/upload-artifact@v4
         with:
-          name: Vidofy-APK
-          path: dist/Vidofy.apk
+          name: Vidofy
+          path: apk_out/Vidofy.apk
