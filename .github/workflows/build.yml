@@ -1483,7 +1483,11 @@ jobs:
               @Override
               public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
                   super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
-                  if (isInPictureInPictureMode) {
+                  handlePipStateChange(isInPictureInPictureMode);
+              }
+
+              private void handlePipStateChange(boolean isInPip) {
+                  if (isInPip) {
                       attachPipOverlay();
                       bindPipOverlayControls();
                   } else {
@@ -2267,7 +2271,7 @@ jobs:
 
                   suppressSpinnerOnce = true;
                   ArrayAdapter<String> spAdapter = new ArrayAdapter<String>(
-                          this, android.R.layout.simple_spinner_item, labels) {
+                          this, android.layout.simple_spinner_item, labels) {
                       @Override
                       public View getView(int position, View convertView, ViewGroup parent) {
                           View view = super.getView(position, convertView, parent);
@@ -4452,7 +4456,7 @@ jobs:
           RC=${PIPESTATUS[0]}
           if [ "$RC" -ne 0 ]; then
             echo "=== JAVAC / COMPILER ERROR SUMMARY ==="
-            grep -E "\.java:[0-9]+: error:|error:" /tmp/gradle.log -C 2 | head -n 60 || true
+            grep -E "\.java:[0-9]+: error:|attempting to assign weaker access privileges" /tmp/gradle.log -C 3 | head -n 60 || true
             exit "$RC"
           fi
 
