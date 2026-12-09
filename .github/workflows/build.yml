@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Bhakti Filter + Expanded Original Queue + Clean UI & Left Arrow Dock
+      - name: Inject Bhakti/Festival Filter + Neelkamal Famous Singers + Centered Crown
         run: |
           python3 - << 'PY'
           import os
@@ -1055,26 +1055,28 @@ jobs:
               android:layout_height="wrap_content"
               android:clipChildren="false"
               android:clipToPadding="false"
-              android:paddingTop="11dp"
+              android:paddingTop="12dp"
               android:paddingBottom="4dp"
-              android:paddingLeft="3dp"
-              android:paddingRight="0dp">
+              android:paddingLeft="2dp"
+              android:paddingRight="2dp">
 
               <FrameLayout
                   android:id="@+id/edge_full_container"
-                  android:layout_width="58dp"
+                  android:layout_width="54dp"
                   android:layout_height="wrap_content"
+                  android:layout_gravity="center_horizontal"
                   android:clipChildren="false"
                   android:clipToPadding="false">
 
                   <LinearLayout
                       android:id="@+id/edge_root_column"
-                      android:layout_width="52dp"
+                      android:layout_width="54dp"
                       android:layout_height="wrap_content"
+                      android:layout_gravity="top|center_horizontal"
                       android:background="@drawable/golden_pill_outer_glow"
                       android:gravity="center_horizontal"
                       android:orientation="vertical"
-                      android:paddingTop="13dp"
+                      android:paddingTop="14dp"
                       android:paddingBottom="10dp"
                       android:paddingLeft="4dp"
                       android:paddingRight="4dp">
@@ -1091,6 +1093,7 @@ jobs:
                               android:id="@+id/tv_e_logo"
                               android:layout_width="wrap_content"
                               android:layout_height="wrap_content"
+                              android:gravity="center"
                               android:letterSpacing="0.06"
                               android:singleLine="true"
                               android:text="VFY"
@@ -1102,6 +1105,7 @@ jobs:
                               android:id="@+id/iv_e_eye"
                               android:layout_width="22dp"
                               android:layout_height="15dp"
+                              android:layout_gravity="center_horizontal"
                               android:layout_marginTop="2dp"
                               android:layout_marginBottom="1dp"
                               android:clickable="true"
@@ -1114,6 +1118,7 @@ jobs:
                               android:id="@+id/tv_e_count"
                               android:layout_width="wrap_content"
                               android:layout_height="wrap_content"
+                              android:gravity="center"
                               android:singleLine="true"
                               android:text="0"
                               android:textColor="#00F0FF"
@@ -1125,6 +1130,7 @@ jobs:
                           android:id="@+id/btn_e_mic"
                           android:layout_width="32dp"
                           android:layout_height="32dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginTop="2dp"
                           android:layout_marginBottom="7dp"
                           android:background="@drawable/golden_btn_mic_circle"
@@ -1137,6 +1143,7 @@ jobs:
                           android:id="@+id/btn_e_play_pause"
                           android:layout_width="42dp"
                           android:layout_height="42dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginBottom="7dp"
                           android:background="@drawable/golden_btn_play_double_ring"
                           android:contentDescription="Play or Pause"
@@ -1148,6 +1155,7 @@ jobs:
                           android:id="@+id/btn_e_next"
                           android:layout_width="30dp"
                           android:layout_height="30dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginBottom="6dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Next Song"
@@ -1159,6 +1167,7 @@ jobs:
                           android:id="@+id/btn_e_prev"
                           android:layout_width="30dp"
                           android:layout_height="30dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginBottom="6dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Previous Song"
@@ -1170,6 +1179,7 @@ jobs:
                           android:id="@+id/btn_e_random"
                           android:layout_width="30dp"
                           android:layout_height="30dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginBottom="6dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Loop or Random"
@@ -1181,6 +1191,7 @@ jobs:
                           android:id="@+id/btn_e_list"
                           android:layout_width="28dp"
                           android:layout_height="22dp"
+                          android:layout_gravity="center_horizontal"
                           android:background="@android:color/transparent"
                           android:contentDescription="Song Queue List"
                           android:padding="4dp"
@@ -1191,6 +1202,7 @@ jobs:
                           android:id="@+id/btn_e_dock_left"
                           android:layout_width="26dp"
                           android:layout_height="20dp"
+                          android:layout_gravity="center_horizontal"
                           android:layout_marginTop="4dp"
                           android:background="@android:color/transparent"
                           android:contentDescription="Hide Under Left Arrow"
@@ -1205,8 +1217,9 @@ jobs:
                       android:layout_width="34dp"
                       android:layout_height="19dp"
                       android:layout_gravity="top|center_horizontal"
-                      android:layout_marginTop="-9dp"
+                      android:layout_marginTop="-10dp"
                       android:contentDescription="Golden Crown"
+                      android:scaleType="fitCenter"
                       android:src="@drawable/ic_golden_crown" />
 
               </FrameLayout>
@@ -2792,6 +2805,14 @@ jobs:
 
                   ImageView crownIv = overlayView.findViewById(R.id.iv_e_crown);
                   if (crownIv != null) {
+                      FrameLayout.LayoutParams clp = (FrameLayout.LayoutParams) crownIv.getLayoutParams();
+                      if (clp != null) {
+                          clp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+                          clp.topMargin = -dp(10f);
+                          clp.leftMargin = 0;
+                          clp.rightMargin = 0;
+                          crownIv.setLayoutParams(clp);
+                      }
                       if (accentColor == DEFAULT_GOLD) {
                           crownIv.clearColorFilter();
                       } else {
@@ -4382,9 +4403,9 @@ jobs:
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
-              private static final String CH_ID = "vidofy_original_popular_ch_v24";
-              private static final int NOTIF_ID = 824;
-              private static final int MAX_SONGS = 220;
+              private static final String CH_ID = "vidofy_original_popular_ch_v25";
+              private static final int NOTIF_ID = 825;
+              private static final int MAX_SONGS = 160;
 
               private static final String[] BLOCKED_TERMS = new String[]{
                       "dj", "remix", "mashup", "reverb", "slowed", "lofi", "lo-fi",
@@ -4393,7 +4414,20 @@ jobs:
                       "tribute", "fake", "copy", "impersonator"
               };
 
-              private static final String[] BHAKTI_TERMS = new String[]{
+              private static final String[] TRADITIONAL_FESTIVAL_BHAKTI_TERMS = new String[]{
+                      "bhakti", "bolbam", "bol bom", "sawan", "shravan", "chhath", "chhathi",
+                      "devi", "durga", "mata", "maiya", "kali", "shiv", "bholenath",
+                      "mahadev", "bhajan", "aarti", "chalisa", "vandana", "kirtan",
+                      "puja", "pooja", "navratri", "ram", "hanuman", "krishna",
+                      "kanha", "radha", "shyam", "bhagwan", "mandir", "kanwar",
+                      "holi", "phagun", "fagua", "diwali", "deepawali", "chhath puja",
+                      "vivah", "vivah geet", "shaadi", "shadi", "barat", "baarat",
+                      "bidai", "vidaai", "sohar", "lokgeet", "lok geet", "traditional",
+                      "jhula", "kajri", "chaita", "pachra", "sorathi", "sanskar geet",
+                      "festival", "tyohar", "maai", "sherawali", "vaishno", "surya"
+              };
+
+              private static final String[] BHAKTI_EXPLICIT_TERMS = new String[]{
                       "bhakti", "bolbam", "bol bom", "sawan", "shravan", "chhath", "chhathi",
                       "devi", "durga", "mata", "maiya", "kali", "shiv", "bholenath",
                       "mahadev", "bhajan", "aarti", "chalisa", "vandana", "kirtan",
@@ -4402,13 +4436,18 @@ jobs:
               };
 
               private static final String[] FAMOUS_BHOJPURI_SINGERS = new String[]{
+                      "Neelkamal Singh",
+                      "Pramod Premi Yadav",
                       "Pawan Singh",
                       "Khesari Lal Yadav",
-                      "Pramod Premi Yadav",
-                      "Neelkamal Singh",
-                      "Ankush Raja",
                       "Arvind Akela Kallu",
-                      "Shilpi Raj"
+                      "Chandan Chanchal",
+                      "Ritesh Pandey",
+                      "Rakesh Mishra",
+                      "Shilpi Raj",
+                      "Shivani Singh",
+                      "Priyanka Singh",
+                      "Kalpana Patowary"
               };
 
               private static final String[] FAMOUS_HINDI_SINGERS = new String[]{
@@ -5215,12 +5254,12 @@ jobs:
 
               private boolean isBhaktiRequested(String query) {
                   String low = (query == null ? "" : query).toLowerCase(Locale.ROOT).trim();
-                  return containsAnyTerm(low, BHAKTI_TERMS);
+                  return containsAnyTerm(low, BHAKTI_EXPLICIT_TERMS);
               }
 
-              private boolean isBhaktiTrack(String title, String artist, String extraText) {
+              private boolean isBhaktiOrTraditionalTrack(String title, String artist, String extraText) {
                   String combined = (title + " " + artist + " " + extraText).toLowerCase(Locale.ROOT);
-                  return containsAnyTerm(combined, BHAKTI_TERMS);
+                  return containsAnyTerm(combined, TRADITIONAL_FESTIVAL_BHAKTI_TERMS);
               }
 
               private boolean hasBlockedTerm(String title, String artist, String extraText, String rawQuery) {
@@ -5228,7 +5267,7 @@ jobs:
                   if (containsAnyTerm(combined, BLOCKED_TERMS)) {
                       return true;
                   }
-                  if (!isBhaktiRequested(rawQuery) && isBhaktiTrack(title, artist, extraText)) {
+                  if (!isBhaktiRequested(rawQuery) && isBhaktiOrTraditionalTrack(title, artist, extraText)) {
                       return true;
                   }
                   return false;
@@ -5271,12 +5310,12 @@ jobs:
               private boolean isAllowedTrackForQuery(String rawQuery, String title, String artist, String lang, String album) {
                   String combined = (title + " " + artist + " " + lang + " " + album).toLowerCase(Locale.ROOT);
                   boolean bhaktiWanted = isBhaktiRequested(rawQuery);
-                  boolean trackIsBhakti = isBhaktiTrack(title, artist, lang + " " + album);
+                  boolean trackIsBhakti = containsAnyTerm(combined, BHAKTI_EXPLICIT_TERMS);
 
                   if (bhaktiWanted && !trackIsBhakti) {
                       return false;
                   }
-                  if (!bhaktiWanted && trackIsBhakti) {
+                  if (!bhaktiWanted && isBhaktiOrTraditionalTrack(title, artist, lang + " " + album)) {
                       return false;
                   }
 
@@ -5356,10 +5395,10 @@ jobs:
                   double singerBoost = 0.0;
                   if (matchFamousSinger(title + " " + artist, FAMOUS_BHOJPURI_SINGERS) != null
                           || matchFamousSinger(title + " " + artist, FAMOUS_HINDI_SINGERS) != null) {
-                      singerBoost = 120.0;
+                      singerBoost = 140.0;
                   }
 
-                  double currentYearBoost = (year >= curYear) ? 150.0 : 0.0;
+                  double currentYearBoost = (year >= curYear) ? 220.0 : ((year >= curYear - 1) ? 110.0 : 0.0);
                   double orderBoost = Math.max(0.0, 20.0 - (resultIndex * 1.2));
                   return seedWeight + singerBoost + currentYearBoost + viewsScore + orderBoost;
               }
@@ -5419,14 +5458,14 @@ jobs:
                       if (isGenericBhojpuriQuery(cleanSeed)) {
                           for (String singer : FAMOUS_BHOJPURI_SINGERS) {
                               if (token != searchToken) return;
-                              fetchOriginalBatch(singer + " " + curYear, 1, 180.0, cleanSeed);
-                              fetchOriginalBatch(singer + " bhojpuri song", 1, 150.0, cleanSeed);
+                              fetchOriginalBatch(singer + " " + curYear, 1, 190.0, cleanSeed);
+                              fetchOriginalBatch(singer + " bhojpuri song", 1, 155.0, cleanSeed);
                           }
                       } else if (isGenericHindiQuery(cleanSeed)) {
                           for (String singer : FAMOUS_HINDI_SINGERS) {
                               if (token != searchToken) return;
-                              fetchOriginalBatch(singer + " " + curYear, 1, 180.0, cleanSeed);
-                              fetchOriginalBatch(singer + " hindi song", 1, 150.0, cleanSeed);
+                              fetchOriginalBatch(singer + " " + curYear, 1, 190.0, cleanSeed);
+                              fetchOriginalBatch(singer + " hindi song", 1, 155.0, cleanSeed);
                           }
                       } else if (bhaktiWanted) {
                           String[] bhaktiSingers = cleanSeed.toLowerCase(Locale.ROOT).contains("hindi")
@@ -5530,7 +5569,7 @@ jobs:
                       String s = extraSeeds.get(i);
                       double w = 115.0 - (i * 3.5);
                       fetchOriginalBatch(s, 1, w, cleanSeed);
-                      if (SHARED_QUEUE.size() < MAX_SONGS && i < 10) {
+                      if (SHARED_QUEUE.size() < MAX_SONGS && i < 12) {
                           fetchOriginalBatch(s, 2, w - 8.0, cleanSeed);
                       }
                       if (token == searchToken) {
