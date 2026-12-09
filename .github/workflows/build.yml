@@ -172,7 +172,7 @@ jobs:
                       f.write(st)
 
           main_files = glob.glob(os.path.join(base, "java/**/MainActivity.java"), recursive=True)
-          smooth_main_java = r"""package com.vidofy.widgetplay;
+          smooth_main_java = """package com.vidofy.widgetplay;
 
           import android.graphics.Color;
           import android.os.Build;
@@ -326,7 +326,7 @@ jobs:
                   f.write(m)
           PY
 
-      - name: Inject Wake Toggle + Babu/Vivek Voice AI + Filters + Centered Crown
+      - name: Inject Bhakti/Festival Filter + Neelkamal Famous Singers + Centered Crown
         run: |
           python3 - << 'PY'
           import os
@@ -342,18 +342,18 @@ jobs:
               with open(path, "w", encoding="utf-8") as f:
                   f.write(content.strip() + "\n")
 
-          write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), r"""
+          write(os.path.join(base, "res/xml/pro_song_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="320dp"
+              android:minWidth="300dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/xml/round_song_widget_info.xml"), r"""
+          write(os.path.join(base, "res/xml/round_song_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_round_song"
@@ -364,18 +364,18 @@ jobs:
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), r"""
+          write(os.path.join(base, "res/xml/edge_vertical_widget_info.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_edge_vertical"
               android:minWidth="60dp"
-              android:minHeight="300dp"
+              android:minHeight="280dp"
               android:resizeMode="vertical|horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_crown.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="36dp"
@@ -397,7 +397,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_cyan_eye.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_cyan_eye.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -415,7 +415,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_mic.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_mic.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -434,7 +434,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_pause.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_pause.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="22dp"
@@ -447,7 +447,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_play.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_play.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="22dp"
@@ -460,7 +460,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_next.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_next.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -473,7 +473,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_prev.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_prev.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -486,7 +486,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_loop.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_loop.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="17dp"
@@ -505,7 +505,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_golden_menu_lines.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_golden_menu_lines.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -518,7 +518,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/ic_left_dock_arrow.xml"), r"""
+          write(os.path.join(base, "res/drawable/ic_left_dock_arrow.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="18dp"
@@ -535,7 +535,7 @@ jobs:
           </vector>
           """)
 
-          write(os.path.join(base, "res/drawable/left_arrow_dock_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/left_arrow_dock_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#A8090B0E" />
@@ -544,7 +544,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), r"""
+          write(os.path.join(base, "res/drawable/golden_pill_outer_glow.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item>
@@ -573,7 +573,7 @@ jobs:
           </layer-list>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_mic_circle.xml"), r"""
+          write(os.path.join(base, "res/drawable/golden_btn_mic_circle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#18181B" />
@@ -581,7 +581,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_mic_active.xml"), r"""
+          write(os.path.join(base, "res/drawable/golden_btn_mic_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#065F46" />
@@ -589,7 +589,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), r"""
+          write(os.path.join(base, "res/drawable/golden_btn_play_double_ring.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item>
@@ -612,7 +612,7 @@ jobs:
           </layer-list>
           """)
 
-          write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), r"""
+          write(os.path.join(base, "res/drawable/golden_btn_small_circle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#0D0D10" />
@@ -620,7 +620,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/amoled_bar_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0D10" />
@@ -629,7 +629,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), r"""
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_1.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0A0E14" />
@@ -638,7 +638,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), r"""
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_2.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0A120F" />
@@ -647,7 +647,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), r"""
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_3.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0C1018" />
@@ -656,7 +656,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), r"""
+          write(os.path.join(base, "res/drawable/amoled_bar_neon_4.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B1310" />
@@ -665,7 +665,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/round_widget_ring_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#090B0E" />
@@ -673,7 +673,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), r"""
+          write(os.path.join(base, "res/drawable/round_widget_ring_active.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#09120F" />
@@ -681,7 +681,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), r"""
+          write(os.path.join(base, "res/drawable/vfy_logo_badge.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#14171F" />
@@ -689,7 +689,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/count_pill_dark.xml"), r"""
+          write(os.path.join(base, "res/drawable/count_pill_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#14171F" />
@@ -697,21 +697,21 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), r"""
+          write(os.path.join(base, "res/drawable/vfy_dot_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#475569" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/vfy_dot_glow_green.xml"), r"""
+          write(os.path.join(base, "res/drawable/vfy_dot_glow_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#E5E7EB" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), r"""
+          write(os.path.join(base, "res/drawable/sq_mic_idle.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#161922" />
@@ -719,7 +719,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_mic_green.xml"), r"""
+          write(os.path.join(base, "res/drawable/sq_mic_green.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1F2430" />
@@ -727,7 +727,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_step_dark.xml"), r"""
+          write(os.path.join(base, "res/drawable/sq_step_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#151820" />
@@ -735,7 +735,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), r"""
+          write(os.path.join(base, "res/drawable/sq_play_amoled.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#1C202B" />
@@ -743,21 +743,21 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_btn_dark.xml"), r"""
+          write(os.path.join(base, "res/drawable/round_btn_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#13171F" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/round_btn_play.xml"), r"""
+          write(os.path.join(base, "res/drawable/round_btn_play.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
               <solid android:color="#1C202B" />
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_card_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/notif_card_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0C0F14" />
@@ -765,7 +765,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/notif_btn_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#151922" />
@@ -773,7 +773,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/notif_btn_play_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#232938" />
@@ -781,7 +781,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/custom_popup_card.xml"), r"""
+          write(os.path.join(base, "res/drawable/custom_popup_card.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#10131A" />
@@ -789,7 +789,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), r"""
+          write(os.path.join(base, "res/drawable/bottom_sheet_50_bg.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#D90B0E14" />
@@ -797,7 +797,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/drawable/custom_input_dark.xml"), r"""
+          write(os.path.join(base, "res/drawable/custom_input_dark.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#161A24" />
@@ -805,7 +805,7 @@ jobs:
           </shape>
           """)
 
-          write(os.path.join(base, "res/layout/widget_pro_song.xml"), r"""
+          write(os.path.join(base, "res/layout/widget_pro_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/vfy_root_bar"
@@ -824,12 +824,12 @@ jobs:
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
                   android:layout_height="38dp"
-                  android:layout_marginEnd="5dp"
+                  android:layout_marginEnd="6dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="7dp"
-                  android:paddingRight="7dp">
+                  android:paddingLeft="8dp"
+                  android:paddingRight="8dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
@@ -839,15 +839,15 @@ jobs:
                       android:singleLine="true"
                       android:text="VFY"
                       android:textColor="#E5E7EB"
-                      android:textSize="11sp"
+                      android:textSize="12sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
                       android:layout_width="7dp"
                       android:layout_height="7dp"
-                      android:layout_marginStart="4dp"
-                      android:layout_marginEnd="4dp"
+                      android:layout_marginStart="5dp"
+                      android:layout_marginEnd="5dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Status Dot" />
 
@@ -862,89 +862,75 @@ jobs:
                       android:textStyle="bold" />
               </LinearLayout>
 
-              <Button
-                  android:id="@+id/btn_wake_toggle"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
-                  android:layout_marginEnd="4dp"
-                  android:background="@drawable/sq_step_dark"
-                  android:contentDescription="Toggle Babu / Vivek Wake Mode"
-                  android:minWidth="0dp"
-                  android:padding="0dp"
-                  android:text="OFF"
-                  android:textColor="#9CA3AF"
-                  android:textSize="9sp"
-                  android:textStyle="bold" />
-
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_mic_idle"
-                  android:contentDescription="Voice AI Command"
-                  android:padding="7dp"
+                  android:contentDescription="Voice Search Original Song"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
+                  android:layout_width="38dp"
+                  android:layout_height="38dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_play" />
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Next Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
 
               <ImageButton
                   android:id="@+id/btn_random_next"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Random Next Song"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_rotate" />
 
               <ImageButton
                   android:id="@+id/btn_list"
-                  android:layout_width="32dp"
-                  android:layout_height="32dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Song Queue Dropdown"
-                  android:padding="7dp"
+                  android:padding="8dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/widget_round_song.xml"), r"""
+          write(os.path.join(base, "res/layout/widget_round_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/round_root_frame"
@@ -1061,7 +1047,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), r"""
+          write(os.path.join(base, "res/layout/widget_edge_vertical.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/edge_outer_frame"
@@ -1140,29 +1126,13 @@ jobs:
                               android:textStyle="bold" />
                       </LinearLayout>
 
-                      <Button
-                          android:id="@+id/btn_e_wake_toggle"
-                          android:layout_width="34dp"
-                          android:layout_height="22dp"
-                          android:layout_gravity="center_horizontal"
-                          android:layout_marginTop="1dp"
-                          android:layout_marginBottom="5dp"
-                          android:background="@drawable/golden_btn_small_circle"
-                          android:contentDescription="Wake Word Mode Toggle"
-                          android:minWidth="0dp"
-                          android:padding="0dp"
-                          android:text="OFF"
-                          android:textColor="#9CA3AF"
-                          android:textSize="8sp"
-                          android:textStyle="bold" />
-
                       <ImageButton
                           android:id="@+id/btn_e_mic"
                           android:layout_width="32dp"
                           android:layout_height="32dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginTop="1dp"
-                          android:layout_marginBottom="6dp"
+                          android:layout_marginTop="2dp"
+                          android:layout_marginBottom="7dp"
                           android:background="@drawable/golden_btn_mic_circle"
                           android:contentDescription="Voice Search"
                           android:padding="7dp"
@@ -1174,7 +1144,7 @@ jobs:
                           android:layout_width="42dp"
                           android:layout_height="42dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginBottom="6dp"
+                          android:layout_marginBottom="7dp"
                           android:background="@drawable/golden_btn_play_double_ring"
                           android:contentDescription="Play or Pause"
                           android:padding="10dp"
@@ -1269,7 +1239,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), r"""
+          write(os.path.join(base, "res/layout/overlay_color_gradient_picker.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/color_picker_backdrop"
@@ -1388,7 +1358,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(base, "res/layout/notif_vfy_player.xml"), r"""
+          write(os.path.join(base, "res/layout/notif_vfy_player.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1526,7 +1496,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), r"""
+          write(os.path.join(base, "res/layout/notif_vfy_player_big.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1661,7 +1631,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/item_queue_song.xml"), r"""
+          write(os.path.join(base, "res/layout/item_queue_song.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1726,7 +1696,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/item_custom_popup_row.xml"), r"""
+          write(os.path.join(base, "res/layout/item_custom_popup_row.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <TextView xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/tv_popup_row"
@@ -1745,7 +1715,7 @@ jobs:
               android:textSize="12sp" />
           """)
 
-          write(os.path.join(base, "res/layout/dialog_vfy_custom.xml"), r"""
+          write(os.path.join(base, "res/layout/dialog_vfy_custom.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
@@ -1836,7 +1806,7 @@ jobs:
           </LinearLayout>
           """)
 
-          write(os.path.join(base, "res/layout/activity_song_queue.xml"), r"""
+          write(os.path.join(base, "res/layout/activity_song_queue.xml"), """
           <?xml version="1.0" encoding="utf-8"?>
           <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/queue_outside_backdrop"
@@ -1966,7 +1936,7 @@ jobs:
           </FrameLayout>
           """)
 
-          write(os.path.join(pkg_dir, "PlaylistStorage.java"), r"""
+          write(os.path.join(pkg_dir, "PlaylistStorage.java"), """
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2201,7 +2171,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "VidofyWebBridge.java"), r"""
+          write(os.path.join(pkg_dir, "VidofyWebBridge.java"), """
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2271,7 +2241,7 @@ jobs:
                   WebView wv = webViewRef.get();
                   if (wv == null) return;
                   String safeCmd = (cmd == null ? "" : cmd).replaceAll("[^A-Z_]", "");
-                  String js = String.join("\n",
+                  String js = String.join("\\n",
                           "(function(){",
                           "var c='" + safeCmd + "';",
                           "var mediaList=document.querySelectorAll('audio,video');",
@@ -2280,8 +2250,6 @@ jobs:
                           "if(!el&&mediaList.length>0){el=mediaList[0];}",
                           "if(el){",
                           "  if(c==='TOGGLE'){if(el.paused){el.play().catch(function(){});}else{el.pause();}}",
-                          "  else if(c==='PAUSE'){el.pause();}",
-                          "  else if(c==='PLAY'){el.play().catch(function(){});}",
                           "  else if(c==='SEEK_BACK'){el.currentTime=Math.max(0,(el.currentTime||0)-10);}",
                           "  else if(c==='SEEK_FWD'){var d=isFinite(el.duration)?el.duration:1e9;el.currentTime=Math.min(d,(el.currentTime||0)+10);}",
                           "  else if(c==='NEXT'){el.currentTime=Math.min((el.duration||el.currentTime+15),el.currentTime+15);}",
@@ -2299,7 +2267,7 @@ jobs:
               }
 
               public static String buildHookScript() {
-                  return String.join("\n",
+                  return String.join("\\n",
                           "(function(){",
                           "if(window.__vfyBridgeInstalled)return;",
                           "window.__vfyBridgeInstalled=true;",
@@ -2356,7 +2324,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "EdgeOverlayPermissionActivity.java"), r"""
+          write(os.path.join(pkg_dir, "EdgeOverlayPermissionActivity.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Activity;
@@ -2404,7 +2372,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), r"""
+          write(os.path.join(pkg_dir, "ColorGradientPickerView.java"), """
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2522,7 +2490,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "HueSpectrumBarView.java"), r"""
+          write(os.path.join(pkg_dir, "HueSpectrumBarView.java"), """
           package com.vidofy.widgetplay;
 
           import android.content.Context;
@@ -2605,287 +2573,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "HeyShreeWakeService.java"), r"""
-          package com.vidofy.widgetplay;
-
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.app.Service;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.pm.ServiceInfo;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.IBinder;
-          import android.os.Looper;
-          import android.speech.RecognitionListener;
-          import android.speech.RecognizerIntent;
-          import android.speech.SpeechRecognizer;
-          import androidx.core.app.NotificationCompat;
-          import java.util.ArrayList;
-          import java.util.Locale;
-
-          public class HeyShreeWakeService extends Service {
-
-              public static final String ACTION_START_WAKE = "com.vidofy.widgetplay.START_WAKE_MODE";
-              public static final String ACTION_STOP_WAKE = "com.vidofy.widgetplay.STOP_WAKE_MODE";
-
-              private static final String WAKE_CHANNEL_ID = "vidofy_wake_ai_ch_v1";
-              private static final int WAKE_NOTIF_ID = 889;
-
-              private static volatile boolean wakeEnabled = false;
-
-              private final Handler handler = new Handler(Looper.getMainLooper());
-              private SpeechRecognizer recognizer;
-              private boolean listening = false;
-              private long lastTriggerAt = 0L;
-
-              public static boolean isWakeEnabled() {
-                  return wakeEnabled;
-              }
-
-              public static void toggleWakeMode(Context ctx) {
-                  if (ctx == null) return;
-                  if (wakeEnabled) {
-                      stopWake(ctx);
-                  } else {
-                      startWake(ctx);
-                  }
-              }
-
-              public static void startWake(Context ctx) {
-                  if (ctx == null) return;
-                  wakeEnabled = true;
-                  ProSongWidgetProvider.refreshAll(ctx);
-                  Intent i = new Intent(ctx.getApplicationContext(), HeyShreeWakeService.class);
-                  i.setAction(ACTION_START_WAKE);
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          ctx.getApplicationContext().startForegroundService(i);
-                      } else {
-                          ctx.getApplicationContext().startService(i);
-                      }
-                  } catch (Exception ignored) {
-                  }
-              }
-
-              public static void stopWake(Context ctx) {
-                  if (ctx == null) return;
-                  wakeEnabled = false;
-                  ProSongWidgetProvider.refreshAll(ctx);
-                  Intent i = new Intent(ctx.getApplicationContext(), HeyShreeWakeService.class);
-                  i.setAction(ACTION_STOP_WAKE);
-                  try {
-                      ctx.getApplicationContext().startService(i);
-                  } catch (Exception ignored) {
-                  }
-              }
-
-              private final Runnable restartLoopRunnable = new Runnable() {
-                  @Override
-                  public void run() {
-                      if (!wakeEnabled) return;
-                      startWakeListening();
-                      handler.postDelayed(this, 4500L);
-                  }
-              };
-
-              @Override
-              public void onCreate() {
-                  super.onCreate();
-                  createWakeChannel();
-              }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  String action = (intent != null && intent.getAction() != null)
-                          ? intent.getAction() : ACTION_START_WAKE;
-
-                  if (ACTION_STOP_WAKE.equals(action)) {
-                      wakeEnabled = false;
-                      handler.removeCallbacks(restartLoopRunnable);
-                      stopWakeListening();
-                      try {
-                          stopForeground(true);
-                      } catch (Exception ignored) {
-                      }
-                      ProSongWidgetProvider.refreshAll(this);
-                      stopSelf();
-                      return START_NOT_STICKY;
-                  }
-
-                  wakeEnabled = true;
-                  promoteToForeground();
-                  ProSongWidgetProvider.refreshAll(this);
-                  handler.removeCallbacks(restartLoopRunnable);
-                  handler.post(restartLoopRunnable);
-                  return START_STICKY;
-              }
-
-              private void promoteToForeground() {
-                  Notification notif = new NotificationCompat.Builder(this, WAKE_CHANNEL_ID)
-                          .setSmallIcon(R.drawable.vidofy_app_logo)
-                          .setContentTitle("Vidofy Voice AI (Wake ON)")
-                          .setContentText("Say \"Babu\" or \"Vivek\" + command")
-                          .setPriority(NotificationCompat.PRIORITY_LOW)
-                          .setOngoing(true)
-                          .build();
-
-                  try {
-                      if (Build.VERSION.SDK_INT >= 34) {
-                          startForeground(WAKE_NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
-                      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          startForeground(WAKE_NOTIF_ID, notif);
-                      }
-                  } catch (Exception ignored) {
-                  }
-              }
-
-              private void createWakeChannel() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                              WAKE_CHANNEL_ID, "Vidofy Wake Word", NotificationManager.IMPORTANCE_LOW);
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
-                  }
-              }
-
-              private void startWakeListening() {
-                  if (!wakeEnabled || listening) return;
-                  if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
-
-                  stopWakeListening();
-                  recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-                  recognizer.setRecognitionListener(new RecognitionListener() {
-                      @Override
-                      public void onReadyForSpeech(Bundle params) {
-                          listening = true;
-                      }
-
-                      @Override
-                      public void onBeginningOfSpeech() {}
-
-                      @Override
-                      public void onRmsChanged(float rmsdB) {}
-
-                      @Override
-                      public void onBufferReceived(byte[] buffer) {}
-
-                      @Override
-                      public void onEndOfSpeech() {
-                          listening = false;
-                      }
-
-                      @Override
-                      public void onError(int error) {
-                          listening = false;
-                          scheduleNextListen(900L);
-                      }
-
-                      @Override
-                      public void onResults(Bundle results) {
-                          listening = false;
-                          handleHeardPhrases(results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
-                          scheduleNextListen(350L);
-                      }
-
-                      @Override
-                      public void onPartialResults(Bundle partialResults) {
-                          handleHeardPhrases(partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
-                      }
-
-                      @Override
-                      public void onEvent(int eventType, Bundle params) {}
-                  });
-
-                  Intent ri = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                  ri.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                  ri.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-                  ri.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-                  ri.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
-
-                  try {
-                      recognizer.startListening(ri);
-                      listening = true;
-                  } catch (Exception e) {
-                      listening = false;
-                      scheduleNextListen(1200L);
-                  }
-              }
-
-              private void handleHeardPhrases(ArrayList<String> matches) {
-                  if (matches == null || matches.isEmpty()) return;
-                  long now = System.currentTimeMillis();
-                  if (now - lastTriggerAt < 1800L) return;
-
-                  for (String raw : matches) {
-                      if (raw == null) continue;
-                      String low = raw.toLowerCase(Locale.ROOT).trim();
-                      boolean hasBabu = low.matches(".*\\b(babu|bapu)\\b.*") || low.startsWith("babu ");
-                      boolean hasVivek = low.matches(".*\\b(vivek|bibek|wiwek)\\b.*") || low.startsWith("vivek ");
-                      boolean hasHeyShree = low.contains("hey shree") || low.contains("hi shree") || low.contains("he shree");
-
-                      if (hasBabu || hasVivek || hasHeyShree) {
-                          lastTriggerAt = now;
-                          stopWakeListening();
-                          String afterWake = low
-                                  .replaceAll(".*?\\b(babu|bapu|vivek|bibek|wiwek)\\b", "")
-                                  .replaceAll(".*?(hey|hi|he)\\s+shree", "")
-                                  .trim();
-
-                          Intent micIntent = new Intent(this, MicTriggerActivity.class);
-                          micIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-                          if (!afterWake.isEmpty()) {
-                              micIntent.putExtra("direct_command", afterWake);
-                          }
-                          try {
-                              startActivity(micIntent);
-                          } catch (Exception ignored) {
-                          }
-                          break;
-                      }
-                  }
-              }
-
-              private void scheduleNextListen(long delayMs) {
-                  handler.removeCallbacks(restartLoopRunnable);
-                  if (wakeEnabled) {
-                      handler.postDelayed(restartLoopRunnable, delayMs);
-                  }
-              }
-
-              private void stopWakeListening() {
-                  listening = false;
-                  if (recognizer != null) {
-                      try {
-                          recognizer.stopListening();
-                          recognizer.cancel();
-                          recognizer.destroy();
-                      } catch (Exception ignored) {
-                      }
-                      recognizer = null;
-                  }
-              }
-
-              @Override
-              public void onDestroy() {
-                  wakeEnabled = false;
-                  handler.removeCallbacks(restartLoopRunnable);
-                  stopWakeListening();
-                  ProSongWidgetProvider.refreshAll(this);
-                  super.onDestroy();
-              }
-
-              @Override
-              public IBinder onBind(Intent intent) {
-                  return null;
-              }
-          }
-          """)
-
-          write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), r"""
+          write(os.path.join(pkg_dir, "EdgeStickyOverlayService.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Service;
@@ -3285,12 +2973,10 @@ jobs:
                   if (overlayView == null) return;
                   boolean playing = ProSongWidgetProvider.isPlayingState();
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
-                  boolean wakeOn = HeyShreeWakeService.isWakeEnabled();
                   int count = ProSongWidgetProvider.getQueueCountState();
 
                   ImageView eyeIv = overlayView.findViewById(R.id.iv_e_eye);
                   TextView countTv = overlayView.findViewById(R.id.tv_e_count);
-                  Button wakeBtn = overlayView.findViewById(R.id.btn_e_wake_toggle);
                   ImageButton micBtn = overlayView.findViewById(R.id.btn_e_mic);
                   ImageButton playBtn = overlayView.findViewById(R.id.btn_e_play_pause);
                   ImageButton nextBtn = overlayView.findViewById(R.id.btn_e_next);
@@ -3311,17 +2997,6 @@ jobs:
                   }
                   if (countTv != null) {
                       countTv.setText(String.valueOf(count));
-                  }
-                  if (wakeBtn != null) {
-                      wakeBtn.setText(wakeOn ? "ON" : "OFF");
-                      wakeBtn.setTextColor(wakeOn ? Color.parseColor("#34D399") : Color.parseColor("#9CA3AF"));
-                      GradientDrawable wBg = new GradientDrawable();
-                      wBg.setShape(GradientDrawable.RECTANGLE);
-                      wBg.setCornerRadius(dp(8f));
-                      wBg.setColor(wakeOn ? 0xFF064E3B : 0xFF0D0D10);
-                      wBg.setStroke(dp(1.2f), wakeOn ? 0xFF34D399 : accentColor);
-                      wakeBtn.setBackground(wBg);
-                      wakeBtn.setOnClickListener(v -> sendServiceAction(ProSongWidgetProvider.ACTION_TOGGLE_WAKE));
                   }
                   if (micBtn != null) {
                       if (micGreen) {
@@ -3600,7 +3275,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "SongQueueActivity.java"), r"""
+          write(os.path.join(pkg_dir, "SongQueueActivity.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Activity;
@@ -4140,7 +3815,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "MicTriggerActivity.java"), r"""
+          write(os.path.join(pkg_dir, "MicTriggerActivity.java"), """
           package com.vidofy.widgetplay;
 
           import android.Manifest;
@@ -4160,19 +3835,11 @@ jobs:
               private static final int REQ_MIC = 901;
               private static final int REQ_NOTIF = 902;
               private SpeechRecognizer sr;
-              private String pendingDirectCommand = "";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   ProSongWidgetProvider.pushMicGreen(this, true);
-
-                  if (getIntent() != null) {
-                      String dc = getIntent().getStringExtra("direct_command");
-                      if (dc != null && !dc.trim().isEmpty()) {
-                          pendingDirectCommand = dc.trim();
-                      }
-                  }
 
                   if (Build.VERSION.SDK_INT >= 33 &&
                           checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -4188,13 +3855,7 @@ jobs:
                           checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                       requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
                   } else {
-                      if (!pendingDirectCommand.isEmpty()) {
-                          sendVoiceCommandToService(pendingDirectCommand);
-                          ProSongWidgetProvider.pushMicGreen(this, false);
-                          finish();
-                      } else {
-                          beginListening();
-                      }
+                      beginListening();
                   }
               }
 
@@ -4205,32 +3866,11 @@ jobs:
                       checkMicAndStart();
                   } else if (requestCode == REQ_MIC) {
                       if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                          if (!pendingDirectCommand.isEmpty()) {
-                              sendVoiceCommandToService(pendingDirectCommand);
-                              ProSongWidgetProvider.pushMicGreen(this, false);
-                              finish();
-                          } else {
-                              beginListening();
-                          }
+                          beginListening();
                       } else {
                           ProSongWidgetProvider.pushMicGreen(this, false);
                           finish();
                       }
-                  }
-              }
-
-              private void sendVoiceCommandToService(String spokenText) {
-                  if (spokenText == null || spokenText.trim().isEmpty()) return;
-                  Intent svc = new Intent(this, ProSongService.class);
-                  svc.setAction(ProSongService.ACTION_VOICE_COMMAND);
-                  svc.putExtra("command", spokenText.trim());
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          startForegroundService(svc);
-                      } else {
-                          startService(svc);
-                      }
-                  } catch (Exception ignored) {
                   }
               }
 
@@ -4274,7 +3914,17 @@ jobs:
                           if (list != null && !list.isEmpty()) {
                               String query = list.get(0).trim();
                               if (!query.isEmpty()) {
-                                  sendVoiceCommandToService(query);
+                                  Intent svc = new Intent(MicTriggerActivity.this, ProSongService.class);
+                                  svc.setAction(ProSongService.ACTION_SEARCH_QUERY);
+                                  svc.putExtra("query", query);
+                                  try {
+                                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                          MicTriggerActivity.this.startForegroundService(svc);
+                                      } else {
+                                          MicTriggerActivity.this.startService(svc);
+                                      }
+                                  } catch (Exception ignored) {
+                                  }
                               }
                           }
                           cleanupAndFinish();
@@ -4319,7 +3969,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), r"""
+          write(os.path.join(pkg_dir, "ProSongWidgetProvider.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4328,7 +3978,6 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
@@ -4340,7 +3989,6 @@ jobs:
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
               public static final String ACTION_RANDOM_NEXT = "com.vidofy.widgetplay.CMD_RANDOM_NEXT";
               public static final String ACTION_OPEN_LIST = "com.vidofy.widgetplay.CMD_OPEN_LIST";
-              public static final String ACTION_TOGGLE_WAKE = "com.vidofy.widgetplay.CMD_TOGGLE_WAKE";
 
               private static boolean playing = false;
               private static boolean micGreen = false;
@@ -4367,10 +4015,7 @@ jobs:
                   if (intent == null || intent.getAction() == null) return;
                   String act = intent.getAction();
 
-                  if (ACTION_TOGGLE_WAKE.equals(act)) {
-                      HeyShreeWakeService.toggleWakeMode(ctx);
-                      refreshAll(ctx);
-                  } else if (ACTION_MIC.equals(act)) {
+                  if (ACTION_MIC.equals(act)) {
                       micGreen = true;
                       refreshAll(ctx);
 
@@ -4476,16 +4121,6 @@ jobs:
                   );
                   v.setTextViewText(R.id.tv_song_count, String.valueOf(queueCount));
 
-                  boolean wakeOn = HeyShreeWakeService.isWakeEnabled();
-                  v.setTextViewText(R.id.btn_wake_toggle, wakeOn ? "ON" : "OFF");
-                  v.setTextColor(R.id.btn_wake_toggle,
-                          wakeOn ? Color.parseColor("#34D399") : Color.parseColor("#9CA3AF"));
-                  v.setInt(
-                          R.id.btn_wake_toggle,
-                          "setBackgroundResource",
-                          wakeOn ? R.drawable.sq_mic_green : R.drawable.sq_step_dark
-                  );
-
                   v.setInt(
                           R.id.btn_mic,
                           "setBackgroundResource",
@@ -4497,10 +4132,6 @@ jobs:
                   );
 
                   int flags = pendingFlags();
-                  v.setOnClickPendingIntent(
-                          R.id.btn_wake_toggle,
-                          PendingIntent.getBroadcast(ctx, id * 50 + 7, makeBroadcast(ctx, ACTION_TOGGLE_WAKE), flags)
-                  );
                   v.setOnClickPendingIntent(
                           R.id.btn_mic,
                           PendingIntent.getBroadcast(ctx, id * 50 + 1, makeBroadcast(ctx, ACTION_MIC), flags)
@@ -4547,7 +4178,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "RoundSongWidgetProvider.java"), r"""
+          write(os.path.join(pkg_dir, "RoundSongWidgetProvider.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4626,7 +4257,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "EdgeVerticalWidgetProvider.java"), r"""
+          write(os.path.join(pkg_dir, "EdgeVerticalWidgetProvider.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.PendingIntent;
@@ -4634,7 +4265,6 @@ jobs:
           import android.appwidget.AppWidgetProvider;
           import android.content.Context;
           import android.content.Intent;
-          import android.graphics.Color;
           import android.os.Build;
           import android.provider.Settings;
           import android.widget.RemoteViews;
@@ -4663,18 +4293,9 @@ jobs:
 
                   boolean playing = ProSongWidgetProvider.isPlayingState();
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
-                  boolean wakeOn = HeyShreeWakeService.isWakeEnabled();
                   int count = ProSongWidgetProvider.getQueueCountState();
 
                   v.setTextViewText(R.id.tv_e_count, String.valueOf(count));
-                  v.setTextViewText(R.id.btn_e_wake_toggle, wakeOn ? "ON" : "OFF");
-                  v.setTextColor(R.id.btn_e_wake_toggle,
-                          wakeOn ? Color.parseColor("#34D399") : Color.parseColor("#9CA3AF"));
-                  v.setInt(
-                          R.id.btn_e_wake_toggle,
-                          "setBackgroundResource",
-                          wakeOn ? R.drawable.golden_btn_mic_active : R.drawable.golden_btn_small_circle
-                  );
 
                   v.setInt(
                           R.id.btn_e_mic,
@@ -4687,11 +4308,6 @@ jobs:
                   );
 
                   int flags = ProSongWidgetProvider.pendingFlags();
-                  v.setOnClickPendingIntent(
-                          R.id.btn_e_wake_toggle,
-                          PendingIntent.getBroadcast(ctx, id * 90 + 27,
-                                  ProSongWidgetProvider.makeBroadcast(ctx, ProSongWidgetProvider.ACTION_TOGGLE_WAKE), flags)
-                  );
                   v.setOnClickPendingIntent(
                           R.id.btn_e_mic,
                           PendingIntent.getBroadcast(ctx, id * 90 + 21,
@@ -4728,7 +4344,7 @@ jobs:
           }
           """)
 
-          write(os.path.join(pkg_dir, "ProSongService.java"), r"""
+          write(os.path.join(pkg_dir, "ProSongService.java"), """
           package com.vidofy.widgetplay;
 
           import android.app.Notification;
@@ -4778,7 +4394,6 @@ jobs:
           public class ProSongService extends Service {
 
               public static final String ACTION_SEARCH_QUERY = "com.vidofy.widgetplay.SEARCH_QUERY";
-              public static final String ACTION_VOICE_COMMAND = "com.vidofy.widgetplay.VOICE_COMMAND";
               public static final String ACTION_PLAY_QUEUE_AT = "com.vidofy.widgetplay.PLAY_QUEUE_AT";
               public static final String ACTION_PLAY_JSON = "com.vidofy.widgetplay.PLAY_JSON";
               public static final String ACTION_PLAY_PLAYLIST = "com.vidofy.widgetplay.PLAY_PLAYLIST";
@@ -5214,7 +4829,7 @@ jobs:
                               .setContentText(SHARED_ARTIST_NAME)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
                               .setVisibility(Notification.VISIBILITY_PUBLIC)
-                              .setCategory(Notification.CATEGORY_TRANSPORT)
+                              .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                               .setOnlyAlertOnce(true)
                               .setOngoing(true)
                               .setCustomContentView(compactView)
@@ -5355,109 +4970,12 @@ jobs:
                   }
               }
 
-              private void pausePlaybackNow() {
-                  if (webSourceActive) {
-                      VidofyWebBridge.sendCommandToWeb("PAUSE");
-                      isPlaying = false;
-                      releaseWake();
-                      stopMediaLoop();
-                      return;
-                  }
-                  try {
-                      if (mp != null && mp.isPlaying()) mp.pause();
-                  } catch (Exception ignored) {
-                  }
-                  isPlaying = false;
-                  releaseWake();
-                  stopMediaLoop();
-              }
-
-              private void startPlaybackNow() {
-                  if (webSourceActive) {
-                      VidofyWebBridge.sendCommandToWeb("PLAY");
-                      isPlaying = true;
-                      acquireWake();
-                      startMediaLoop();
-                      return;
-                  }
-                  if (isPrepared && getActiveCount() > 0) {
-                      try {
-                          acquireWake();
-                          mp.start();
-                          isPlaying = true;
-                          startMediaLoop();
-                          pushNotification();
-                          return;
-                      } catch (Exception ignored) {
-                      }
-                  }
-                  if (!isPlaying) {
-                      togglePlayPause();
-                  }
-              }
-
-              private void dispatchVoiceCommand(String spokenRaw) {
-                  if (spokenRaw == null) return;
-                  String cmd = spokenRaw.toLowerCase(Locale.ROOT).trim();
-                  if (cmd.isEmpty()) return;
-
-                  if (cmd.equals("next") || cmd.equals("skip")
-                          || cmd.contains("next song") || cmd.contains("skip song")
-                          || cmd.contains("agla gana") || cmd.contains("agla song")
-                          || cmd.contains("aage") || cmd.contains("aage badhao")) {
-                      playSequentialNextTrack();
-                      return;
-                  }
-
-                  if (cmd.equals("previous") || cmd.equals("prev") || cmd.equals("back")
-                          || cmd.contains("pichla gana") || cmd.contains("pichla song")
-                          || cmd.contains("pichhe") || cmd.contains("peeche") || cmd.contains("piche")) {
-                      playPrevTrack();
-                      return;
-                  }
-
-                  if (cmd.equals("stop") || cmd.equals("pause") || cmd.equals("band")
-                          || cmd.contains("band karo") || cmd.contains("ruko")
-                          || cmd.contains("ruk ja") || cmd.contains("stop song")) {
-                      pausePlaybackNow();
-                      return;
-                  }
-
-                  if (cmd.equals("play") || cmd.equals("resume") || cmd.equals("chalu")
-                          || cmd.contains("chalu karo") || cmd.contains("chalao")
-                          || cmd.contains("bajao") || cmd.contains("baja do") || cmd.contains("sunao")) {
-                      startPlaybackNow();
-                      return;
-                  }
-
-                  if (cmd.contains("random") || cmd.contains("shuffle") || cmd.contains("kuch bhi")) {
-                      webSourceActive = false;
-                      playRandomNextTrack();
-                      return;
-                  }
-
-                  String cleanedQuery = cmd
-                          .replaceAll("\\b(babu|bapu|vivek|bibek|wiwek|hey|hi|he|shree|please|baja do|bajao|play|sunao|chalao|chalu karo|song|songs|gana|gaana)\\b", " ")
-                          .replaceAll("\\s+", " ")
-                          .trim();
-
-                  webSourceActive = false;
-                  playlistModeActive = false;
-                  buildRelatedOriginalQueue(cleanedQuery.isEmpty() ? cmd : cleanedQuery);
-              }
-
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   pushNotification();
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      if (ProSongWidgetProvider.ACTION_TOGGLE_WAKE.equals(act)) {
-                          HeyShreeWakeService.toggleWakeMode(this);
-                          ProSongWidgetProvider.refreshAll(this);
-                      } else if (ACTION_VOICE_COMMAND.equals(act)) {
-                          String voiceCmd = intent.getStringExtra("command");
-                          dispatchVoiceCommand(voiceCmd);
-                      } else if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
+                      if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
                           handleWebMediaSync(intent);
                       } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           webSourceActive = false;
@@ -6023,66 +5541,60 @@ jobs:
                       extraSeeds.add(cleanSeed + " song");
                       for (String singer : bhaktiSingers) {
                           extraSeeds.add(singer + " bhakti song");
-                          extraSeeds.add(singer + " " + cleanSeed);
+                          extraSeeds.add(singer + " " + cleanSeed + " " + (curYear - 1));
                       }
                   } else if (matchedBhoj != null) {
-                      extraSeeds.add(matchedBhoj + " " + curYear);
+                      extraSeeds.add(matchedBhoj + " hit song " + curYear);
+                      extraSeeds.add(matchedBhoj + " bhojpuri song");
                       extraSeeds.add(matchedBhoj + " " + (curYear - 1));
                       extraSeeds.add(matchedBhoj + " " + (curYear - 2));
-                      extraSeeds.add(matchedBhoj + " bhojpuri song");
-                      extraSeeds.add(matchedBhoj + " hit song");
-                      for (String s : FAMOUS_BHOJPURI_SINGERS) {
-                          if (!s.equals(matchedBhoj)) {
-                              extraSeeds.add(s + " " + curYear + " bhojpuri");
-                          }
-                      }
+                      extraSeeds.add(matchedBhoj + " " + (curYear - 3));
                   } else if (matchedHindi != null) {
-                      extraSeeds.add(matchedHindi + " " + curYear);
+                      extraSeeds.add(matchedHindi + " hit song " + curYear);
+                      extraSeeds.add(matchedHindi + " song");
                       extraSeeds.add(matchedHindi + " " + (curYear - 1));
                       extraSeeds.add(matchedHindi + " " + (curYear - 2));
-                      extraSeeds.add(matchedHindi + " hindi song");
-                      extraSeeds.add(matchedHindi + " hit song");
-                      for (String s : FAMOUS_HINDI_SINGERS) {
-                          if (!s.equals(matchedHindi)) {
-                              extraSeeds.add(s + " " + curYear + " hindi");
-                          }
-                      }
+                      extraSeeds.add(matchedHindi + " " + (curYear - 3));
                   } else {
+                      extraSeeds.add(cleanSeed + " top song");
+                      extraSeeds.add(cleanSeed + " hit song");
                       extraSeeds.add(cleanSeed + " " + (curYear - 1));
                       extraSeeds.add(cleanSeed + " " + (curYear - 2));
-                      extraSeeds.add(cleanSeed + " new song");
-                      extraSeeds.add(cleanSeed + " popular song");
-                      extraSeeds.add(cleanSeed + " top song");
+                      extraSeeds.add(cleanSeed + " " + (curYear - 3));
+                      extraSeeds.add(cleanSeed + " " + (curYear - 4));
                   }
 
-                  for (String s : extraSeeds) {
+                  for (int i = 0; i < extraSeeds.size(); i++) {
                       if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                      fetchOriginalBatch(s, 1, 95.0, cleanSeed);
-                      synchronized (ProSongService.class) {
-                          Collections.sort(SHARED_QUEUE);
-                          while (SHARED_QUEUE.size() > MAX_SONGS) {
-                              SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
-                          }
+                      String s = extraSeeds.get(i);
+                      double w = 115.0 - (i * 3.5);
+                      fetchOriginalBatch(s, 1, w, cleanSeed);
+                      if (SHARED_QUEUE.size() < MAX_SONGS && i < 12) {
+                          fetchOriginalBatch(s, 2, w - 8.0, cleanSeed);
                       }
-                      mainHandler.post(() -> {
-                          if (token == searchToken) {
-                              ProSongWidgetProvider.pushState(
-                                      ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      if (token == searchToken) {
+                          synchronized (ProSongService.class) {
+                              Collections.sort(SHARED_QUEUE);
+                              while (SHARED_QUEUE.size() > MAX_SONGS) {
+                                  SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                              }
                           }
-                      });
+                          ProSongWidgetProvider.pushState(
+                                  ProSongService.this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
+                      }
                   }
               }
 
-              private void fetchOriginalBatch(String q, int page, double seedWeight, String rawQuery) {
-                  if (SHARED_QUEUE.size() >= MAX_SONGS) return;
-                  HttpURLConnection conn = null;
+              private void fetchOriginalBatch(String query, int page, double seedWeight, String filterQuery) {
                   try {
-                      String encoded = URLEncoder.encode(q, "UTF-8");
-                      URL url = new URL(SVN_SEARCH_API + encoded + "&page=" + page + "&limit=40");
-                      conn = (HttpURLConnection) url.openConnection();
+                      String encoded = URLEncoder.encode(query, "UTF-8");
+                      String sep = SVN_SEARCH_API.contains("?") ? "&" : "?";
+                      String endpoint = SVN_SEARCH_API + encoded + sep + "page=" + Math.max(1, page) + "&limit=40";
+                      URL url = new URL(endpoint);
+                      HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                      conn.setConnectTimeout(7000);
+                      conn.setReadTimeout(7000);
                       conn.setRequestMethod("GET");
-                      conn.setConnectTimeout(12000);
-                      conn.setReadTimeout(12000);
 
                       if (conn.getResponseCode() == 200) {
                           BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
@@ -6092,130 +5604,138 @@ jobs:
                           br.close();
 
                           JSONObject root = new JSONObject(sb.toString());
-                          JSONObject dataObj = root.optJSONObject("data");
-                          JSONArray results = (dataObj != null)
-                                  ? dataObj.optJSONArray("results")
-                                  : root.optJSONArray("results");
+                          JSONArray results = null;
+                          if (root.has("data") && root.optJSONObject("data") != null) {
+                              results = root.optJSONObject("data").optJSONArray("results");
+                          }
+                          if (results == null) {
+                              results = root.optJSONArray("results");
+                          }
 
                           if (results != null) {
                               for (int i = 0; i < results.length(); i++) {
-                                  if (SHARED_QUEUE.size() >= MAX_SONGS) break;
                                   JSONObject item = results.optJSONObject(i);
                                   if (item == null) continue;
 
                                   String title = cleanHtml(item.optString("name", item.optString("title", "")));
                                   String artist = cleanHtml(item.optString("primaryArtists",
-                                          item.optString("subtitle", item.optString("singers", ""))));
-                                  String lang = item.optString("language", "");
-                                  String album = "";
+                                          item.optString("artist", "")));
+                                  String lang = cleanHtml(item.optString("language", ""));
+                                  String albumName = "";
                                   if (item.optJSONObject("album") != null) {
-                                      album = item.optJSONObject("album").optString("name", "");
+                                      albumName = cleanHtml(item.optJSONObject("album").optString("name", ""));
+                                  }
+                                  if (title.isEmpty()) continue;
+
+                                  if (hasBlockedTerm(title, artist, lang + " " + albumName, filterQuery)) {
+                                      continue;
                                   }
 
-                                  if (title.isEmpty()) continue;
-                                  if (hasBlockedTerm(title, artist, lang + " " + album, rawQuery)) continue;
-                                  if (!isAllowedTrackForQuery(rawQuery, title, artist, lang, album)) continue;
+                                  if (!isAllowedTrackForQuery(filterQuery, title, artist, lang, albumName)) {
+                                      continue;
+                                  }
 
-                                  String audioUrl = pickBestAudioUrl(item.optJSONArray("downloadUrl"));
+                                  String audioUrl = "";
+                                  JSONArray dl = item.optJSONArray("downloadUrl");
+                                  if (dl != null && dl.length() > 0) {
+                                      JSONObject last = dl.optJSONObject(dl.length() - 1);
+                                      if (last != null) {
+                                          audioUrl = last.optString("link", last.optString("url", "")).trim();
+                                      }
+                                  }
+                                  if (audioUrl.isEmpty()) {
+                                      audioUrl = item.optString("url", item.optString("audio", "")).trim();
+                                  }
                                   if (audioUrl.isEmpty()) continue;
 
-                                  String id = item.optString("id", title);
-                                  String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
-                                  String uniqueKey = normTitle + "|" + audioUrl;
-                                  if (seenKeys.contains(uniqueKey)) continue;
-                                  seenKeys.add(uniqueKey);
-
-                                  int yr = extractYear(item);
-                                  long plays = extractPlays(item, i);
-                                  double score = computeRankScore(title, artist, i, seedWeight, yr, plays);
                                   String posterUrl = extractPosterUrl(item);
-                                  String jsonPayload = buildTrackJsonPayload(
-                                          item, id, title, artist, audioUrl, posterUrl, yr, plays);
+                                  int year = extractYear(item);
+                                  long plays = extractPlays(item, i);
+                                  double score = computeRankScore(title, artist, i, seedWeight, year, plays);
 
-                                  synchronized (ProSongService.class) {
-                                      SHARED_QUEUE.add(new Track(
-                                              id, title, artist, audioUrl, posterUrl, yr, plays, score, jsonPayload));
+                                  String id = item.optString("id", audioUrl);
+                                  String payload = buildTrackJsonPayload(
+                                          item, id, title, artist, audioUrl, posterUrl, year, plays);
+
+                                  String normTitle = title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+                                  String key = !normTitle.isEmpty() ? normTitle : audioUrl;
+
+                                  if (!seenKeys.contains(audioUrl) && !seenKeys.contains(key)) {
+                                      seenKeys.add(audioUrl);
+                                      seenKeys.add(key);
+                                      synchronized (ProSongService.class) {
+                                          SHARED_QUEUE.add(new Track(
+                                                  id, title, artist, audioUrl, posterUrl,
+                                                  year, plays, score, payload));
+                                      }
                                   }
                               }
                           }
                       }
+                      conn.disconnect();
                   } catch (Exception ignored) {
-                  } finally {
-                      if (conn != null) conn.disconnect();
                   }
-              }
-
-              private String pickBestAudioUrl(JSONArray arr) {
-                  if (arr == null || arr.length() == 0) return "";
-                  String best = "";
-                  for (int i = arr.length() - 1; i >= 0; i--) {
-                      Object raw = arr.opt(i);
-                      String u = "";
-                      if (raw instanceof JSONObject) {
-                          JSONObject o = (JSONObject) raw;
-                          u = o.optString("link", o.optString("url", ""));
-                      } else if (raw != null) {
-                          u = String.valueOf(raw);
-                      }
-                      if (u != null && u.startsWith("http")) {
-                          best = u;
-                          if (u.contains("320")) return u;
-                      }
-                  }
-                  return best;
               }
 
               private void playTrackAt(Track track) {
                   if (track == null || track.url == null || track.url.isEmpty()) return;
                   webSourceActive = false;
-                  isPrepared = false;
                   SHARED_SONG_NAME = track.title;
-                  SHARED_ARTIST_NAME = track.artist.isEmpty()
-                          ? ("Vidofy • Dev " + DEV_NAME)
-                          : (track.artist + " • Dev " + DEV_NAME);
+                  SHARED_ARTIST_NAME = (track.artist != null && !track.artist.trim().isEmpty())
+                          ? (track.artist.trim() + " • Dev " + DEV_NAME)
+                          : ("Vidofy • Dev " + DEV_NAME);
                   PlaylistStorage.recordRecentSong(this, track.toJsonObject());
-                  pushNotification();
+
+                  ProSongWidgetProvider.pushState(
+                          this, isPlaying, false, getActiveCount(), borderFrame);
                   fetchPosterAndUpdateNotif(track.posterUrl);
 
-                  try {
-                      acquireWake();
-                      mp.reset();
-                      mp.setDataSource(track.url);
-                      mp.setOnPreparedListener(p -> {
-                          isPrepared = true;
-                          p.start();
-                          isPlaying = true;
-                          startMediaLoop();
-                          pushNotification();
-                      });
-                      mp.setOnErrorListener((p, what, extra) -> {
+                  mainHandler.post(() -> {
+                      try {
                           isPrepared = false;
+                          acquireWake();
+                          mp.reset();
+                          mp.setDataSource(track.url);
+                          mp.setOnPreparedListener(player -> {
+                              isPrepared = true;
+                              player.start();
+                              isPlaying = true;
+                              startMediaLoop();
+                              ProSongWidgetProvider.pushState(
+                                      ProSongService.this, true, false, getActiveCount(), borderFrame);
+                              fetchPosterAndUpdateNotif(track.posterUrl);
+                          });
+                          mp.setOnErrorListener((player, what, extra) -> {
+                              isPlaying = false;
+                              isPrepared = false;
+                              if (getActiveCount() > 1) {
+                                  playSequentialNextTrack();
+                              } else {
+                                  releaseWake();
+                                  stopMediaLoop();
+                                  pushNotification();
+                              }
+                              return true;
+                          });
+                          mp.prepareAsync();
+                      } catch (Exception e) {
                           isPlaying = false;
                           releaseWake();
                           stopMediaLoop();
-                          return true;
-                      });
-                      mp.prepareAsync();
-                  } catch (Exception e) {
-                      isPrepared = false;
-                      isPlaying = false;
-                      releaseWake();
-                      stopMediaLoop();
-                  }
+                          pushNotification();
+                      }
+                  });
               }
 
               @Override
               public void onDestroy() {
                   mainHandler.removeCallbacks(mediaTicker);
                   releaseWake();
-                  try {
-                      if (mp != null) {
-                          mp.stop();
-                          mp.release();
-                          mp = null;
-                      }
-                  } catch (Exception ignored) {}
-                  netPool.shutdownNow();
+                  try { netPool.shutdownNow(); } catch (Exception ignored) {}
+                  if (mp != null) {
+                      try { mp.release(); } catch (Exception ignored) {}
+                      mp = null;
+                  }
                   super.onDestroy();
               }
 
@@ -6226,100 +5746,63 @@ jobs:
           }
           """)
 
-          write(os.path.join(base, "AndroidManifest.xml"), r"""
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          manifest_path = os.path.join(base, "AndroidManifest.xml")
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
 
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+          for perm in [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+              '<uses-permission android:name="android.permission.WAKE_LOCK" />'
+          ]:
+              if perm not in m:
+                  m = m.replace("<application", perm + "\n    <application", 1)
 
-              <application
-                  android:allowBackup="true"
-                  android:hardwareAccelerated="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:label="@string/app_name"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:supportsRtl="true"
-                  android:theme="@style/AppTheme"
-                  android:usesCleartextTraffic="true">
-
+          extra_components = """
                   <activity
-                      android:name=".MainActivity"
-                      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
-                      android:exported="true"
-                      android:launchMode="singleTask"
-                      android:theme="@style/AppTheme.NoActionBarLaunch">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-
-                  <activity
-                      android:name=".MicTriggerActivity"
+                      android:name="com.vidofy.widgetplay.EdgeOverlayPermissionActivity"
                       android:excludeFromRecents="true"
                       android:exported="false"
-                      android:launchMode="singleTop"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
                   <activity
-                      android:name=".EdgeOverlayPermissionActivity"
+                      android:name="com.vidofy.widgetplay.MicTriggerActivity"
                       android:excludeFromRecents="true"
                       android:exported="false"
-                      android:launchMode="singleTop"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
                   <activity
-                      android:name=".SongQueueActivity"
+                      android:name="com.vidofy.widgetplay.SongQueueActivity"
                       android:excludeFromRecents="true"
                       android:exported="false"
-                      android:launchMode="singleTop"
                       android:taskAffinity=""
                       android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
                   <service
-                      android:name=".ProSongService"
+                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
+                      android:enabled="true"
+                      android:exported="false" />
+                  <service
+                      android:name="com.vidofy.widgetplay.ProSongService"
+                      android:enabled="true"
                       android:exported="false"
                       android:foregroundServiceType="mediaPlayback" />
-
-                  <service
-                      android:name=".HeyShreeWakeService"
-                      android:exported="false"
-                      android:foregroundServiceType="microphone" />
-
-                  <service
-                      android:name=".EdgeStickyOverlayService"
-                      android:exported="false" />
-
                   <receiver
-                      android:name=".ProSongWidgetProvider"
+                      android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                          <action android:name="com.vidofy.widgetplay.CMD_MIC" />
-                          <action android:name="com.vidofy.widgetplay.CMD_PREV" />
-                          <action android:name="com.vidofy.widgetplay.CMD_PLAY_PAUSE" />
-                          <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
-                          <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
-                          <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
-                          <action android:name="com.vidofy.widgetplay.CMD_TOGGLE_WAKE" />
                       </intent-filter>
                       <meta-data
                           android:name="android.appwidget.provider"
                           android:resource="@xml/pro_song_widget_info" />
                   </receiver>
-
                   <receiver
-                      android:name=".RoundSongWidgetProvider"
+                      android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -6328,9 +5811,8 @@ jobs:
                           android:name="android.appwidget.provider"
                           android:resource="@xml/round_song_widget_info" />
                   </receiver>
-
                   <receiver
-                      android:name=".EdgeVerticalWidgetProvider"
+                      android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -6339,24 +5821,28 @@ jobs:
                           android:name="android.appwidget.provider"
                           android:resource="@xml/edge_vertical_widget_info" />
                   </receiver>
+          """
+          if "com.vidofy.widgetplay.EdgeStickyOverlayService" not in m:
+              m = m.replace("</application>", extra_components + "\n    </application>", 1)
 
-              </application>
-
-          </manifest>
-          """)
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(m)
           PY
 
-      - name: Build Debug & Release APK
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease
+          ./gradlew assembleDebug --stacktrace | tee /tmp/gradle.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" -ne 0 ]; then
+            echo "=== JAVAC / COMPILER ERROR SUMMARY ==="
+            grep -E "\.java:[0-9]+: error:|error:" /tmp/gradle.log -C 2 | head -n 60 || true
+            exit "$RC"
+          fi
 
-      - name: Collect & Upload APK Artifacts
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Vidofy-APK-Build
-          path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
+          name: vidofy-webview-widget-notif-apk
+          path: android/app/build/outputs/apk/debug/*.apk
