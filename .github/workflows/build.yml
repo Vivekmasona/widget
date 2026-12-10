@@ -44,9 +44,18 @@ jobs:
 
       - name: Install dependencies & sync Capacitor Android
         run: |
-          npm install
-          npx cap add android
-          npx cap sync android
+          if [ -f package.json ]; then
+            npm install || true
+          fi
+          if [ ! -d android ]; then
+            npx cap add android || true
+          fi
+          npx cap sync android || true
+          mkdir -p android/app/src/main/java/com/vidofy/widgetplay
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/res/drawable
+          mkdir -p android/app/src/main/res/values
 
       - name: Apply Vidofy Logo (img/vido.png) + Set App Name Vidofy
         run: |
@@ -66,7 +75,10 @@ jobs:
           if os.path.exists(repo_logo):
               shutil.copyfile(repo_logo, raw_logo_path)
           else:
-              urllib.request.urlretrieve(fallback_url, raw_logo_path)
+              try:
+                  urllib.request.urlretrieve(fallback_url, raw_logo_path)
+              except Exception:
+                  raw_logo_path = ""
 
           drawable_dir = os.path.join(base, "res/drawable")
           os.makedirs(drawable_dir, exist_ok=True)
@@ -79,34 +91,35 @@ jobs:
               "mipmap-xxxhdpi": 192,
           }
 
-          try:
-              from PIL import Image
-              src_img = Image.open(raw_logo_path).convert("RGBA")
-              w, h = src_img.size
-              side = min(w, h)
-              left = (w - side) // 2
-              top = (h - side) // 2
-              sq_img = src_img.crop((left, top, left + side, top + side))
+          if raw_logo_path and os.path.exists(raw_logo_path):
+              try:
+                  from PIL import Image
+                  src_img = Image.open(raw_logo_path).convert("RGBA")
+                  w, h = src_img.size
+                  side = min(w, h)
+                  left = (w - side) // 2
+                  top = (h - side) // 2
+                  sq_img = src_img.crop((left, top, left + side, top + side))
 
-              sq_img.resize((512, 512), Image.Resampling.LANCZOS).save(
-                  os.path.join(drawable_dir, "vidofy_app_logo.png"), format="PNG"
-              )
+                  sq_img.resize((512, 512), Image.Resampling.LANCZOS).save(
+                      os.path.join(drawable_dir, "vidofy_app_logo.png"), format="PNG"
+                  )
 
-              for folder, px in densities.items():
-                  out_dir = os.path.join(base, "res", folder)
-                  os.makedirs(out_dir, exist_ok=True)
-                  resized = sq_img.resize((px, px), Image.Resampling.LANCZOS)
-                  resized.save(os.path.join(out_dir, "ic_launcher.png"), format="PNG")
-                  resized.save(os.path.join(out_dir, "ic_launcher_round.png"), format="PNG")
-                  resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"), format="PNG")
-          except Exception:
-              shutil.copyfile(raw_logo_path, os.path.join(drawable_dir, "vidofy_app_logo.png"))
-              for folder in densities:
-                  out_dir = os.path.join(base, "res", folder)
-                  os.makedirs(out_dir, exist_ok=True)
-                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher.png"))
-                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_round.png"))
-                  shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_foreground.png"))
+                  for folder, px in densities.items():
+                      out_dir = os.path.join(base, "res", folder)
+                      os.makedirs(out_dir, exist_ok=True)
+                      resized = sq_img.resize((px, px), Image.Resampling.LANCZOS)
+                      resized.save(os.path.join(out_dir, "ic_launcher.png"), format="PNG")
+                      resized.save(os.path.join(out_dir, "ic_launcher_round.png"), format="PNG")
+                      resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"), format="PNG")
+              except Exception:
+                  shutil.copyfile(raw_logo_path, os.path.join(drawable_dir, "vidofy_app_logo.png"))
+                  for folder in densities:
+                      out_dir = os.path.join(base, "res", folder)
+                      os.makedirs(out_dir, exist_ok=True)
+                      shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher.png"))
+                      shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_round.png"))
+                      shutil.copyfile(raw_logo_path, os.path.join(out_dir, "ic_launcher_foreground.png"))
 
           values_dir = os.path.join(base, "res/values")
           os.makedirs(values_dir, exist_ok=True)
@@ -144,12 +157,15 @@ jobs:
 
           for cfg_path in ["capacitor.config.json", "android/app/src/main/assets/capacitor.config.json"]:
               if os.path.exists(cfg_path):
-                  with open(cfg_path, "r", encoding="utf-8") as f:
-                      cfg = json.load(f)
-                  cfg["appName"] = "Vidofy"
-                  cfg["server"] = {"url": "https://vidofy.vercel.app", "cleartext": True}
-                  with open(cfg_path, "w", encoding="utf-8") as f:
-                      json.dump(cfg, f, indent=2)
+                  try:
+                      with open(cfg_path, "r", encoding="utf-8") as f:
+                          cfg = json.load(f)
+                      cfg["appName"] = "Vidofy"
+                      cfg["server"] = {"url": "https://vidofy.vercel.app", "cleartext": True}
+                      with open(cfg_path, "w", encoding="utf-8") as f:
+                          json.dump(cfg, f, indent=2)
+                  except Exception:
+                      pass
           PY
 
       - name: Configure Smooth Full-Screen MainActivity & WebView Bridge
@@ -157,16 +173,17 @@ jobs:
           python3 - << 'PY'
           import os
           import glob
+          import re
 
           base = "android/app/src/main"
           styles_path = os.path.join(base, "res/values/styles.xml")
           if os.path.exists(styles_path):
               with open(styles_path, "r", encoding="utf-8") as f:
                   st = f.read()
-              if "<style name=\"AppTheme.NoActionBarLaunch\"" in st and "android:windowFullscreen" not in st:
+              if '<style name="AppTheme.NoActionBarLaunch"' in st and "android:windowFullscreen" not in st:
                   st = st.replace(
-                      "<style name=\"AppTheme.NoActionBarLaunch\" parent=\"AppTheme.NoActionBar\">",
-                      "<style name=\"AppTheme.NoActionBarLaunch\" parent=\"AppTheme.NoActionBar\">\n        <item name=\"android:windowFullscreen\">true</item>\n        <item name=\"android:windowDrawsSystemBarBackgrounds\">true</item>"
+                      '<style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">',
+                      '<style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowDrawsSystemBarBackgrounds">true</item>'
                   )
                   with open(styles_path, "w", encoding="utf-8") as f:
                       f.write(st)
@@ -314,22 +331,24 @@ jobs:
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
                   m = f.read()
-              if 'android:hardwareAccelerated=' not in m:
-                  m = m.replace("<application", '<application android:hardwareAccelerated="true"', 1)
-              if "android:configChanges" not in m:
-                  m = m.replace(
-                      "<activity",
-                      '<activity\n            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"',
-                      1
+              if 'android:hardwareAccelerated=' not in m and "<application" in m:
+                  m = re.sub(r"<application\b", '<application android:hardwareAccelerated="true"', m, count=1)
+              if "android:configChanges" not in m and "<activity" in m:
+                  m = re.sub(
+                      r"<activity\b",
+                      '<activity android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"',
+                      m,
+                      count=1
                   )
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(m)
           PY
 
-      - name: Inject Offline Songs + List Search + Cyan #2DB8DA UI + Pro Footer
+      - name: Inject Widget Connect Button + LAN Party Sync + Offline Songs + Cyan #2DB8DA UI
         run: |
           python3 - << 'PY'
           import os
+          import re
 
           base = "android/app/src/main"
           pkg_dir = os.path.join(base, "java/com/vidofy/widgetplay")
@@ -346,7 +365,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_pro_song"
-              android:minWidth="300dp"
+              android:minWidth="320dp"
               android:minHeight="72dp"
               android:resizeMode="horizontal"
               android:updatePeriodMillis="0"
@@ -369,7 +388,7 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_edge_vertical"
               android:minWidth="60dp"
-              android:minHeight="280dp"
+              android:minHeight="310dp"
               android:resizeMode="vertical|horizontal"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -829,12 +848,12 @@ jobs:
                   android:id="@+id/vfy_logo_box"
                   android:layout_width="wrap_content"
                   android:layout_height="38dp"
-                  android:layout_marginEnd="6dp"
+                  android:layout_marginEnd="5dp"
                   android:background="@drawable/vfy_logo_badge"
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp">
+                  android:paddingLeft="7dp"
+                  android:paddingRight="7dp">
 
                   <TextView
                       android:id="@+id/tv_vfy_logo"
@@ -844,15 +863,15 @@ jobs:
                       android:singleLine="true"
                       android:text="VFY"
                       android:textColor="#E5E7EB"
-                      android:textSize="12sp"
+                      android:textSize="11sp"
                       android:textStyle="bold" />
 
                   <ImageView
                       android:id="@+id/iv_vfy_dot"
                       android:layout_width="7dp"
                       android:layout_height="7dp"
-                      android:layout_marginStart="5dp"
-                      android:layout_marginEnd="5dp"
+                      android:layout_marginStart="4dp"
+                      android:layout_marginEnd="4dp"
                       android:background="@drawable/vfy_dot_idle"
                       android:contentDescription="Status Dot" />
 
@@ -869,30 +888,30 @@ jobs:
 
               <ImageButton
                   android:id="@+id/btn_mic"
-                  android:layout_width="36dp"
-                  android:layout_height="36dp"
+                  android:layout_width="34dp"
+                  android:layout_height="34dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_mic_idle"
                   android:contentDescription="Voice Search Original Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_btn_speak_now" />
 
               <ImageButton
                   android:id="@+id/btn_prev"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Previous Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_previous" />
 
               <ImageButton
                   android:id="@+id/btn_play_pause"
-                  android:layout_width="38dp"
-                  android:layout_height="38dp"
+                  android:layout_width="36dp"
+                  android:layout_height="36dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_play_amoled"
                   android:contentDescription="Play or Pause"
@@ -902,33 +921,49 @@ jobs:
 
               <ImageButton
                   android:id="@+id/btn_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Next Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_media_next" />
 
               <ImageButton
                   android:id="@+id/btn_random_next"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
                   android:layout_marginEnd="4dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Random Next Song"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_rotate" />
 
+              <Button
+                  android:id="@+id/btn_sync_connect"
+                  android:layout_width="wrap_content"
+                  android:layout_height="32dp"
+                  android:layout_marginEnd="4dp"
+                  android:background="@drawable/notif_btn_play_bg"
+                  android:contentDescription="Connect Group Sync"
+                  android:minWidth="0dp"
+                  android:paddingLeft="7dp"
+                  android:paddingRight="7dp"
+                  android:singleLine="true"
+                  android:text="Link"
+                  android:textColor="#FFFFFF"
+                  android:textSize="10sp"
+                  android:textStyle="bold" />
+
               <ImageButton
                   android:id="@+id/btn_list"
-                  android:layout_width="34dp"
-                  android:layout_height="34dp"
+                  android:layout_width="32dp"
+                  android:layout_height="32dp"
                   android:background="@drawable/sq_step_dark"
                   android:contentDescription="Song Queue Dropdown"
-                  android:padding="8dp"
+                  android:padding="7dp"
                   android:scaleType="fitCenter"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
 
@@ -1137,7 +1172,7 @@ jobs:
                           android:layout_height="32dp"
                           android:layout_gravity="center_horizontal"
                           android:layout_marginTop="2dp"
-                          android:layout_marginBottom="7dp"
+                          android:layout_marginBottom="6dp"
                           android:background="@drawable/golden_btn_mic_circle"
                           android:contentDescription="Voice Search"
                           android:padding="7dp"
@@ -1149,7 +1184,7 @@ jobs:
                           android:layout_width="42dp"
                           android:layout_height="42dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginBottom="7dp"
+                          android:layout_marginBottom="6dp"
                           android:background="@drawable/golden_btn_play_double_ring"
                           android:contentDescription="Play or Pause"
                           android:padding="10dp"
@@ -1161,7 +1196,7 @@ jobs:
                           android:layout_width="30dp"
                           android:layout_height="30dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginBottom="6dp"
+                          android:layout_marginBottom="5dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Next Song"
                           android:padding="7dp"
@@ -1173,7 +1208,7 @@ jobs:
                           android:layout_width="30dp"
                           android:layout_height="30dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginBottom="6dp"
+                          android:layout_marginBottom="5dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Previous Song"
                           android:padding="7dp"
@@ -1185,12 +1220,28 @@ jobs:
                           android:layout_width="30dp"
                           android:layout_height="30dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginBottom="6dp"
+                          android:layout_marginBottom="5dp"
                           android:background="@drawable/golden_btn_small_circle"
                           android:contentDescription="Loop or Random"
                           android:padding="6dp"
                           android:scaleType="fitCenter"
                           android:src="@drawable/ic_golden_loop" />
+
+                      <Button
+                          android:id="@+id/btn_e_sync"
+                          android:layout_width="40dp"
+                          android:layout_height="22dp"
+                          android:layout_gravity="center_horizontal"
+                          android:layout_marginBottom="4dp"
+                          android:background="@drawable/notif_btn_play_bg"
+                          android:contentDescription="Connect Group Sync"
+                          android:minWidth="0dp"
+                          android:padding="0dp"
+                          android:singleLine="true"
+                          android:text="Link"
+                          android:textColor="#FFFFFF"
+                          android:textSize="9sp"
+                          android:textStyle="bold" />
 
                       <ImageButton
                           android:id="@+id/btn_e_list"
@@ -1208,7 +1259,7 @@ jobs:
                           android:layout_width="26dp"
                           android:layout_height="20dp"
                           android:layout_gravity="center_horizontal"
-                          android:layout_marginTop="4dp"
+                          android:layout_marginTop="3dp"
                           android:background="@android:color/transparent"
                           android:contentDescription="Hide Under Left Arrow"
                           android:padding="2dp"
@@ -2007,6 +2058,275 @@ jobs:
 
               </LinearLayout>
           </FrameLayout>
+          """)
+
+          write(os.path.join(pkg_dir, "PartyLanSyncEngine.java"), """
+          package com.vidofy.widgetplay;
+
+          import android.content.Context;
+          import android.net.wifi.WifiManager;
+          import android.os.Handler;
+          import android.os.Looper;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+          import java.io.OutputStreamWriter;
+          import java.io.PrintWriter;
+          import java.net.InetAddress;
+          import java.net.ServerSocket;
+          import java.net.Socket;
+          import java.nio.charset.StandardCharsets;
+          import java.util.Collections;
+          import java.util.HashSet;
+          import java.util.Set;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          public class PartyLanSyncEngine {
+
+              public static final int DEFAULT_PORT = 8765;
+
+              public interface PartyCallback {
+                  void onPartyTrackPlay(String id, String title, String artist, String url, String posterUrl, long positionMs);
+                  void onPartyPause(long positionMs);
+                  void onPartySeek(long positionMs);
+              }
+
+              private final Context appContext;
+              private final PartyCallback callback;
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
+              private final ExecutorService pool = Executors.newCachedThreadPool();
+              private final Set<PrintWriter> clientWriters = Collections.synchronizedSet(new HashSet<>());
+
+              private ServerSocket serverSocket;
+              private volatile boolean isHostRunning = false;
+              private volatile boolean isPartyGuestActive = false;
+              private volatile String hostIpAddress = "";
+              private volatile String latestStateJson = "";
+
+              public PartyLanSyncEngine(Context ctx, PartyCallback cb) {
+                  this.appContext = ctx.getApplicationContext();
+                  this.callback = cb;
+              }
+
+              public String getLocalIpv4() {
+                  try {
+                      WifiManager wm = (WifiManager) appContext.getSystemService(Context.WIFI_SERVICE);
+                      if (wm != null) {
+                          int ip = wm.getConnectionInfo().getIpAddress();
+                          if (ip != 0) {
+                              return String.format(
+                                      "%d.%d.%d.%d",
+                                      (ip & 0xff),
+                                      (ip >> 8 & 0xff),
+                                      (ip >> 16 & 0xff),
+                                      (ip >> 24 & 0xff)
+                              );
+                          }
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  return "192.168.43.1";
+              }
+
+              public boolean isHostRunning() {
+                  return isHostRunning;
+              }
+
+              public boolean isPartyGuestActive() {
+                  return isPartyGuestActive;
+              }
+
+              public String getHostIpAddress() {
+                  return hostIpAddress;
+              }
+
+              public synchronized void startHostParty(int port) {
+                  if (isHostRunning) return;
+                  stopGuestParty();
+                  isHostRunning = true;
+                  hostIpAddress = getLocalIpv4();
+
+                  pool.execute(() -> {
+                      try {
+                          serverSocket = new ServerSocket(port);
+                          while (isHostRunning && serverSocket != null && !serverSocket.isClosed()) {
+                              final Socket client = serverSocket.accept();
+                              pool.execute(() -> handleClientConnection(client));
+                          }
+                      } catch (IOException ignored) {
+                      } finally {
+                          isHostRunning = false;
+                      }
+                  });
+              }
+
+              private void handleClientConnection(Socket client) {
+                  try (
+                          BufferedReader reader = new BufferedReader(
+                                  new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+                          PrintWriter writer = new PrintWriter(
+                                  new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8), true)
+                  ) {
+                      clientWriters.add(writer);
+                      String snap = latestStateJson;
+                      if (snap != null && !snap.isEmpty()) {
+                          writer.println(snap);
+                      }
+
+                      String line;
+                      while (isHostRunning && (line = reader.readLine()) != null) {
+                          if ("PING".equalsIgnoreCase(line.trim())) {
+                              writer.println("PONG");
+                          }
+                      }
+                  } catch (Exception ignored) {
+                  } finally {
+                      clientWriters.remove(null);
+                      try {
+                          client.close();
+                      } catch (Exception ignored) {
+                      }
+                  }
+              }
+
+              public void broadcastPartyEvent(String eventType, String id, String title, String artist,
+                                              String url, String posterUrl, boolean playing, long positionMs) {
+                  try {
+                      JSONObject pkt = new JSONObject();
+                      pkt.put("event", eventType);
+                      pkt.put("id", id == null ? "" : id);
+                      pkt.put("title", title == null ? "Vidofy Track" : title);
+                      pkt.put("artist", artist == null ? "" : artist);
+                      pkt.put("url", url == null ? "" : url);
+                      pkt.put("posterUrl", posterUrl == null ? "" : posterUrl);
+                      pkt.put("playing", playing);
+                      pkt.put("positionMs", Math.max(0L, positionMs));
+                      pkt.put("sentAtMs", System.currentTimeMillis());
+
+                      String payload = pkt.toString();
+                      latestStateJson = payload;
+
+                      if (!isHostRunning) return;
+                      pool.execute(() -> {
+                          synchronized (clientWriters) {
+                              Set<PrintWriter> dead = new HashSet<>();
+                              for (PrintWriter pw : clientWriters) {
+                                  try {
+                                      pw.println(payload);
+                                      if (pw.checkError()) dead.add(pw);
+                                  } catch (Exception e) {
+                                      dead.add(pw);
+                                  }
+                              }
+                              clientWriters.removeAll(dead);
+                          }
+                      });
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              public synchronized void joinHostParty(String ip, int port) {
+                  stopHostParty();
+                  stopGuestParty();
+                  if (ip == null || ip.trim().isEmpty()) return;
+
+                  hostIpAddress = ip.trim();
+                  isPartyGuestActive = true;
+
+                  pool.execute(() -> {
+                      while (isPartyGuestActive) {
+                          try (
+                                  Socket sock = new Socket(InetAddress.getByName(hostIpAddress), port);
+                                  BufferedReader reader = new BufferedReader(
+                                          new InputStreamReader(sock.getInputStream(), StandardCharsets.UTF_8));
+                                  PrintWriter writer = new PrintWriter(
+                                          new OutputStreamWriter(sock.getOutputStream(), StandardCharsets.UTF_8), true)
+                          ) {
+                              sock.setSoTimeout(15000);
+                              String line;
+                              while (isPartyGuestActive && (line = reader.readLine()) != null) {
+                                  final String msg = line.trim();
+                                  if (msg.isEmpty() || "PONG".equalsIgnoreCase(msg)) continue;
+
+                                  long t0 = System.currentTimeMillis();
+                                  writer.println("PING");
+                                  long rttMs = Math.max(0L, System.currentTimeMillis() - t0);
+                                  long halfRtt = rttMs / 2L;
+
+                                  mainHandler.post(() -> applyPacket(msg, halfRtt));
+                              }
+                          } catch (Exception ignored) {
+                          }
+
+                          if (isPartyGuestActive) {
+                              try {
+                                  Thread.sleep(1200L);
+                              } catch (InterruptedException ignored) {
+                                  break;
+                              }
+                          }
+                      }
+                  });
+              }
+
+              private void applyPacket(String rawJson, long halfRttMs) {
+                  if (!isPartyGuestActive || callback == null) return;
+                  try {
+                      JSONObject pkt = new JSONObject(rawJson);
+                      String event = pkt.optString("event", "PLAY");
+                      long rawPos = Math.max(0L, pkt.optLong("positionMs", 0L));
+                      long compensatedPos = rawPos + halfRttMs;
+
+                      if ("PAUSE".equalsIgnoreCase(event)) {
+                          callback.onPartyPause(compensatedPos);
+                      } else if ("SEEK".equalsIgnoreCase(event)) {
+                          callback.onPartySeek(compensatedPos);
+                      } else {
+                          callback.onPartyTrackPlay(
+                                  pkt.optString("id", ""),
+                                  pkt.optString("title", "Vidofy Track"),
+                                  pkt.optString("artist", ""),
+                                  pkt.optString("url", ""),
+                                  pkt.optString("posterUrl", ""),
+                                  compensatedPos
+                          );
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              public synchronized void stopHostParty() {
+                  isHostRunning = false;
+                  try {
+                      if (serverSocket != null) {
+                          serverSocket.close();
+                          serverSocket = null;
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  synchronized (clientWriters) {
+                      for (PrintWriter pw : clientWriters) {
+                          try {
+                              pw.close();
+                          } catch (Exception ignored) {
+                          }
+                      }
+                      clientWriters.clear();
+                  }
+              }
+
+              public synchronized void stopGuestParty() {
+                  isPartyGuestActive = false;
+              }
+
+              public void release() {
+                  stopHostParty();
+                  stopGuestParty();
+                  pool.shutdownNow();
+              }
+          }
           """)
 
           write(os.path.join(pkg_dir, "OfflineSongsLoader.java"), """
@@ -2832,6 +3152,7 @@ jobs:
               private static final String KEY_COLOR = "pill_accent_color";
               private static final String KEY_DOCKED_LEFT = "docked_left_arrow";
               private static final int DEFAULT_GOLD = 0xFFFBBF24;
+              private static final int CYAN = 0xFF2DB8DA;
 
               private static EdgeStickyOverlayService instance;
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -3188,6 +3509,7 @@ jobs:
                   if (overlayView == null) return;
                   boolean playing = ProSongWidgetProvider.isPlayingState();
                   boolean micGreen = ProSongWidgetProvider.isMicGreenState();
+                  boolean syncOn = ProSongService.isLanSyncEnabled(this);
                   int count = ProSongWidgetProvider.getQueueCountState();
 
                   ImageView eyeIv = overlayView.findViewById(R.id.iv_e_eye);
@@ -3197,6 +3519,7 @@ jobs:
                   ImageButton nextBtn = overlayView.findViewById(R.id.btn_e_next);
                   ImageButton prevBtn = overlayView.findViewById(R.id.btn_e_prev);
                   ImageButton randBtn = overlayView.findViewById(R.id.btn_e_random);
+                  Button syncBtn = overlayView.findViewById(R.id.btn_e_sync);
                   ImageButton listBtn = overlayView.findViewById(R.id.btn_e_list);
                   ImageButton dockBtn = overlayView.findViewById(R.id.btn_e_dock_left);
                   ImageButton leftHandle = overlayView.findViewById(R.id.btn_left_arrow_handle);
@@ -3212,6 +3535,12 @@ jobs:
                   }
                   if (countTv != null) {
                       countTv.setText(String.valueOf(count));
+                  }
+                  if (syncBtn != null) {
+                      syncBtn.setBackgroundResource(syncOn ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg);
+                      syncBtn.setTextColor(syncOn ? Color.WHITE : CYAN);
+                      syncBtn.setText(syncOn ? "Sync" : "Link");
+                      syncBtn.setOnClickListener(v -> sendServiceAction(ProSongService.ACTION_TOGGLE_LAN_SYNC));
                   }
                   if (micBtn != null) {
                       if (micGreen) {
@@ -3540,7 +3869,6 @@ jobs:
 
               private static final int REQ_OFFLINE_AUDIO = 941;
               private static final int CYAN_COLOR = Color.parseColor("#2DB8DA");
-              private static final int MUTED_CYAN = Color.parseColor("#88A9B5");
 
               private Mode mode = Mode.QUEUE;
               private String activePlaylist = "My Playlist";
@@ -4346,6 +4674,7 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
@@ -4357,6 +4686,8 @@ jobs:
               public static final String ACTION_NEXT = "com.vidofy.widgetplay.CMD_NEXT";
               public static final String ACTION_RANDOM_NEXT = "com.vidofy.widgetplay.CMD_RANDOM_NEXT";
               public static final String ACTION_OPEN_LIST = "com.vidofy.widgetplay.CMD_OPEN_LIST";
+
+              private static final int CYAN = Color.parseColor("#2DB8DA");
 
               private static boolean playing = false;
               private static boolean micGreen = false;
@@ -4403,7 +4734,8 @@ jobs:
                   } else if (ACTION_PREV.equals(act)
                           || ACTION_PLAY_PAUSE.equals(act)
                           || ACTION_NEXT.equals(act)
-                          || ACTION_RANDOM_NEXT.equals(act)) {
+                          || ACTION_RANDOM_NEXT.equals(act)
+                          || ProSongService.ACTION_TOGGLE_LAN_SYNC.equals(act)) {
                       Intent svc = new Intent(ctx, ProSongService.class);
                       svc.setAction(act);
                       try {
@@ -4489,6 +4821,15 @@ jobs:
                   );
                   v.setTextViewText(R.id.tv_song_count, String.valueOf(getQueueCountState()));
 
+                  boolean syncOn = ProSongService.isLanSyncEnabled(ctx);
+                  v.setInt(
+                          R.id.btn_sync_connect,
+                          "setBackgroundResource",
+                          syncOn ? R.drawable.notif_btn_play_bg : R.drawable.notif_btn_bg
+                  );
+                  v.setTextColor(R.id.btn_sync_connect, syncOn ? Color.WHITE : CYAN);
+                  v.setTextViewText(R.id.btn_sync_connect, syncOn ? "Party" : "Link");
+
                   v.setInt(
                           R.id.btn_mic,
                           "setBackgroundResource",
@@ -4519,6 +4860,10 @@ jobs:
                   v.setOnClickPendingIntent(
                           R.id.btn_random_next,
                           PendingIntent.getBroadcast(ctx, id * 50 + 5, makeBroadcast(ctx, ACTION_RANDOM_NEXT), flags)
+                  );
+                  v.setOnClickPendingIntent(
+                          R.id.btn_sync_connect,
+                          PendingIntent.getBroadcast(ctx, id * 50 + 7, makeBroadcast(ctx, ProSongService.ACTION_TOGGLE_LAN_SYNC), flags)
                   );
                   v.setOnClickPendingIntent(
                           R.id.btn_list,
@@ -4738,6 +5083,7 @@ jobs:
           import android.os.Looper;
           import android.os.PowerManager;
           import android.widget.RemoteViews;
+          import android.widget.Toast;
           import androidx.core.app.NotificationCompat;
           import androidx.core.app.NotificationManagerCompat;
           import org.json.JSONArray;
@@ -4748,6 +5094,7 @@ jobs:
           import java.net.HttpURLConnection;
           import java.net.URL;
           import java.net.URLEncoder;
+          import java.nio.charset.StandardCharsets;
           import java.util.ArrayList;
           import java.util.Calendar;
           import java.util.Collections;
@@ -4769,12 +5116,38 @@ jobs:
               public static final String ACTION_SEEK_BACK = "com.vidofy.widgetplay.SEEK_BACK";
               public static final String ACTION_SEEK_FWD = "com.vidofy.widgetplay.SEEK_FWD";
               public static final String ACTION_WEB_MEDIA_SYNC = "com.vidofy.widgetplay.WEB_MEDIA_SYNC";
+              public static final String ACTION_TOGGLE_LAN_SYNC = "com.vidofy.widgetplay.TOGGLE_LAN_SYNC";
 
               private static final String SVN_SEARCH_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
               private static final String DEV_NAME = "Vivek Masona";
               private static final String CH_ID = "vidofy_original_popular_ch_v26";
               private static final int NOTIF_ID = 826;
               private static final int MAX_SONGS = 160;
+
+              private static final String PREF_LAN_SYNC = "vidofy_lan_sync_prefs";
+              private static final String KEY_LAN_SYNC_ENABLED = "lan_sync_enabled";
+              private static volatile boolean lanSyncEnabled = true;
+
+              private PartyLanSyncEngine partyEngine;
+
+              public static boolean isLanSyncEnabled(Context ctx) {
+                  if (ctx == null) return lanSyncEnabled;
+                  lanSyncEnabled = ctx.getApplicationContext()
+                          .getSharedPreferences(PREF_LAN_SYNC, MODE_PRIVATE)
+                          .getBoolean(KEY_LAN_SYNC_ENABLED, true);
+                  return lanSyncEnabled;
+              }
+
+              public static void setLanSyncEnabled(Context ctx, boolean enabled) {
+                  lanSyncEnabled = enabled;
+                  if (ctx != null) {
+                      ctx.getApplicationContext()
+                              .getSharedPreferences(PREF_LAN_SYNC, MODE_PRIVATE)
+                              .edit()
+                              .putBoolean(KEY_LAN_SYNC_ENABLED, enabled)
+                              .apply();
+                  }
+              }
 
               private static final String[] BLOCKED_TERMS = new String[]{
                       "dj", "remix", "mashup", "reverb", "slowed", "lofi", "lo-fi",
@@ -5037,6 +5410,7 @@ jobs:
               private String lastWebPosterUrl = "";
               private int searchToken = 0;
               private int borderFrame = 0;
+              private Track activePartyTrack;
 
               private final Runnable mediaTicker = new Runnable() {
                   @Override
@@ -5074,6 +5448,135 @@ jobs:
                       ProSongWidgetProvider.pushState(this, isPlaying, false, getActiveCount(), 0);
                   }
                   pushNotification();
+              }
+
+              private void initPartyEngine() {
+                  if (partyEngine != null) return;
+                  partyEngine = new PartyLanSyncEngine(this, new PartyLanSyncEngine.PartyCallback() {
+                      @Override
+                      public void onPartyTrackPlay(String id, String title, String artist, String url, String posterUrl, long positionMs) {
+                          if (url == null || url.trim().isEmpty()) return;
+                          Track t = new Track(
+                                  id == null || id.isEmpty() ? url : id,
+                                  title == null || title.isEmpty() ? "Vidofy Track" : title,
+                                  artist == null ? "" : artist,
+                                  url.trim(),
+                                  posterUrl == null ? "" : posterUrl.trim(),
+                                  detectCurrentYear(),
+                                  0L,
+                                  999999.0,
+                                  ""
+                          );
+                          playRemotePartyTrack(t, positionMs);
+                      }
+
+                      @Override
+                      public void onPartyPause(long positionMs) {
+                          try {
+                              if (mp != null && isPrepared && mp.isPlaying()) {
+                                  mp.pause();
+                              }
+                          } catch (Exception ignored) {
+                          }
+                          isPlaying = false;
+                          releaseWake();
+                          stopMediaLoop();
+                      }
+
+                      @Override
+                      public void onPartySeek(long positionMs) {
+                          try {
+                              if (mp != null && isPrepared) {
+                                  int dur = mp.getDuration();
+                                  int target = (int) Math.max(0L, Math.min(positionMs, dur > 0 ? dur - 500L : positionMs));
+                                  mp.seekTo(target);
+                                  pushNotification();
+                              }
+                          } catch (Exception ignored) {
+                          }
+                      }
+                  });
+              }
+
+              private void startPartyHostMode() {
+                  initPartyEngine();
+                  setLanSyncEnabled(this, true);
+                  partyEngine.startHostParty(PartyLanSyncEngine.DEFAULT_PORT);
+                  Toast.makeText(
+                          this,
+                          "Party Host ON (" + partyEngine.getLocalIpv4() + ":" + PartyLanSyncEngine.DEFAULT_PORT + ")",
+                          Toast.LENGTH_SHORT
+                  ).show();
+                  ProSongWidgetProvider.refreshAll(this);
+              }
+
+              private void joinPartyHostMode(String ip) {
+                  initPartyEngine();
+                  setLanSyncEnabled(this, true);
+                  String targetIp = (ip == null || ip.trim().isEmpty()) ? partyEngine.getLocalIpv4() : ip.trim();
+                  partyEngine.joinHostParty(targetIp, PartyLanSyncEngine.DEFAULT_PORT);
+                  Toast.makeText(this, "Party Guest -> " + targetIp, Toast.LENGTH_SHORT).show();
+                  ProSongWidgetProvider.refreshAll(this);
+              }
+
+              private void playRemotePartyTrack(Track track, long startPosMs) {
+                  if (track == null || track.url == null || track.url.isEmpty()) return;
+                  webSourceActive = false;
+                  lastWebPosterUrl = "";
+                  activePartyTrack = track;
+                  SHARED_SONG_NAME = track.title;
+                  SHARED_ARTIST_NAME = track.artist.isEmpty()
+                          ? ("Party Sync • </> Dev " + DEV_NAME)
+                          : (track.artist + " • Party Sync");
+                  fetchPosterAndUpdateNotif(track.posterUrl);
+
+                  try {
+                      isPrepared = false;
+                      mp.reset();
+                      mp.setAudioAttributes(new AudioAttributes.Builder()
+                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                              .setUsage(AudioAttributes.USAGE_MEDIA)
+                              .build());
+                      mp.setDataSource(track.url);
+                      mp.setOnPreparedListener(player -> {
+                          isPrepared = true;
+                          try {
+                              if (startPosMs > 150L && player.getDuration() > 0) {
+                                  int safePos = (int) Math.min(startPosMs, Math.max(0, player.getDuration() - 500));
+                                  player.seekTo(safePos);
+                              }
+                          } catch (Exception ignored) {
+                          }
+                          acquireWake();
+                          player.start();
+                          isPlaying = true;
+                          startMediaLoop();
+                          pushNotification();
+                      });
+                      mp.setOnErrorListener((player, what, extra) -> {
+                          isPlaying = false;
+                          isPrepared = false;
+                          releaseWake();
+                          stopMediaLoop();
+                          return true;
+                      });
+                      mp.prepareAsync();
+                  } catch (Exception e) {
+                      isPlaying = false;
+                      isPrepared = false;
+                      releaseWake();
+                      stopMediaLoop();
+                  }
+              }
+
+              private long safeCurrentPositionMs() {
+                  try {
+                      if (mp != null && isPrepared) {
+                          return Math.max(0L, mp.getCurrentPosition());
+                      }
+                  } catch (Exception ignored) {
+                  }
+                  return 0L;
               }
 
               private Bitmap makeCurvedSquarePoster(Bitmap raw) {
@@ -5134,6 +5637,10 @@ jobs:
                   }
                   createChannel();
                   pushNotification();
+                  initPartyEngine();
+                  if (isLanSyncEnabled(this)) {
+                      partyEngine.startHostParty(PartyLanSyncEngine.DEFAULT_PORT);
+                  }
 
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   if (pm != null) {
@@ -5259,7 +5766,7 @@ jobs:
                               .setContentText(SHARED_ARTIST_NAME)
                               .setPriority(NotificationCompat.PRIORITY_HIGH)
                               .setVisibility(Notification.VISIBILITY_PUBLIC)
-                              .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+                              .setCategory(Notification.CATEGORY_TRANSPORT)
                               .setOnlyAlertOnce(true)
                               .setOngoing(true)
                               .setCustomContentView(compactView)
@@ -5334,6 +5841,18 @@ jobs:
                           }
                           mp.seekTo(target);
                           pushNotification();
+                          if (partyEngine != null && partyEngine.isHostRunning() && activePartyTrack != null) {
+                              partyEngine.broadcastPartyEvent(
+                                      "SEEK",
+                                      activePartyTrack.id,
+                                      activePartyTrack.title,
+                                      activePartyTrack.artist,
+                                      activePartyTrack.url,
+                                      activePartyTrack.posterUrl,
+                                      isPlaying,
+                                      target
+                              );
+                          }
                       }
                   } catch (Exception ignored) {
                   }
@@ -5407,9 +5926,21 @@ jobs:
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
                   pushNotification();
+                  initPartyEngine();
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
+                      if (ACTION_TOGGLE_LAN_SYNC.equals(act)) {
+                          boolean nextState = !isLanSyncEnabled(this);
+                          setLanSyncEnabled(this, nextState);
+                          if (nextState) {
+                              startPartyHostMode();
+                          } else {
+                              partyEngine.stopHostParty();
+                              partyEngine.stopGuestParty();
+                              Toast.makeText(this, "Party Sync OFF", Toast.LENGTH_SHORT).show();
+                              ProSongWidgetProvider.refreshAll(this);
+                          }
+                      } else if (ACTION_WEB_MEDIA_SYNC.equals(act)) {
                           handleWebMediaSync(intent);
                       } else if (ACTION_SEARCH_QUERY.equals(act)) {
                           webSourceActive = false;
@@ -5547,529 +6078,261 @@ jobs:
               private void insertAndPlayBelowCurrent(String jsonStr) {
                   try {
                       JSONObject obj = new JSONObject(jsonStr);
+                      String url = obj.optString("url", "").trim();
+                      if (url.isEmpty()) return;
                       String title = cleanHtml(obj.optString("title", obj.optString("name", "Vidofy Track")));
                       String artist = cleanHtml(obj.optString("artist", obj.optString("primaryArtists", "")));
-                      String url = obj.optString("url", "").trim();
                       String posterUrl = obj.optString("posterUrl", obj.optString("image", "")).trim();
-                      int year = obj.optInt("releaseYear", obj.optInt("year", detectCurrentYear()));
+                      int yr = obj.optInt("releaseYear", obj.optInt("year", detectCurrentYear()));
                       long plays = obj.optLong("plays", 0L);
-                      String id = obj.optString("id", title);
-                      if (url.isEmpty()) return;
+                      String id = obj.optString("id", url);
 
-                      Track t = new Track(id, title, artist, url, posterUrl, year, plays, 999999.0, jsonStr);
-                      int targetIdx;
+                      Track t = new Track(id, title, artist, url, posterUrl, yr, plays, 999999.0, obj.toString());
+                      int playIdx;
                       synchronized (ProSongService.class) {
-                          int existingIdx = -1;
-                          for (int i = 0; i < SHARED_QUEUE.size(); i++) {
-                              Track item = SHARED_QUEUE.get(i);
-                              if (url.equals(item.url) || (!id.isEmpty() && id.equals(item.id))) {
-                                  existingIdx = i;
-                                  break;
-                              }
-                          }
-
-                          if (SHARED_QUEUE.isEmpty() || SHARED_INDEX < 0) {
-                              if (existingIdx >= 0) {
-                                  targetIdx = existingIdx;
-                              } else {
-                                  SHARED_QUEUE.add(t);
-                                  targetIdx = 0;
-                              }
-                          } else if (existingIdx == SHARED_INDEX) {
-                              targetIdx = SHARED_INDEX;
+                          if (SHARED_QUEUE.isEmpty()) {
+                              SHARED_QUEUE.add(t);
+                              playIdx = 0;
                           } else {
-                              if (existingIdx >= 0) {
-                                  Track moved = SHARED_QUEUE.remove(existingIdx);
-                                  if (existingIdx < SHARED_INDEX) {
-                                      SHARED_INDEX = Math.max(0, SHARED_INDEX - 1);
-                                  }
-                                  targetIdx = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
-                                  SHARED_QUEUE.add(targetIdx, moved);
-                              } else {
-                                  targetIdx = Math.min(SHARED_QUEUE.size(), SHARED_INDEX + 1);
-                                  SHARED_QUEUE.add(targetIdx, t);
-                              }
+                              playIdx = Math.min(SHARED_INDEX + 1, SHARED_QUEUE.size());
+                              SHARED_QUEUE.add(playIdx, t);
                           }
-
-                          SHARED_INDEX = targetIdx;
-                          playedRandomIndices.add(targetIdx);
+                          SHARED_INDEX = playIdx;
+                          playedRandomIndices.add(playIdx);
                       }
 
                       ProSongWidgetProvider.pushState(
-                              this, isPlaying, false, SHARED_QUEUE.size(), borderFrame);
-                      playTrackAt(SHARED_QUEUE.get(targetIdx));
+                              this, isPlaying, false, getActiveCount(), borderFrame);
+                      playTrackAt(t);
                   } catch (Exception ignored) {
                   }
               }
 
-              private void togglePlayPause() {
-                  if (webSourceActive) {
-                      VidofyWebBridge.sendCommandToWeb("TOGGLE");
-                      isPlaying = !isPlaying;
-                      if (isPlaying) {
-                          acquireWake();
-                          startMediaLoop();
-                      } else {
-                          releaseWake();
-                          stopMediaLoop();
-                      }
-                      return;
+              private boolean isBlockedOriginality(String combinedLower) {
+                  for (String bad : BLOCKED_TERMS) {
+                      if (combinedLower.contains(bad)) return true;
                   }
-
-                  if (isPlaying) {
-                      try {
-                          if (mp != null && mp.isPlaying()) mp.pause();
-                      } catch (Exception ignored) {}
-                      isPlaying = false;
-                      releaseWake();
-                      stopMediaLoop();
-                  } else {
-                      if (isPrepared && getActiveCount() > 0) {
-                          try {
-                              acquireWake();
-                              mp.start();
-                              isPlaying = true;
-                              startMediaLoop();
-                              pushNotification();
-                              return;
-                          } catch (Exception ignored) {}
-                      }
-                      if (offlineModeActive && !OFFLINE_QUEUE.isEmpty()) {
-                          if (OFFLINE_INDEX < 0 || OFFLINE_INDEX >= OFFLINE_QUEUE.size()) OFFLINE_INDEX = 0;
-                          playTrackAt(OFFLINE_QUEUE.get(OFFLINE_INDEX));
-                      } else if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
-                          if (PLAYLIST_INDEX < 0 || PLAYLIST_INDEX >= PLAYLIST_QUEUE.size()) PLAYLIST_INDEX = 0;
-                          playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
-                      } else if (!SHARED_QUEUE.isEmpty()) {
-                          if (SHARED_INDEX < 0 || SHARED_INDEX >= SHARED_QUEUE.size()) SHARED_INDEX = 0;
-                          playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
-                      } else {
-                          buildRelatedOriginalQueue("bhojpuri song");
-                      }
-                  }
+                  return false;
               }
 
-              private void playSequentialNextTrack() {
-                  if (offlineModeActive && !OFFLINE_QUEUE.isEmpty()) {
-                      int oSize = OFFLINE_QUEUE.size();
-                      OFFLINE_INDEX = (OFFLINE_INDEX + 1) % oSize;
-                      playedRandomIndices.add(OFFLINE_INDEX);
-                      playTrackAt(OFFLINE_QUEUE.get(OFFLINE_INDEX));
-                      return;
+              private boolean isBhaktiExplicitQuery(String queryLower) {
+                  for (String b : BHAKTI_EXPLICIT_TERMS) {
+                      if (queryLower.contains(b)) return true;
                   }
-
-                  if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
-                      int pSize = PLAYLIST_QUEUE.size();
-                      PLAYLIST_INDEX = (PLAYLIST_INDEX + 1) % pSize;
-                      playedRandomIndices.add(PLAYLIST_INDEX);
-                      playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
-                      return;
-                  }
-
-                  int size = SHARED_QUEUE.size();
-                  if (size == 0) {
-                      buildRelatedOriginalQueue("bhojpuri song");
-                      return;
-                  }
-                  SHARED_INDEX = (SHARED_INDEX + 1) % size;
-                  playedRandomIndices.add(SHARED_INDEX);
-                  playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
+                  return false;
               }
 
-              private void playRandomNextTrack() {
-                  List<Track> activeList;
-                  int curIdx;
-                  if (offlineModeActive) {
-                      activeList = OFFLINE_QUEUE;
-                      curIdx = OFFLINE_INDEX;
-                  } else if (playlistModeActive) {
-                      activeList = PLAYLIST_QUEUE;
-                      curIdx = PLAYLIST_INDEX;
-                  } else {
-                      activeList = SHARED_QUEUE;
-                      curIdx = SHARED_INDEX;
+              private boolean hasTraditionalBhaktiWord(String combinedLower) {
+                  for (String b : TRADITIONAL_FESTIVAL_BHAKTI_TERMS) {
+                      if (combinedLower.contains(b)) return true;
                   }
-
-                  int size = activeList.size();
-                  if (size == 0) {
-                      if (!offlineModeActive && !playlistModeActive) buildRelatedOriginalQueue("bhojpuri song");
-                      return;
-                  }
-                  if (size == 1) {
-                      if (offlineModeActive) OFFLINE_INDEX = 0;
-                      else if (playlistModeActive) PLAYLIST_INDEX = 0;
-                      else SHARED_INDEX = 0;
-                      playTrackAt(activeList.get(0));
-                      return;
-                  }
-                  if (playedRandomIndices.size() >= size) {
-                      playedRandomIndices.clear();
-                      if (curIdx >= 0) playedRandomIndices.add(curIdx);
-                  }
-                  List<Integer> candidates = new ArrayList<>();
-                  for (int i = 0; i < size; i++) {
-                      if (i != curIdx && !playedRandomIndices.contains(i)) {
-                          candidates.add(i);
-                      }
-                  }
-                  if (candidates.isEmpty()) {
-                      for (int i = 0; i < size; i++) {
-                          if (i != curIdx) candidates.add(i);
-                      }
-                  }
-                  if (candidates.isEmpty()) return;
-                  int nextIdx = candidates.get(random.nextInt(candidates.size()));
-                  if (offlineModeActive) OFFLINE_INDEX = nextIdx;
-                  else if (playlistModeActive) PLAYLIST_INDEX = nextIdx;
-                  else SHARED_INDEX = nextIdx;
-                  playedRandomIndices.add(nextIdx);
-                  playTrackAt(activeList.get(nextIdx));
+                  return false;
               }
 
-              private void playPrevTrack() {
-                  if (offlineModeActive && !OFFLINE_QUEUE.isEmpty()) {
-                      int oSize = OFFLINE_QUEUE.size();
-                      OFFLINE_INDEX = (OFFLINE_INDEX - 1 + oSize) % oSize;
-                      playedRandomIndices.add(OFFLINE_INDEX);
-                      playTrackAt(OFFLINE_QUEUE.get(OFFLINE_INDEX));
-                      return;
-                  }
-
-                  if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
-                      int pSize = PLAYLIST_QUEUE.size();
-                      PLAYLIST_INDEX = (PLAYLIST_INDEX - 1 + pSize) % pSize;
-                      playedRandomIndices.add(PLAYLIST_INDEX);
-                      playTrackAt(PLAYLIST_QUEUE.get(PLAYLIST_INDEX));
-                      return;
-                  }
-
-                  int size = SHARED_QUEUE.size();
-                  if (size == 0) {
-                      buildRelatedOriginalQueue("bhojpuri song");
-                      return;
-                  }
-                  SHARED_INDEX = (SHARED_INDEX - 1 + size) % size;
-                  playedRandomIndices.add(SHARED_INDEX);
-                  playTrackAt(SHARED_QUEUE.get(SHARED_INDEX));
+              private boolean isGenericLanguageQuery(String queryLower) {
+                  String q = queryLower.trim();
+                  return q.equals("bhojpuri") || q.equals("bhojpuri song") || q.equals("bhojpuri songs")
+                          || q.equals("bhojpuri gana") || q.equals("hindi") || q.equals("hindi song")
+                          || q.equals("hindi songs") || q.equals("hindi gana") || q.equals("song")
+                          || q.equals("songs") || q.equals("music");
               }
 
-              private boolean containsAnyTerm(String lowText, String[] terms) {
-                  for (String term : terms) {
-                      if (lowText.contains(term)) {
-                          return true;
+              private boolean matchesFamousSinger(String combinedLower, String[] singers) {
+                  for (String singer : singers) {
+                      String sLower = singer.toLowerCase(Locale.ROOT);
+                      if (combinedLower.contains(sLower)) return true;
+                      String[] parts = sLower.split(" ");
+                      if (parts.length >= 2) {
+                          String firstTwo = parts[0] + " " + parts[1];
+                          if (combinedLower.contains(firstTwo)) return true;
                       }
                   }
                   return false;
               }
 
-              private boolean isBhaktiRequested(String query) {
-                  String low = (query == null ? "" : query).toLowerCase(Locale.ROOT).trim();
-                  return containsAnyTerm(low, BHAKTI_EXPLICIT_TERMS);
-              }
+              private boolean isAllowedForQuery(Track t, String queryLower) {
+                  String titleL = t.title.toLowerCase(Locale.ROOT);
+                  String artistL = t.artist.toLowerCase(Locale.ROOT);
+                  String combined = titleL + " " + artistL;
 
-              private boolean isBhaktiOrTraditionalTrack(String title, String artist, String extraText) {
-                  String combined = (title + " " + artist + " " + extraText).toLowerCase(Locale.ROOT);
-                  return containsAnyTerm(combined, TRADITIONAL_FESTIVAL_BHAKTI_TERMS);
-              }
+                  if (isBlockedOriginality(combined)) return false;
 
-              private boolean hasBlockedTerm(String title, String artist, String extraText, String rawQuery) {
-                  String combined = (title + " " + artist + " " + extraText).toLowerCase(Locale.ROOT);
-                  if (containsAnyTerm(combined, BLOCKED_TERMS)) {
-                      return true;
-                  }
-                  if (!isBhaktiRequested(rawQuery) && isBhaktiOrTraditionalTrack(title, artist, extraText)) {
-                      return true;
-                  }
-                  return false;
-              }
-
-              private String normalizeQuery(String q) {
-                  return q.toLowerCase(Locale.ROOT)
-                          .replaceAll("\\b(song|songs|gana|gaana|video|audio|latest|new|hit|hits|top|bhojpuri|hindi|bhakti|bolbam|bol|bom|sawan|shravan|chhath|chhathi|bhajan)\\b", " ")
-                          .replaceAll("\\s+", " ")
-                          .trim();
-              }
-
-              private boolean isGenericBhojpuriQuery(String q) {
-                  String low = q.toLowerCase(Locale.ROOT).trim();
-                  if (!low.contains("bhojpuri")) return false;
-                  String rem = normalizeQuery(low);
-                  return rem.isEmpty();
-              }
-
-              private boolean isGenericHindiQuery(String q) {
-                  String low = q.toLowerCase(Locale.ROOT).trim();
-                  if (!low.contains("hindi")) return false;
-                  String rem = normalizeQuery(low);
-                  return rem.isEmpty();
-              }
-
-              private String matchFamousSinger(String text, String[] singers) {
-                  String low = text.toLowerCase(Locale.ROOT);
-                  for (String s : singers) {
-                      String sLow = s.toLowerCase(Locale.ROOT);
-                      if (low.contains(sLow)) return s;
-                      String[] parts = sLow.split("\\s+");
-                      if (parts.length > 0 && parts[0].length() >= 4 && low.contains(parts[0])) {
-                          return s;
-                      }
-                  }
-                  return null;
-              }
-
-              private boolean isAllowedTrackForQuery(String rawQuery, String title, String artist, String lang, String album) {
-                  String combined = (title + " " + artist + " " + lang + " " + album).toLowerCase(Locale.ROOT);
-                  boolean bhaktiWanted = isBhaktiRequested(rawQuery);
-                  boolean trackIsBhakti = containsAnyTerm(combined, BHAKTI_EXPLICIT_TERMS);
-
-                  if (bhaktiWanted && !trackIsBhakti) {
-                      return false;
-                  }
-                  if (!bhaktiWanted && isBhaktiOrTraditionalTrack(title, artist, lang + " " + album)) {
+                  if (!isBhaktiExplicitQuery(queryLower) && hasTraditionalBhaktiWord(combined)) {
                       return false;
                   }
 
-                  String strippedQuery = normalizeQuery(rawQuery);
-
-                  if (isGenericBhojpuriQuery(rawQuery)) {
-                      return matchFamousSinger(combined, FAMOUS_BHOJPURI_SINGERS) != null;
-                  }
-
-                  if (isGenericHindiQuery(rawQuery)) {
-                      return matchFamousSinger(combined, FAMOUS_HINDI_SINGERS) != null;
-                  }
-
-                  if (!strippedQuery.isEmpty()) {
-                      String[] tokens = strippedQuery.split("\\s+");
-                      int matchedTokens = 0;
-                      for (String tok : tokens) {
-                          if (tok.length() >= 2 && combined.contains(tok)) {
-                              matchedTokens++;
-                          }
-                      }
-                      if (tokens.length == 1 && matchedTokens == 0) {
-                          return false;
-                      }
-                      if (tokens.length >= 2 && matchedTokens == 0) {
-                          return false;
-                      }
-                  }
-
-                  String qBhoj = matchFamousSinger(rawQuery, FAMOUS_BHOJPURI_SINGERS);
-                  if (qBhoj != null) {
-                      String first = qBhoj.toLowerCase(Locale.ROOT).split("\\s+")[0];
-                      if (!combined.contains(first)) return false;
+                  if (isGenericLanguageQuery(queryLower)) {
+                      boolean bhojpuriMatch = matchesFamousSinger(combined, FAMOUS_BHOJPURI_SINGERS);
+                      boolean hindiMatch = matchesFamousSinger(combined, FAMOUS_HINDI_SINGERS);
+                      return bhojpuriMatch || hindiMatch;
                   }
 
                   return true;
               }
 
-              private int extractYear(JSONObject item) {
-                  int y = item.optInt("year", 0);
-                  if (y <= 0 && item.optJSONObject("album") != null) {
-                      y = item.optJSONObject("album").optInt("year", 0);
+              private double scoreTrack(Track t, String queryLower, int currentYear) {
+                  String titleL = t.title.toLowerCase(Locale.ROOT);
+                  String artistL = t.artist.toLowerCase(Locale.ROOT);
+                  String combined = titleL + " " + artistL;
+                  double score = 0.0;
+
+                  if (t.releaseYear == currentYear) {
+                      score += 5000.0;
+                  } else if (t.releaseYear == currentYear - 1) {
+                      score += 2500.0;
+                  } else if (t.releaseYear > 0) {
+                      int age = Math.max(0, currentYear - t.releaseYear);
+                      score += Math.max(0.0, 1200.0 - age * 140.0);
                   }
-                  if (y <= 0) {
-                      String rawDate = item.optString("releaseDate", item.optString("date", "")).trim();
-                      if (rawDate.length() >= 4) {
-                          try {
-                              y = Integer.parseInt(rawDate.substring(0, 4));
-                          } catch (Exception ignored) {
+
+                  if (queryLower.contains("bhojpuri")) {
+                      if (matchesFamousSinger(combined, FAMOUS_BHOJPURI_SINGERS)) score += 3500.0;
+                  } else if (queryLower.contains("hindi")) {
+                      if (matchesFamousSinger(combined, FAMOUS_HINDI_SINGERS)) score += 3500.0;
+                  } else {
+                      if (matchesFamousSinger(combined, FAMOUS_BHOJPURI_SINGERS)
+                              || matchesFamousSinger(combined, FAMOUS_HINDI_SINGERS)) {
+                          score += 2200.0;
+                      }
+                  }
+
+                  if (!queryLower.isEmpty()) {
+                      if (titleL.contains(queryLower)) score += 1600.0;
+                      if (artistL.contains(queryLower)) score += 1400.0;
+                      for (String tok : queryLower.split(" ")) {
+                          if (tok.length() >= 3) {
+                              if (titleL.contains(tok)) score += 450.0;
+                              if (artistL.contains(tok)) score += 400.0;
                           }
                       }
                   }
-                  int curYear = detectCurrentYear();
-                  if (y < 1980 || y > curYear + 1) {
-                      return curYear - 3;
-                  }
-                  return y;
-              }
 
-              private long extractPlays(JSONObject item, int resultIndex) {
-                  long p = item.optLong("playCount", 0L);
-                  if (p <= 0) p = item.optLong("plays", 0L);
-                  if (p <= 0) p = item.optLong("views", 0L);
-                  if (p <= 0) p = item.optLong("streamCount", 0L);
-                  if (p <= 0) {
-                      p = Math.max(10000L, 12000000L - (resultIndex * 200000L));
-                  }
-                  return p;
-              }
-
-              private double computeRankScore(String title, String artist, int resultIndex,
-                                              double seedWeight, int year, long plays) {
-                  int curYear = detectCurrentYear();
-                  double playsLog = plays > 0 ? Math.log10((double) plays + 10.0) : 1.0;
-                  double viewsScore = playsLog * 75.0;
-
-                  double singerBoost = 0.0;
-                  if (matchFamousSinger(title + " " + artist, FAMOUS_BHOJPURI_SINGERS) != null
-                          || matchFamousSinger(title + " " + artist, FAMOUS_HINDI_SINGERS) != null) {
-                      singerBoost = 140.0;
+                  if (t.plays > 0) {
+                      score += Math.min(2000.0, Math.log10(t.plays + 10.0) * 320.0);
                   }
 
-                  double currentYearBoost = (year >= curYear) ? 220.0 : ((year >= curYear - 1) ? 110.0 : 0.0);
-                  double orderBoost = Math.max(0.0, 20.0 - (resultIndex * 1.2));
-                  return seedWeight + singerBoost + currentYearBoost + viewsScore + orderBoost;
+                  return score;
               }
 
-              private String extractPosterUrl(JSONObject item) {
-                  JSONArray imgs = item.optJSONArray("image");
-                  if (imgs != null && imgs.length() > 0) {
-                      JSONObject last = imgs.optJSONObject(imgs.length() - 1);
-                      if (last != null) {
-                          String u = last.optString("link", last.optString("url", "")).trim();
-                          if (!u.isEmpty()) return u;
-                      }
-                      JSONObject first = imgs.optJSONObject(0);
-                      if (first != null) {
-                          String u = first.optString("link", first.optString("url", "")).trim();
-                          if (!u.isEmpty()) return u;
-                      }
-                  }
-                  return item.optString("image", "").trim();
-              }
+              private void buildRelatedOriginalQueue(final String rawQuery) {
+                  final int myToken = ++searchToken;
+                  final String qLower = rawQuery.toLowerCase(Locale.ROOT).trim();
+                  final int curYear = detectCurrentYear();
 
-              private String buildTrackJsonPayload(JSONObject item, String id, String title, String artist,
-                                                   String audioUrl, String posterUrl, int year, long plays) {
-                  JSONObject obj = new JSONObject();
-                  try {
-                      obj.put("id", id);
-                      obj.put("title", title);
-                      obj.put("artist", artist);
-                      obj.put("url", audioUrl);
-                      obj.put("posterUrl", posterUrl);
-                      obj.put("releaseYear", year);
-                      obj.put("plays", plays);
-                      obj.put("raw", item);
-                  } catch (Exception ignored) {
-                  }
-                  return obj.toString();
-              }
-
-              private void buildRelatedOriginalQueue(String seedQuery) {
-                  final int token = ++searchToken;
-                  SHARED_SONG_NAME = cleanHtml(seedQuery);
+                  SHARED_SONG_NAME = rawQuery;
+                  SHARED_ARTIST_NAME = "Searching " + curYear + " hits...";
                   pushNotification();
+                  ProSongWidgetProvider.pushState(this, isPlaying, true, getActiveCount(), borderFrame);
 
                   netPool.execute(() -> {
-                      if (token != searchToken) return;
-                      synchronized (ProSongService.class) {
-                          SHARED_QUEUE.clear();
-                          SHARED_INDEX = -1;
-                      }
-                      seenKeys.clear();
-                      playedRandomIndices.clear();
+                      List<Track> pool = new ArrayList<>();
+                      Set<String> batchKeys = new HashSet<>();
 
-                      int curYear = detectCurrentYear();
-                      String cleanSeed = seedQuery.trim();
-                      boolean bhaktiWanted = isBhaktiRequested(cleanSeed);
-
-                      if (isGenericBhojpuriQuery(cleanSeed)) {
-                          for (String singer : FAMOUS_BHOJPURI_SINGERS) {
-                              if (token != searchToken) return;
-                              fetchOriginalBatch(singer + " " + curYear, 1, 190.0, cleanSeed);
-                              fetchOriginalBatch(singer + " bhojpuri song", 1, 155.0, cleanSeed);
-                          }
-                      } else if (isGenericHindiQuery(cleanSeed)) {
-                          for (String singer : FAMOUS_HINDI_SINGERS) {
-                              if (token != searchToken) return;
-                              fetchOriginalBatch(singer + " " + curYear, 1, 190.0, cleanSeed);
-                              fetchOriginalBatch(singer + " hindi song", 1, 155.0, cleanSeed);
-                          }
-                      } else if (bhaktiWanted) {
-                          String[] bhaktiSingers = cleanSeed.toLowerCase(Locale.ROOT).contains("hindi")
-                                  ? FAMOUS_HINDI_SINGERS : FAMOUS_BHOJPURI_SINGERS;
-                          fetchOriginalBatch(cleanSeed + " " + curYear, 1, 185.0, cleanSeed);
-                          fetchOriginalBatch(cleanSeed, 1, 165.0, cleanSeed);
-                          for (String singer : bhaktiSingers) {
-                              if (token != searchToken || SHARED_QUEUE.size() >= MAX_SONGS) break;
-                              fetchOriginalBatch(singer + " " + cleanSeed, 1, 145.0, cleanSeed);
-                          }
-                      } else {
-                          fetchOriginalBatch(cleanSeed + " " + curYear, 1, 195.0, cleanSeed);
-                          fetchOriginalBatch(cleanSeed, 1, 175.0, cleanSeed);
-                          String norm = normalizeQuery(cleanSeed);
-                          if (!norm.isEmpty() && !norm.equalsIgnoreCase(cleanSeed)) {
-                              fetchOriginalBatch(norm + " " + curYear, 1, 165.0, cleanSeed);
-                              fetchOriginalBatch(norm, 1, 150.0, cleanSeed);
-                          }
-                          String matchedSinger = matchFamousSinger(cleanSeed, FAMOUS_BHOJPURI_SINGERS);
-                          if (matchedSinger == null) {
-                              matchedSinger = matchFamousSinger(cleanSeed, FAMOUS_HINDI_SINGERS);
-                          }
-                          if (matchedSinger != null) {
-                              fetchOriginalBatch(matchedSinger + " " + curYear, 1, 160.0, cleanSeed);
-                              fetchOriginalBatch(matchedSinger + " hit song", 1, 145.0, cleanSeed);
-                          }
-                      }
-
-                      if (token != searchToken) return;
-
-                      synchronized (ProSongService.class) {
-                          if (!SHARED_QUEUE.isEmpty()) {
-                              Collections.sort(SHARED_QUEUE);
-                              while (SHARED_QUEUE.size() > MAX_SONGS) {
-                                  SHARED_QUEUE.remove(SHARED_QUEUE.size() - 1);
+                      List<String> queries = new ArrayList<>();
+                      queries.add(rawQuery);
+                      if (isGenericLanguageQuery(qLower)) {
+                          if (qLower.contains("bhojpuri")) {
+                              for (String s : FAMOUS_BHOJPURI_SINGERS) {
+                                  queries.add(s + " bhojpuri song");
+                              }
+                          } else if (qLower.contains("hindi")) {
+                              for (String s : FAMOUS_HINDI_SINGERS) {
+                                  queries.add(s + " hindi song");
+                              }
+                          } else {
+                              for (String s : FAMOUS_HINDI_SINGERS) {
+                                  queries.add(s + " song");
+                              }
+                              for (String s : FAMOUS_BHOJPURI_SINGERS) {
+                                  queries.add(s + " song");
                               }
                           }
+                      } else {
+                          queries.add(rawQuery + " song");
+                          queries.add(rawQuery + " official");
                       }
 
-                      if (token != searchToken) return;
+                      for (String sq : queries) {
+                          if (myToken != searchToken) return;
+                          if (pool.size() >= MAX_SONGS) break;
+                          fetchFromSaavnEndpoint(sq, qLower, curYear, pool, batchKeys);
+                      }
+
+                      if (myToken != searchToken) return;
+
+                      Collections.sort(pool);
+                      if (pool.size() > MAX_SONGS) {
+                          pool = new ArrayList<>(pool.subList(0, MAX_SONGS));
+                      }
+
+                      final List<Track> finalList = pool;
                       mainHandler.post(() -> {
-                          if (token != searchToken) return;
-                          int qSize;
+                          if (myToken != searchToken) return;
+                          ProSongWidgetProvider.pushState(this, isPlaying, false, finalList.size(), borderFrame);
+
+                          if (finalList.isEmpty()) {
+                              SHARED_ARTIST_NAME = "No original song found";
+                              pushNotification();
+                              return;
+                          }
+
                           synchronized (ProSongService.class) {
-                              qSize = SHARED_QUEUE.size();
-                          }
-                          ProSongWidgetProvider.pushState(this, isPlaying, false, qSize, borderFrame);
-                          if (qSize > 0) {
+                              SHARED_QUEUE.clear();
+                              SHARED_QUEUE.addAll(finalList);
                               SHARED_INDEX = 0;
+                              seenKeys.clear();
+                              for (Track tr : finalList) {
+                                  seenKeys.add(dedupKey(tr.title, tr.artist));
+                              }
+                              playedRandomIndices.clear();
                               playedRandomIndices.add(0);
-                              playTrackAt(SHARED_QUEUE.get(0));
-                          } else {
-                              isPlaying = false;
-                              releaseWake();
-                              stopMediaLoop();
                           }
+
+                          playTrackAt(finalList.get(0));
                       });
                   });
               }
 
-              private void fetchOriginalBatch(String queryText, int page, double seedWeight, String rawFilterQuery) {
-                  if (SHARED_QUEUE.size() >= MAX_SONGS) return;
+              private String dedupKey(String title, String artist) {
+                  String t = (title == null ? "" : title)
+                          .toLowerCase(Locale.ROOT)
+                          .replaceAll("[^a-z0-9]", "");
+                  String a = (artist == null ? "" : artist)
+                          .toLowerCase(Locale.ROOT)
+                          .replaceAll("[^a-z0-9]", "");
+                  if (a.length() > 18) a = a.substring(0, 18);
+                  return t + "::" + a;
+              }
+
+              private void fetchFromSaavnEndpoint(String subQuery, String originalQueryLower,
+                                                 int curYear, List<Track> out, Set<String> batchKeys) {
                   HttpURLConnection conn = null;
                   try {
-                      String enc = URLEncoder.encode(queryText, "UTF-8");
-                      URL url = new URL(SVN_SEARCH_API + enc + "&page=" + page + "&limit=40");
+                      String encoded = URLEncoder.encode(subQuery, StandardCharsets.UTF_8.name());
+                      URL url = new URL(SVN_SEARCH_API + encoded);
                       conn = (HttpURLConnection) url.openConnection();
                       conn.setConnectTimeout(7000);
                       conn.setReadTimeout(7000);
                       conn.setRequestMethod("GET");
                       conn.setRequestProperty("Accept", "application/json");
+
                       if (conn.getResponseCode() != 200) return;
 
-                      InputStream is = conn.getInputStream();
-                      BufferedReader br = new BufferedReader(new InputStreamReader(is));
+                      BufferedReader br = new BufferedReader(
+                              new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
                       StringBuilder sb = new StringBuilder();
                       String line;
-                      while ((line = br.readLine()) != null) sb.append(line);
+                      while ((line = br.readLine()) != null) {
+                          sb.append(line);
+                      }
                       br.close();
 
                       JSONObject root = new JSONObject(sb.toString());
-                      JSONArray results = null;
-                      if (root.optJSONObject("data") != null && root.optJSONObject("data").optJSONArray("results") != null) {
-                          results = root.optJSONObject("data").optJSONArray("results");
-                      } else if (root.optJSONArray("results") != null) {
-                          results = root.optJSONArray("results");
-                      } else if (root.optJSONArray("data") != null) {
-                          results = root.optJSONArray("data");
-                      }
+                      JSONArray results = extractResultsArray(root);
                       if (results == null) return;
 
-                      List<Track> batchFound = new ArrayList<>();
                       for (int i = 0; i < results.length(); i++) {
-                          if (SHARED_QUEUE.size() + batchFound.size() >= MAX_SONGS) break;
+                          if (out.size() >= MAX_SONGS) break;
                           JSONObject item = results.optJSONObject(i);
                           if (item == null) continue;
 
@@ -6077,72 +6340,36 @@ jobs:
                           if (title.isEmpty()) continue;
 
                           String artist = cleanHtml(item.optString("primaryArtists",
-                                  item.optString("artist", item.optString("singers", ""))));
-                          if (artist.isEmpty() && item.optJSONObject("artists") != null) {
-                              JSONArray primaryArr = item.optJSONObject("artists").optJSONArray("primary");
-                              if (primaryArr != null && primaryArr.length() > 0) {
-                                  StringBuilder names = new StringBuilder();
-                                  for (int a = 0; a < primaryArr.length(); a++) {
-                                      JSONObject aObj = primaryArr.optJSONObject(a);
-                                      if (aObj != null) {
-                                          String n = cleanHtml(aObj.optString("name", ""));
-                                          if (!n.isEmpty()) {
-                                              if (names.length() > 0) names.append(", ");
-                                              names.append(n);
-                                          }
-                                      }
-                                  }
-                                  artist = names.toString();
-                              }
-                          }
+                                  item.optString("artist", item.optString("subtitle", ""))));
 
-                          String lang = cleanHtml(item.optString("language", ""));
-                          String album = "";
-                          if (item.optJSONObject("album") != null) {
-                              album = cleanHtml(item.optJSONObject("album").optString("name", ""));
-                          }
+                          String dKey = dedupKey(title, artist);
+                          if (batchKeys.contains(dKey)) continue;
 
-                          if (hasBlockedTerm(title, artist, lang + " " + album, rawFilterQuery)) continue;
-                          if (!isAllowedTrackForQuery(rawFilterQuery, title, artist, lang, album)) continue;
+                          String streamUrl = extractBestStreamUrl(item);
+                          if (streamUrl.isEmpty()) continue;
 
-                          String audioUrl = pickBestAudioUrl(item);
-                          if (audioUrl == null || audioUrl.isEmpty()) continue;
+                          String posterUrl = extractBestImageUrl(item);
+                          int yr = parseYear(item);
+                          long plays = item.optLong("playCount", item.optLong("plays", 0L));
+                          String id = item.optString("id", streamUrl);
 
-                          String posterUrl = extractPosterUrl(item);
-                          int year = extractYear(item);
-                          long plays = extractPlays(item, i);
-                          String id = item.optString("id", title);
+                          JSONObject cleanSongObj = new JSONObject();
+                          cleanSongObj.put("id", id);
+                          cleanSongObj.put("title", title);
+                          cleanSongObj.put("artist", artist);
+                          cleanSongObj.put("url", streamUrl);
+                          cleanSongObj.put("posterUrl", posterUrl);
+                          cleanSongObj.put("releaseYear", yr);
+                          cleanSongObj.put("plays", plays);
 
-                          String dedupKey = (title.toLowerCase(Locale.ROOT)
-                                  + "|" + artist.toLowerCase(Locale.ROOT)
-                                  + "|" + audioUrl.toLowerCase(Locale.ROOT));
+                          Track cand = new Track(id, title, artist, streamUrl, posterUrl,
+                                  yr, plays, 0.0, cleanSongObj.toString());
+                          if (!isAllowedForQuery(cand, originalQueryLower)) continue;
 
-                          synchronized (ProSongService.class) {
-                              if (seenKeys.contains(dedupKey)) continue;
-                              seenKeys.add(dedupKey);
-                          }
-
-                          double score = computeRankScore(title, artist, i, seedWeight, year, plays);
-                          String payloadJson = buildTrackJsonPayload(
-                                  item, id, title, artist, audioUrl, posterUrl, year, plays);
-                          batchFound.add(new Track(
-                                  id, title, artist, audioUrl, posterUrl, year, plays, score, payloadJson));
-                      }
-
-                      if (!batchFound.isEmpty()) {
-                          synchronized (ProSongService.class) {
-                              for (Track t : batchFound) {
-                                  if (SHARED_QUEUE.size() < MAX_SONGS) {
-                                      SHARED_QUEUE.add(t);
-                                  }
-                              }
-                          }
-                          final int liveCount;
-                          synchronized (ProSongService.class) {
-                              liveCount = SHARED_QUEUE.size();
-                          }
-                          mainHandler.post(() -> ProSongWidgetProvider.pushState(
-                                  ProSongService.this, isPlaying, false, liveCount, borderFrame));
+                          double sc = scoreTrack(cand, originalQueryLower, curYear);
+                          batchKeys.add(dKey);
+                          out.add(new Track(id, title, artist, streamUrl, posterUrl,
+                                  yr, plays, sc, cleanSongObj.toString()));
                       }
                   } catch (Exception ignored) {
                   } finally {
@@ -6150,36 +6377,94 @@ jobs:
                   }
               }
 
-              private String pickBestAudioUrl(JSONObject item) {
-                  JSONArray dl = item.optJSONArray("downloadUrl");
-                  if (dl != null && dl.length() > 0) {
-                      String[] prefs = new String[]{"320kbps", "160kbps", "96kbps", "48kbps"};
-                      for (String p : prefs) {
-                          for (int i = 0; i < dl.length(); i++) {
-                              JSONObject obj = dl.optJSONObject(i);
-                              if (obj != null) {
-                                  String q = obj.optString("quality", "");
-                                  String u = obj.optString("link", obj.optString("url", ""));
-                                  if (!u.isEmpty() && q.contains(p)) return u;
-                              }
-                          }
-                      }
-                      for (int i = dl.length() - 1; i >= 0; i--) {
-                          JSONObject obj = dl.optJSONObject(i);
-                          if (obj != null) {
-                              String u = obj.optString("link", obj.optString("url", ""));
-                              if (!u.isEmpty()) return u;
-                          }
+              private JSONArray extractResultsArray(JSONObject root) {
+                  if (root == null) return null;
+                  if (root.has("data") && root.opt("data") instanceof JSONObject) {
+                      JSONObject dataObj = root.optJSONObject("data");
+                      if (dataObj != null && dataObj.has("results") && dataObj.opt("results") instanceof JSONArray) {
+                          return dataObj.optJSONArray("results");
                       }
                   }
-                  String direct = item.optString("url", item.optString("media_url", ""));
-                  return direct.trim();
+                  if (root.has("results") && root.opt("results") instanceof JSONArray) {
+                      return root.optJSONArray("results");
+                  }
+                  if (root.has("data") && root.opt("data") instanceof JSONArray) {
+                      return root.optJSONArray("data");
+                  }
+                  return null;
+              }
+
+              private String extractBestStreamUrl(JSONObject item) {
+                  Object dlObj = item.opt("downloadUrl");
+                  if (dlObj instanceof JSONArray) {
+                      JSONArray arr = (JSONArray) dlObj;
+                      String chosen = "";
+                      for (int i = 0; i < arr.length(); i++) {
+                          Object entry = arr.opt(i);
+                          if (entry instanceof JSONObject) {
+                              JSONObject qObj = (JSONObject) entry;
+                              String u = qObj.optString("url", qObj.optString("link", ""));
+                              String q = qObj.optString("quality", "");
+                              if (!u.isEmpty()) {
+                                  chosen = u;
+                                  if (q.contains("320") || q.contains("160")) return u;
+                              }
+                          } else if (entry instanceof String) {
+                              String u = (String) entry;
+                              if (!u.isEmpty()) chosen = u;
+                          }
+                      }
+                      if (!chosen.isEmpty()) return chosen;
+                  }
+                  String direct = item.optString("url", item.optString("streamUrl", item.optString("media_url", "")));
+                  return direct == null ? "" : direct.trim();
+              }
+
+              private String extractBestImageUrl(JSONObject item) {
+                  Object imgObj = item.opt("image");
+                  if (imgObj instanceof JSONArray) {
+                      JSONArray arr = (JSONArray) imgObj;
+                      String chosen = "";
+                      for (int i = 0; i < arr.length(); i++) {
+                          Object entry = arr.opt(i);
+                          if (entry instanceof JSONObject) {
+                              String u = ((JSONObject) entry).optString("url", ((JSONObject) entry).optString("link", ""));
+                              if (!u.isEmpty()) chosen = u;
+                          } else if (entry instanceof String) {
+                              String u = (String) entry;
+                              if (!u.isEmpty()) chosen = u;
+                          }
+                      }
+                      if (!chosen.isEmpty()) return chosen;
+                  }
+                  String direct = item.optString("posterUrl", item.optString("thumbnail", ""));
+                  return direct == null ? "" : direct.trim();
+              }
+
+              private int parseYear(JSONObject item) {
+                  Object yObj = item.opt("year");
+                  if (yObj instanceof Number) return ((Number) yObj).intValue();
+                  if (yObj != null) {
+                      try {
+                          return Integer.parseInt(String.valueOf(yObj).replaceAll("[^0-9]", ""));
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  String rel = item.optString("releaseDate", "");
+                  if (rel.length() >= 4) {
+                      try {
+                          return Integer.parseInt(rel.substring(0, 4));
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  return 0;
               }
 
               private void playTrackAt(Track track) {
                   if (track == null || track.url == null || track.url.isEmpty()) return;
                   webSourceActive = false;
                   lastWebPosterUrl = "";
+                  activePartyTrack = track;
                   SHARED_SONG_NAME = track.title;
                   SHARED_ARTIST_NAME = track.artist.isEmpty()
                           ? ("</> Dev " + DEV_NAME + " • Powered by Vidofy")
@@ -6202,6 +6487,18 @@ jobs:
                           isPlaying = true;
                           startMediaLoop();
                           pushNotification();
+                          if (partyEngine != null && partyEngine.isHostRunning()) {
+                              partyEngine.broadcastPartyEvent(
+                                      "PLAY",
+                                      track.id,
+                                      track.title,
+                                      track.artist,
+                                      track.url,
+                                      track.posterUrl,
+                                      true,
+                                      safeCurrentPositionMs()
+                              );
+                          }
                       });
                       mp.setOnErrorListener((player, what, extra) -> {
                           isPlaying = false;
@@ -6219,21 +6516,187 @@ jobs:
                   }
               }
 
+              private void togglePlayPause() {
+                  if (webSourceActive) {
+                      VidofyWebBridge.sendCommandToWeb("TOGGLE");
+                      isPlaying = !isPlaying;
+                      if (isPlaying) {
+                          acquireWake();
+                          startMediaLoop();
+                      } else {
+                          releaseWake();
+                          stopMediaLoop();
+                      }
+                      return;
+                  }
+
+                  try {
+                      if (mp != null && isPrepared) {
+                          if (mp.isPlaying()) {
+                              long pos = safeCurrentPositionMs();
+                              mp.pause();
+                              isPlaying = false;
+                              releaseWake();
+                              stopMediaLoop();
+                              if (partyEngine != null && partyEngine.isHostRunning() && activePartyTrack != null) {
+                                  partyEngine.broadcastPartyEvent(
+                                          "PAUSE",
+                                          activePartyTrack.id,
+                                          activePartyTrack.title,
+                                          activePartyTrack.artist,
+                                          activePartyTrack.url,
+                                          activePartyTrack.posterUrl,
+                                          false,
+                                          pos
+                                  );
+                              }
+                          } else {
+                              acquireWake();
+                              mp.start();
+                              isPlaying = true;
+                              startMediaLoop();
+                              pushNotification();
+                              if (partyEngine != null && partyEngine.isHostRunning() && activePartyTrack != null) {
+                                  partyEngine.broadcastPartyEvent(
+                                          "PLAY",
+                                          activePartyTrack.id,
+                                          activePartyTrack.title,
+                                          activePartyTrack.artist,
+                                          activePartyTrack.url,
+                                          activePartyTrack.posterUrl,
+                                          true,
+                                          safeCurrentPositionMs()
+                                  );
+                              }
+                          }
+                      } else if (offlineModeActive && !OFFLINE_QUEUE.isEmpty()) {
+                          int idx = (OFFLINE_INDEX >= 0 && OFFLINE_INDEX < OFFLINE_QUEUE.size()) ? OFFLINE_INDEX : 0;
+                          OFFLINE_INDEX = idx;
+                          playTrackAt(OFFLINE_QUEUE.get(idx));
+                      } else if (playlistModeActive && !PLAYLIST_QUEUE.isEmpty()) {
+                          int idx = (PLAYLIST_INDEX >= 0 && PLAYLIST_INDEX < PLAYLIST_QUEUE.size()) ? PLAYLIST_INDEX : 0;
+                          PLAYLIST_INDEX = idx;
+                          playTrackAt(PLAYLIST_QUEUE.get(idx));
+                      } else if (!SHARED_QUEUE.isEmpty()) {
+                          int idx = (SHARED_INDEX >= 0 && SHARED_INDEX < SHARED_QUEUE.size()) ? SHARED_INDEX : 0;
+                          SHARED_INDEX = idx;
+                          playTrackAt(SHARED_QUEUE.get(idx));
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void playSequentialNextTrack() {
+                  if (offlineModeActive) {
+                      if (OFFLINE_QUEUE.isEmpty()) return;
+                      int nextIdx = (OFFLINE_INDEX + 1) % OFFLINE_QUEUE.size();
+                      OFFLINE_INDEX = nextIdx;
+                      playedRandomIndices.add(nextIdx);
+                      playTrackAt(OFFLINE_QUEUE.get(nextIdx));
+                      return;
+                  }
+                  if (playlistModeActive) {
+                      if (PLAYLIST_QUEUE.isEmpty()) return;
+                      int nextIdx = (PLAYLIST_INDEX + 1) % PLAYLIST_QUEUE.size();
+                      PLAYLIST_INDEX = nextIdx;
+                      playedRandomIndices.add(nextIdx);
+                      playTrackAt(PLAYLIST_QUEUE.get(nextIdx));
+                      return;
+                  }
+                  if (SHARED_QUEUE.isEmpty()) return;
+                  int nextIdx = (SHARED_INDEX + 1) % SHARED_QUEUE.size();
+                  SHARED_INDEX = nextIdx;
+                  playedRandomIndices.add(nextIdx);
+                  playTrackAt(SHARED_QUEUE.get(nextIdx));
+              }
+
+              private void playRandomNextTrack() {
+                  if (offlineModeActive) {
+                      if (OFFLINE_QUEUE.isEmpty()) return;
+                      int total = OFFLINE_QUEUE.size();
+                      if (playedRandomIndices.size() >= total) playedRandomIndices.clear();
+                      List<Integer> candidates = new ArrayList<>();
+                      for (int i = 0; i < total; i++) {
+                          if (!playedRandomIndices.contains(i)) candidates.add(i);
+                      }
+                      int pick = candidates.isEmpty()
+                              ? random.nextInt(total)
+                              : candidates.get(random.nextInt(candidates.size()));
+                      OFFLINE_INDEX = pick;
+                      playedRandomIndices.add(pick);
+                      playTrackAt(OFFLINE_QUEUE.get(pick));
+                      return;
+                  }
+                  if (playlistModeActive) {
+                      if (PLAYLIST_QUEUE.isEmpty()) return;
+                      int total = PLAYLIST_QUEUE.size();
+                      if (playedRandomIndices.size() >= total) playedRandomIndices.clear();
+                      List<Integer> candidates = new ArrayList<>();
+                      for (int i = 0; i < total; i++) {
+                          if (!playedRandomIndices.contains(i)) candidates.add(i);
+                      }
+                      int pick = candidates.isEmpty()
+                              ? random.nextInt(total)
+                              : candidates.get(random.nextInt(candidates.size()));
+                      PLAYLIST_INDEX = pick;
+                      playedRandomIndices.add(pick);
+                      playTrackAt(PLAYLIST_QUEUE.get(pick));
+                      return;
+                  }
+                  if (SHARED_QUEUE.isEmpty()) return;
+                  int total = SHARED_QUEUE.size();
+                  if (playedRandomIndices.size() >= total) playedRandomIndices.clear();
+                  List<Integer> candidates = new ArrayList<>();
+                  for (int i = 0; i < total; i++) {
+                      if (!playedRandomIndices.contains(i)) candidates.add(i);
+                  }
+                  int pick = candidates.isEmpty()
+                          ? random.nextInt(total)
+                          : candidates.get(random.nextInt(candidates.size()));
+                  SHARED_INDEX = pick;
+                  playedRandomIndices.add(pick);
+                  playTrackAt(SHARED_QUEUE.get(pick));
+              }
+
+              private void playPrevTrack() {
+                  if (offlineModeActive) {
+                      if (OFFLINE_QUEUE.isEmpty()) return;
+                      int prevIdx = (OFFLINE_INDEX - 1 + OFFLINE_QUEUE.size()) % OFFLINE_QUEUE.size();
+                      OFFLINE_INDEX = prevIdx;
+                      playTrackAt(OFFLINE_QUEUE.get(prevIdx));
+                      return;
+                  }
+                  if (playlistModeActive) {
+                      if (PLAYLIST_QUEUE.isEmpty()) return;
+                      int prevIdx = (PLAYLIST_INDEX - 1 + PLAYLIST_QUEUE.size()) % PLAYLIST_QUEUE.size();
+                      PLAYLIST_INDEX = prevIdx;
+                      playTrackAt(PLAYLIST_QUEUE.get(prevIdx));
+                      return;
+                  }
+                  if (SHARED_QUEUE.isEmpty()) return;
+                  int prevIdx = (SHARED_INDEX - 1 + SHARED_QUEUE.size()) % SHARED_QUEUE.size();
+                  SHARED_INDEX = prevIdx;
+                  playTrackAt(SHARED_QUEUE.get(prevIdx));
+              }
+
               @Override
               public void onDestroy() {
                   isPlaying = false;
-                  isPrepared = false;
                   mainHandler.removeCallbacks(mediaTicker);
+                  if (partyEngine != null) {
+                      partyEngine.release();
+                      partyEngine = null;
+                  }
                   releaseWake();
-                  try {
-                      if (mp != null) {
+                  if (mp != null) {
+                      try {
                           mp.stop();
                           mp.release();
-                          mp = null;
+                      } catch (Exception ignored) {
                       }
-                  } catch (Exception ignored) {}
+                      mp = null;
+                  }
                   netPool.shutdownNow();
-                  stopForeground(true);
                   super.onDestroy();
               }
 
@@ -6247,61 +6710,61 @@ jobs:
           manifest_path = os.path.join(base, "AndroidManifest.xml")
           if os.path.exists(manifest_path):
               with open(manifest_path, "r", encoding="utf-8") as f:
-                  m = f.read()
+                  manifest = f.read()
 
               needed_perms = [
-                  "android.permission.INTERNET",
-                  "android.permission.RECORD_AUDIO",
-                  "android.permission.WAKE_LOCK",
-                  "android.permission.FOREGROUND_SERVICE",
-                  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-                  "android.permission.POST_NOTIFICATIONS",
-                  "android.permission.SYSTEM_ALERT_WINDOW",
-                  "android.permission.READ_MEDIA_AUDIO",
-                  "android.permission.READ_EXTERNAL_STORAGE"
+                  '<uses-permission android:name="android.permission.INTERNET" />',
+                  '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+                  '<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />',
+                  '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+                  '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
+                  '<uses-permission android:name="android.permission.WAKE_LOCK" />',
+                  '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+                  '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+                  '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+                  '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'
               ]
+
+              m_open_end = re.search(r"<manifest\b[^>]*>", manifest, flags=re.DOTALL)
+              insert_at = m_open_end.end() if m_open_end else 0
+              perm_lines = []
               for perm in needed_perms:
-                  if perm not in m:
-                      m = m.replace("<manifest", '<manifest\n    xmlns:android="http://schemas.android.com/apk/res/android"', 1) if "xmlns:android=" not in m else m
-                      m = m.replace("<application", f'<uses-permission android:name="{perm}" />\n\n    <application', 1)
+                  if perm not in manifest:
+                      perm_lines.append(perm)
+              if perm_lines:
+                  manifest = manifest[:insert_at] + "\n    " + "\n    ".join(perm_lines) + manifest[insert_at:]
 
-              if 'android:maxSdkVersion="32"' not in m and 'android.permission.READ_EXTERNAL_STORAGE' in m:
-                  m = m.replace(
-                      '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
-                      '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'
-                  )
-
-              if "android.intent.category.LAUNCHER" in m and 'android:launchMode="singleTask"' not in m:
-                  m = m.replace("<activity", '<activity\n            android:launchMode="singleTask"', 1)
-
-              extras_xml = """
-                  <activity
-                      android:name=".MicTriggerActivity"
-                      android:exported="false"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-                  <activity
-                      android:name=".EdgeOverlayPermissionActivity"
-                      android:exported="false"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-                  <activity
-                      android:name=".SongQueueActivity"
-                      android:exported="false"
-                      android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
-
+              service_and_receivers = """
                   <service
-                      android:name=".EdgeStickyOverlayService"
-                      android:exported="false" />
-
-                  <service
-                      android:name=".ProSongService"
-                      android:enabled="true"
+                      android:name="com.vidofy.widgetplay.ProSongService"
                       android:exported="false"
                       android:foregroundServiceType="mediaPlayback" />
 
+                  <service
+                      android:name="com.vidofy.widgetplay.EdgeStickyOverlayService"
+                      android:exported="false" />
+
+                  <activity
+                      android:name="com.vidofy.widgetplay.EdgeOverlayPermissionActivity"
+                      android:exported="false"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+                  <activity
+                      android:name="com.vidofy.widgetplay.SongQueueActivity"
+                      android:exported="false"
+                      android:launchMode="singleTop"
+                      android:taskAffinity=""
+                      android:excludeFromRecents="true"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+                  <activity
+                      android:name="com.vidofy.widgetplay.MicTriggerActivity"
+                      android:exported="false"
+                      android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
                   <receiver
-                      android:name=".ProSongWidgetProvider"
+                      android:name="com.vidofy.widgetplay.ProSongWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -6311,6 +6774,7 @@ jobs:
                           <action android:name="com.vidofy.widgetplay.CMD_NEXT" />
                           <action android:name="com.vidofy.widgetplay.CMD_RANDOM_NEXT" />
                           <action android:name="com.vidofy.widgetplay.CMD_OPEN_LIST" />
+                          <action android:name="com.vidofy.widgetplay.TOGGLE_LAN_SYNC" />
                       </intent-filter>
                       <meta-data
                           android:name="android.appwidget.provider"
@@ -6318,7 +6782,7 @@ jobs:
                   </receiver>
 
                   <receiver
-                      android:name=".RoundSongWidgetProvider"
+                      android:name="com.vidofy.widgetplay.RoundSongWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -6329,7 +6793,7 @@ jobs:
                   </receiver>
 
                   <receiver
-                      android:name=".EdgeVerticalWidgetProvider"
+                      android:name="com.vidofy.widgetplay.EdgeVerticalWidgetProvider"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -6339,11 +6803,18 @@ jobs:
                           android:resource="@xml/edge_vertical_widget_info" />
                   </receiver>
               """
-              if "com.vidofy.widgetplay.ProSongService" not in m:
-                  m = m.replace("</application>", extras_xml + "\n    </application>", 1)
+
+              for cls in [
+                  "ProSongService", "EdgeStickyOverlayService", "EdgeOverlayPermissionActivity",
+                  "SongQueueActivity", "MicTriggerActivity",
+                  "ProSongWidgetProvider", "RoundSongWidgetProvider", "EdgeVerticalWidgetProvider"
+              ]:
+                  if "com.vidofy.widgetplay." + cls not in manifest and "</application>" in manifest:
+                      manifest = manifest.replace("</application>", service_and_receivers + "\n</application>", 1)
+                      break
 
               with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(m)
+                  f.write(manifest)
           PY
 
       - name: Build Debug APK with Gradle
@@ -6352,8 +6823,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
-      - name: Upload Vidofy APK Artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Vidofy-APK
+          name: vidofy-widget-webview-apk
           path: android/app/build/outputs/apk/debug/*.apk
