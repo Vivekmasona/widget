@@ -1,4 +1,4 @@
-name: Build Party Widget APK
+name: Build Vidofy Party Heavy App & Widget
 
 on:
   push:
@@ -16,8 +16,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Project & Code
+      - name: Setup Android SDK & Project
         run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDK_BIN" ]; then
+            SDK_DIR=$(dirname "$SDK_BIN")
+            echo "$SDK_DIR" >> "$GITHUB_PATH"
+            export PATH="$SDK_DIR:$PATH"
+            yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+            sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+          fi
+
           mkdir -p app/src/main/java/com/vidofy/party app/src/main/res/layout app/src/main/res/xml app/src/main/res/values
 
           cat << 'EOF' > settings.gradle
@@ -54,8 +64,8 @@ jobs:
               applicationId 'com.vidofy.party'
               minSdk 21
               targetSdk 33
-              versionCode 1
-              versionName '1.0'
+              versionCode 2
+              versionName '2.0'
             }
             compileOptions {
               sourceCompatibility JavaVersion.VERSION_17
@@ -73,8 +83,9 @@ jobs:
           cat << 'EOF' > app/src/main/res/xml/widget_info.xml
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
             android:initialLayout="@layout/party_widget"
-            android:minWidth="240dp"
-            android:minHeight="60dp"
+            android:minWidth="250dp"
+            android:minHeight="64dp"
+            android:resizeMode="horizontal"
             android:updatePeriodMillis="0"
             android:widgetCategory="home_screen" />
           EOF
@@ -83,7 +94,7 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#000000"
+            android:background="#0B0E14"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="8dp">
@@ -94,9 +105,10 @@ jobs:
               android:layout_height="wrap_content"
               android:layout_weight="1"
               android:singleLine="true"
-              android:text="Party (0/10)"
+              android:text="Vidofy Party (0/10)"
               android:textColor="#00E5FF"
-              android:textSize="12sp" />
+              android:textSize="12sp"
+              android:textStyle="bold" />
 
             <Button
               android:id="@+id/btn_play"
@@ -121,6 +133,164 @@ jobs:
           </LinearLayout>
           EOF
 
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#0B0E14"
+            android:padding="14dp">
+
+            <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+              <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="VIDOFY PARTY STUDIO"
+                android:textColor="#00E5FF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+              <TextView
+                android:id="@+id/tv_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Local Limit: 10 Songs | Saavn Ready"
+                android:textColor="#9AA4B2"
+                android:textSize="12sp" />
+
+              <TextView
+                android:id="@+id/tv_now_playing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#131924"
+                android:padding="12dp"
+                android:text="Now Playing: None"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                  android:id="@+id/btn_main_play"
+                  android:layout_width="0dp"
+                  android:layout_height="44dp"
+                  android:layout_weight="1"
+                  android:text="Play / Pause" />
+
+                <Button
+                  android:id="@+id/btn_main_next"
+                  android:layout_width="0dp"
+                  android:layout_height="44dp"
+                  android:layout_marginStart="8dp"
+                  android:layout_weight="1"
+                  android:text="Next Song" />
+              </LinearLayout>
+
+              <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Saavn Song Search"
+                android:textColor="#00E5FF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+              <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <EditText
+                  android:id="@+id/et_search"
+                  android:layout_width="0dp"
+                  android:layout_height="44dp"
+                  android:layout_weight="1"
+                  android:background="#131924"
+                  android:hint="Search song or singer..."
+                  android:padding="10dp"
+                  android:textColor="#FFFFFF"
+                  android:textColorHint="#6C7685"
+                  android:textSize="13sp" />
+
+                <Button
+                  android:id="@+id/btn_search"
+                  android:layout_width="wrap_content"
+                  android:layout_height="44dp"
+                  android:layout_marginStart="8dp"
+                  android:text="Fetch" />
+              </LinearLayout>
+
+              <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Party Sync (Hotspot / Wi-Fi)"
+                android:textColor="#00E5FF"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+              <TextView
+                android:id="@+id/tv_host_ip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#131924"
+                android:padding="10dp"
+                android:text="My IP: Checking..."
+                android:textColor="#00E5FF"
+                android:textSize="13sp" />
+
+              <Button
+                android:id="@+id/btn_start_host"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:text="Start / Stop Party Host (8765)" />
+
+              <EditText
+                android:id="@+id/et_guest_ip"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:background="#131924"
+                android:hint="Guest: Enter Host IP (e.g. 192.168.43.1)"
+                android:padding="10dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6C7685"
+                android:textSize="13sp" />
+
+              <Button
+                android:id="@+id/btn_join_guest"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:text="Join Party as Guest" />
+
+              <TextView
+                android:id="@+id/tv_playlist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="#131924"
+                android:padding="12dp"
+                android:text="Queue (Max 10):"
+                android:textColor="#DCE3EC"
+                android:textSize="12sp" />
+            </LinearLayout>
+          </ScrollView>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
@@ -132,9 +302,19 @@ jobs:
             <application
               android:label="@string/app_name"
               android:usesCleartextTraffic="true">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+
               <service
                 android:name=".PartyService"
                 android:exported="false" />
+
               <receiver
                 android:name=".PartyWidget"
                 android:exported="true">
@@ -189,7 +369,8 @@ jobs:
             static final List<String[]> SONGS = new ArrayList<>();
             static int idx = 0;
             static boolean isPlaying = false;
-            static String title = "Party";
+            static String title = "Vidofy Party";
+            static String hostIp = "192.168.43.1";
 
             MediaPlayer mp;
             ServerSocket server;
@@ -199,6 +380,7 @@ jobs:
             @Override
             public void onCreate() {
               super.onCreate();
+              hostIp = readLocalIp();
               if (Build.VERSION.SDK_INT >= 26) {
                 NotificationChannel ch = new NotificationChannel("p", "Party", NotificationManager.IMPORTANCE_LOW);
                 getSystemService(NotificationManager.class).createNotificationChannel(ch);
@@ -210,7 +392,18 @@ jobs:
               mp = new MediaPlayer();
               mp.setOnCompletionListener(p -> nextSong());
               loadLocal10();
-              loadSaavn("bhojpuri party");
+              loadSaavn("bhojpuri hits");
+            }
+
+            String readLocalIp() {
+              try {
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                int ip = wm != null ? wm.getConnectionInfo().getIpAddress() : 0;
+                if (ip != 0) {
+                  return String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
+                }
+              } catch (Exception ignored) {}
+              return "192.168.43.1";
             }
 
             void loadLocal10() {
@@ -224,7 +417,7 @@ jobs:
                 while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
                   String t = c.getString(0);
                   String p = c.getString(1);
-                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Song" : t, p});
+                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Local Song" : t, p});
                 }
               } catch (Exception ignored) {}
               if (!SONGS.isEmpty()) title = SONGS.get(0)[0];
@@ -246,6 +439,7 @@ jobs:
                     ? root.optJSONObject("data").optJSONArray("results")
                     : root.optJSONArray("results");
                   if (res != null) {
+                    SONGS.clear();
                     for (int i = 0; i < res.length() && SONGS.size() < LIMIT; i++) {
                       JSONObject item = res.getJSONObject(i);
                       String n = item.optString("name", "Saavn Song");
@@ -259,10 +453,28 @@ jobs:
                       }
                       if (!stream.isEmpty()) SONGS.add(new String[]{n, stream});
                     }
+                    if (SONGS.size() < LIMIT) loadLocalAppend();
                   }
+                  idx = 0;
+                  if (!SONGS.isEmpty()) title = SONGS.get(0)[0];
                   ui.post(() -> PartyWidget.refresh(PartyService.this));
                 } catch (Exception ignored) {}
               }).start();
+            }
+
+            void loadLocalAppend() {
+              Uri u = Build.VERSION.SDK_INT >= 29
+                ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+                : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+              try (Cursor c = getContentResolver().query(u,
+                new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA},
+                null, null, null)) {
+                while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
+                  String t = c.getString(0);
+                  String p = c.getString(1);
+                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Local Song" : t, p});
+                }
+              } catch (Exception ignored) {}
             }
 
             void playCurrent() {
@@ -275,23 +487,19 @@ jobs:
                   PartyWidget.refresh(this);
                   return;
                 }
-                mp.reset();
-                mp.setDataSource(SONGS.get(idx)[1]);
-                mp.setOnPreparedListener(p -> {
-                  p.start();
-                  isPlaying = true;
-                  title = SONGS.get(idx)[0];
-                  broadcast("PLAY", SONGS.get(idx)[1], 0);
-                  PartyWidget.refresh(this);
-                });
-                mp.prepareAsync();
+                startIndex(idx);
               } catch (Exception ignored) {}
             }
 
             void nextSong() {
               if (SONGS.isEmpty()) return;
               idx = (idx + 1) % SONGS.size();
+              startIndex(idx);
+            }
+
+            void startIndex(int i) {
               try {
+                idx = i;
                 mp.reset();
                 mp.setDataSource(SONGS.get(idx)[1]);
                 mp.setOnPreparedListener(p -> {
@@ -306,10 +514,11 @@ jobs:
             }
 
             void toggleParty() {
+              hostIp = readLocalIp();
               if (server != null) {
                 try { server.close(); } catch (Exception ignored) {}
                 server = null;
-                Toast.makeText(this, "Party OFF", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Party Host OFF", Toast.LENGTH_SHORT).show();
                 return;
               }
               new Thread(() -> {
@@ -322,12 +531,45 @@ jobs:
                   }
                 } catch (Exception ignored) {}
               }).start();
-              WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-              int ip = wm != null ? wm.getConnectionInfo().getIpAddress() : 0;
-              String hostIp = ip != 0
-                ? String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff)
-                : "192.168.43.1";
               Toast.makeText(this, "Host IP: " + hostIp + ":8765", Toast.LENGTH_LONG).show();
+            }
+
+            void joinGuest(String ip) {
+              if (ip == null || ip.trim().isEmpty()) return;
+              new Thread(() -> {
+                try {
+                  Socket s = new Socket(ip.trim(), 8765);
+                  BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream()));
+                  String line;
+                  while ((line = br.readLine()) != null) {
+                    String[] parts = line.split("\\|", 4);
+                    if (parts.length >= 3) {
+                      String act = parts[0];
+                      String t = parts[1];
+                      String url = parts[2];
+                      ui.post(() -> {
+                        if ("PLAY".equals(act) && !url.isEmpty()) {
+                          title = t;
+                          try {
+                            mp.reset();
+                            mp.setDataSource(url);
+                            mp.setOnPreparedListener(p -> {
+                              p.start();
+                              isPlaying = true;
+                              PartyWidget.refresh(PartyService.this);
+                            });
+                            mp.prepareAsync();
+                          } catch (Exception ignored) {}
+                        } else if ("PAUSE".equals(act) && mp.isPlaying()) {
+                          mp.pause();
+                          isPlaying = false;
+                          PartyWidget.refresh(PartyService.this);
+                        }
+                      });
+                    }
+                  }
+                } catch (Exception ignored) {}
+              }).start();
             }
 
             void broadcast(String type, String url, int pos) {
@@ -346,12 +588,123 @@ jobs:
                 if (ACT_PLAY.equals(a)) playCurrent();
                 else if (ACT_NEXT.equals(a)) nextSong();
                 else if (ACT_PARTY.equals(a)) toggleParty();
+                else if ("SEARCH".equals(a)) loadSaavn(intent.getStringExtra("q"));
+                else if ("GUEST".equals(a)) joinGuest(intent.getStringExtra("ip"));
               }
               return START_STICKY;
             }
 
             @Override
             public IBinder onBind(Intent intent) { return null; }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/vidofy/party/MainActivity.java
+          package com.vidofy.party;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+            Handler h = new Handler(Looper.getMainLooper());
+            Runnable refreshLoop = new Runnable() {
+              @Override
+              public void run() {
+                updateUi();
+                h.postDelayed(this, 1000);
+              }
+            };
+
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+
+              Intent svc = new Intent(this, PartyService.class);
+              if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+              else startService(svc);
+
+              EditText etSearch = findViewById(R.id.et_search);
+              EditText etGuestIp = findViewById(R.id.et_guest_ip);
+
+              findViewById(R.id.btn_main_play).setOnClickListener(v -> sendAct(PartyService.ACT_PLAY));
+              findViewById(R.id.btn_main_next).setOnClickListener(v -> sendAct(PartyService.ACT_NEXT));
+              findViewById(R.id.btn_start_host).setOnClickListener(v -> sendAct(PartyService.ACT_PARTY));
+
+              findViewById(R.id.btn_search).setOnClickListener(v -> {
+                String q = etSearch.getText().toString().trim();
+                if (q.isEmpty()) q = "bhojpuri party";
+                Intent i = new Intent(this, PartyService.class);
+                i.setAction("SEARCH");
+                i.putExtra("q", q);
+                startSvc(i);
+                Toast.makeText(this, "Searching Saavn...", Toast.LENGTH_SHORT).show();
+              });
+
+              findViewById(R.id.btn_join_guest).setOnClickListener(v -> {
+                String ip = etGuestIp.getText().toString().trim();
+                if (ip.isEmpty()) {
+                  Toast.makeText(this, "Host IP likho", Toast.LENGTH_SHORT).show();
+                  return;
+                }
+                Intent i = new Intent(this, PartyService.class);
+                i.setAction("GUEST");
+                i.putExtra("ip", ip);
+                startSvc(i);
+                Toast.makeText(this, "Joining " + ip + ":8765", Toast.LENGTH_SHORT).show();
+              });
+
+              updateUi();
+            }
+
+            void sendAct(String act) {
+              Intent i = new Intent(this, PartyService.class);
+              i.setAction(act);
+              startSvc(i);
+              h.postDelayed(this::updateUi, 300);
+            }
+
+            void startSvc(Intent i) {
+              if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+              else startService(i);
+            }
+
+            void updateUi() {
+              TextView tvNow = findViewById(R.id.tv_now_playing);
+              TextView tvIp = findViewById(R.id.tv_host_ip);
+              TextView tvList = findViewById(R.id.tv_playlist);
+              Button btnPlay = findViewById(R.id.btn_main_play);
+
+              tvNow.setText((PartyService.isPlaying ? "Playing: " : "Paused/Ready: ") + PartyService.title);
+              btnPlay.setText(PartyService.isPlaying ? "Pause" : "Play");
+              tvIp.setText("My IP: " + PartyService.hostIp + ":8765");
+
+              StringBuilder sb = new StringBuilder("Queue (" + PartyService.SONGS.size() + "/" + PartyService.LIMIT + "):\n");
+              for (int i = 0; i < PartyService.SONGS.size(); i++) {
+                sb.append(i + 1).append(". ").append(PartyService.SONGS.get(i)[0]).append("\n");
+              }
+              tvList.setText(sb.toString());
+            }
+
+            @Override
+            protected void onResume() {
+              super.onResume();
+              h.post(refreshLoop);
+            }
+
+            @Override
+            protected void onPause() {
+              super.onPause();
+              h.removeCallbacks(refreshLoop);
+            }
           }
           EOF
 
