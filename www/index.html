@@ -21,27 +21,28 @@
       justify-content: center;
       text-align: center;
       padding: 20px;
+      overflow: hidden;
     }
     .vfy-card {
       width: 100%;
       max-width: 360px;
       background: linear-gradient(180deg, #162238 0%, #070b14 55%, #020306 100%);
-      border: 1.5px solid #38bdf8;
+      border: 1.5px solid #2db8da;
       border-radius: 18px;
       padding: 24px 18px;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 24px rgba(45, 184, 218, 0.2);
     }
     .vfy-badge {
       display: inline-block;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
-      color: #7dd3fc;
+      color: #2db8da;
       background: #0b1220;
       border: 1px solid #1e293b;
       border-radius: 999px;
       padding: 4px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     h1 {
       font-size: 20px;
@@ -55,29 +56,142 @@
       color: #94a3b8;
       margin-bottom: 16px;
     }
+    .vfy-spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 14px auto;
+      border-radius: 50%;
+      border: 3.5px solid rgba(45, 184, 218, 0.2);
+      border-top-color: #2db8da;
+      animation: vfySpin 0.85s linear infinite;
+    }
+    @keyframes vfySpin {
+      to { transform: rotate(360deg); }
+    }
     .vfy-btn {
       display: inline-block;
       text-decoration: none;
-      background: #2563eb;
-      color: #ffffff;
+      background: #10131a;
+      color: #2db8da;
       font-size: 13px;
       font-weight: 700;
       padding: 10px 18px;
       border-radius: 10px;
-      border: 1px solid #60a5fa;
+      border: 1px solid #2db8da;
+      cursor: pointer;
+    }
+    .vfy-btn:active {
+      background: #14323b;
+      color: #ffffff;
+    }
+    .vfy-hidden {
+      display: none;
+    }
+    .vfy-footer {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .vfy-footer span {
+      color: #2db8da;
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
-  <div class="vfy-card">
-    <div class="vfy-badge">VFy • WEBVIEW</div>
+  <!-- Loading State (Late / Connecting) -->
+  <div id="vfyLoadingState" class="vfy-card">
+    <div class="vfy-badge">VFy • LOADING</div>
+    <div class="vfy-spinner" aria-hidden="true"></div>
     <h1>Vidofy</h1>
-    <p>Connecting to live session. If offline or retrying, tap below to reload.</p>
-    <a class="vfy-btn" href="./index.html">Reload</a>
+    <p id="vfyLoadingText">Connecting to live session...</p>
+    <div class="vfy-footer"><span>&lt;/&gt; Dev Vivek Masona</span> • Powered by Vidofy</div>
+  </div>
+
+  <!-- Offline / Data Off State -->
+  <div id="vfyOfflineState" class="vfy-card vfy-hidden">
+    <div class="vfy-badge">VFy • OFFLINE</div>
+    <h1>No Internet Connection</h1>
+    <p>Mobile data or Wi-Fi is off. Offline songs and local queue remain available; reconnect for live stream.</p>
+    <button id="vfyRetryBtn" class="vfy-btn" type="button">Check Connection</button>
+    <div class="vfy-footer"><span>&lt;/&gt; Dev Vivek Masona</span> • Powered by Vidofy</div>
   </div>
 
   <script>
     (function () {
+      var MAIN_URL = "https://vidofy.vercel.app";
+      var loadingCard = document.getElementById("vfyLoadingState");
+      var offlineCard = document.getElementById("vfyOfflineState");
+      var loadingText = document.getElementById("vfyLoadingText");
+      var retryBtn = document.getElementById("vfyRetryBtn");
+      var slowTimer = null;
+      var navigating = false;
+
+      function showOffline() {
+        clearTimeout(slowTimer);
+        navigating = false;
+        loadingCard.classList.add("vfy-hidden");
+        offlineCard.classList.remove("vfy-hidden");
+      }
+
+      function showLoading(msg) {
+        offlineCard.classList.add("vfy-hidden");
+        loadingCard.classList.remove("vfy-hidden");
+        if (msg && loadingText) {
+          loadingText.textContent = msg;
+        }
+        clearTimeout(slowTimer);
+        slowTimer = setTimeout(function () {
+          if (!navigator.onLine) {
+            showOffline();
+            return;
+          }
+          if (loadingText) {
+            loadingText.textContent = "Still loading, please wait...";
+          }
+        }, 4500);
+      }
+
+      function tryLoadMainUrl() {
+        if (!navigator.onLine) {
+          showOffline();
+          return;
+        }
+        if (navigating) return;
+        navigating = true;
+        showLoading("Connecting to Vidofy...");
+        window.location.replace(MAIN_URL);
+      }
+
+      if (retryBtn) {
+        retryBtn.addEventListener("click", function () {
+          tryLoadMainUrl();
+        });
+      }
+
+      window.addEventListener("offline", function () {
+        showOffline();
+      });
+
+      window.addEventListener("online", function () {
+        tryLoadMainUrl();
+      });
+
+      window.addEventListener("pageshow", function () {
+        navigating = false;
+        if (!navigator.onLine) {
+          showOffline();
+        } else {
+          showLoading("Connecting to live session...");
+        }
+      });
+
+      if (!navigator.onLine) {
+        showOffline();
+      } else {
+        tryLoadMainUrl();
+      }
+
       window.addEventListener("message", function (event) {
         var data = event && event.data;
         if (!data || data.type !== "VFY_MEDIA_CMD") return;
