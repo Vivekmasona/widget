@@ -1,4 +1,4 @@
-name: Build Vidofy Party Full App & Widget
+name: Build Vidofy Party Auto-Sync App & Widget
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK & Full Project
+      - name: Setup Android SDK & Auto-Sync Project
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
@@ -64,8 +64,8 @@ jobs:
               applicationId 'com.vidofy.party'
               minSdk 21
               targetSdk 33
-              versionCode 3
-              versionName '3.0'
+              versionCode 4
+              versionName '4.0'
             }
             compileOptions {
               sourceCompatibility JavaVersion.VERSION_17
@@ -158,7 +158,7 @@ jobs:
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Max 10 Songs | Local + Saavn API"
+                android:text="Max 10 Songs | Local + Saavn API | Auto Hotspot Sync"
                 android:textColor="#9AA4B2"
                 android:textSize="12sp" />
 
@@ -242,7 +242,7 @@ jobs:
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Party Sync (Hotspot / Wi-Fi)"
+                android:text="Automatic Party Sync (Hotspot = Host, Wi-Fi = Guest)"
                 android:textColor="#00E5FF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -254,7 +254,7 @@ jobs:
                 android:layout_marginTop="6dp"
                 android:background="#131924"
                 android:padding="10dp"
-                android:text="My IP: Checking..."
+                android:text="Host IP: Auto"
                 android:textColor="#00E5FF"
                 android:textSize="13sp" />
 
@@ -263,26 +263,14 @@ jobs:
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:layout_marginTop="8dp"
-                android:text="Start / Stop Party Host (8765)" />
-
-              <EditText
-                android:id="@+id/et_guest_ip"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:background="#131924"
-                android:hint="Guest: Enter Host IP (e.g. 192.168.43.1)"
-                android:padding="10dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#6C7685"
-                android:textSize="13sp" />
+                android:text="Start / Stop Auto Host (8765)" />
 
               <Button
                 android:id="@+id/btn_join_guest"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="46dp"
                 android:layout_marginTop="8dp"
-                android:text="Join Party as Guest" />
+                android:text="Auto Join Host via Wi-Fi / Hotspot" />
 
               <TextView
                 android:id="@+id/tv_playlist"
@@ -302,6 +290,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
             <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
             <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -346,6 +335,7 @@ jobs:
           import android.content.Intent;
           import android.database.Cursor;
           import android.media.MediaPlayer;
+          import android.net.DhcpInfo;
           import android.net.Uri;
           import android.net.wifi.WifiManager;
           import android.os.Build;
@@ -359,7 +349,11 @@ jobs:
           import java.io.BufferedReader;
           import java.io.InputStreamReader;
           import java.io.PrintWriter;
+          import java.net.DatagramPacket;
+          import java.net.DatagramSocket;
           import java.net.HttpURLConnection;
+          import java.net.InetAddress;
+          import java.net.InetSocketAddress;
           import java.net.ServerSocket;
           import java.net.Socket;
           import java.net.URL;
@@ -369,12 +363,14 @@ jobs:
 
           public class PartyService extends Service {
             static final int LIMIT = 10;
+            static final int TCP_PORT = 8765;
+            static final int UDP_PORT = 8766;
             static final String ACT_PLAY = "PLAY";
             static final String ACT_NEXT = "NEXT";
             static final String ACT_PARTY = "PARTY";
             static final String ACT_LOCAL = "LOCAL";
             static final String ACT_SEARCH = "SEARCH";
-            static final String ACT_GUEST = "GUEST";
+            static final String ACT_AUTO_GUEST = "AUTO_GUEST";
 
             static final List<String[]> SONGS = new ArrayList<>();
             static int idx = 0;
@@ -384,6 +380,8 @@ jobs:
 
             MediaPlayer mp;
             ServerSocket server;
+            DatagramSocket udpSock;
+            volatile boolean broadcasting = false;
             final List<PrintWriter> clients = new ArrayList<>();
             final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -407,9 +405,29 @@ jobs:
             String readLocalIp() {
               try {
                 WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
-                int ip = wm != null ? wm.getConnectionInfo().getIpAddress() : 0;
-                if (ip != 0) {
-                  return String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
+                if (wm != null) {
+                  int ip = wm.getConnectionInfo().getIpAddress();
+                  if (ip != 0) {
+                    return String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
+                  }
+                }
+              } catch (Exception ignored) {}
+              return "192.168.43.1";
+            }
+
+            String readGatewayOrIp() {
+              try {
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wm != null) {
+                  DhcpInfo dhcp = wm.getDhcpInfo();
+                  if (dhcp != null && dhcp.gateway != 0) {
+                    int g = dhcp.gateway;
+                    return String.format("%d.%d.%d.%d", g & 0xff, (g >> 8) & 0xff, (g >> 16) & 0xff, (g >> 24) & 0xff);
+                  }
+                  int ip = wm.getConnectionInfo().getIpAddress();
+                  if (ip != 0) {
+                    return String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
+                  }
                 }
               } catch (Exception ignored) {}
               return "192.168.43.1";
@@ -553,14 +571,16 @@ jobs:
             void toggleParty() {
               hostIp = readLocalIp();
               if (server != null) {
+                broadcasting = false;
                 try { server.close(); } catch (Exception ignored) {}
                 server = null;
-                Toast.makeText(this, "Party Host OFF", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Auto Host OFF", Toast.LENGTH_SHORT).show();
                 return;
               }
+              broadcasting = true;
               new Thread(() -> {
                 try {
-                  server = new ServerSocket(8765);
+                  server = new ServerSocket(TCP_PORT);
                   while (server != null && !server.isClosed()) {
                     Socket s = server.accept();
                     PrintWriter pw = new PrintWriter(s.getOutputStream(), true);
@@ -568,45 +588,90 @@ jobs:
                   }
                 } catch (Exception ignored) {}
               }).start();
-              Toast.makeText(this, "Host IP: " + hostIp + ":8765", Toast.LENGTH_LONG).show();
-            }
 
-            void joinGuest(String ip) {
-              if (ip == null || ip.trim().isEmpty()) return;
               new Thread(() -> {
-                try {
-                  Socket s = new Socket(ip.trim(), 8765);
-                  BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream()));
-                  String line;
-                  while ((line = br.readLine()) != null) {
-                    String[] parts = line.split("\\|", 4);
-                    if (parts.length >= 3) {
-                      String act = parts[0];
-                      String t = parts[1];
-                      String url = parts[2];
-                      ui.post(() -> {
-                        if ("PLAY".equals(act) && !url.isEmpty()) {
-                          title = t;
-                          try {
-                            mp.reset();
-                            mp.setDataSource(url);
-                            mp.setOnPreparedListener(p -> {
-                              p.start();
-                              isPlaying = true;
-                              PartyWidget.refresh(PartyService.this);
-                            });
-                            mp.prepareAsync();
-                          } catch (Exception ignored) {}
-                        } else if ("PAUSE".equals(act) && mp.isPlaying()) {
-                          mp.pause();
-                          isPlaying = false;
-                          PartyWidget.refresh(PartyService.this);
-                        }
-                      });
-                    }
+                try (DatagramSocket ds = new DatagramSocket()) {
+                  ds.setBroadcast(true);
+                  while (broadcasting) {
+                    String pkt = "VIDOFY_HOST|" + readLocalIp() + "|" + TCP_PORT;
+                    byte[] buf = pkt.getBytes("UTF-8");
+                    DatagramPacket dp = new DatagramPacket(buf, buf.length, InetAddress.getByName("255.255.255.255"), UDP_PORT);
+                    ds.send(dp);
+                    Thread.sleep(1500);
                   }
                 } catch (Exception ignored) {}
               }).start();
+
+              Toast.makeText(this, "Auto Host ON: " + hostIp + ":" + TCP_PORT, Toast.LENGTH_LONG).show();
+            }
+
+            void startAutoGuest() {
+              new Thread(() -> {
+                String foundIp = readGatewayOrIp();
+                if (!foundIp.equals(readLocalIp()) && tryConnectGuest(foundIp)) return;
+
+                try {
+                  udpSock = new DatagramSocket(UDP_PORT);
+                  udpSock.setSoTimeout(7000);
+                  byte[] buf = new byte[256];
+                  DatagramPacket dp = new DatagramPacket(buf, buf.length);
+                  udpSock.receive(dp);
+                  String msg = new String(dp.getData(), 0, dp.getLength(), "UTF-8");
+                  String[] parts = msg.split("\\|");
+                  if (parts.length >= 2 && "VIDOFY_HOST".equals(parts[0])) {
+                    foundIp = parts[1].trim();
+                  }
+                } catch (Exception ignored) {
+                } finally {
+                  try { if (udpSock != null) udpSock.close(); } catch (Exception ignored) {}
+                  udpSock = null;
+                }
+
+                final String target = foundIp;
+                ui.post(() -> Toast.makeText(PartyService.this, "Auto Guest -> " + target + ":" + TCP_PORT, Toast.LENGTH_SHORT).show());
+                tryConnectGuest(target);
+              }).start();
+            }
+
+            boolean tryConnectGuest(String ip) {
+              if (ip == null || ip.trim().isEmpty()) return false;
+              try {
+                Socket s = new Socket();
+                s.connect(new InetSocketAddress(ip.trim(), TCP_PORT), 2500);
+                ui.post(() -> Toast.makeText(PartyService.this, "Connected to Host " + ip.trim(), Toast.LENGTH_SHORT).show());
+                BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream()));
+                String line;
+                while ((line = br.readLine()) != null) {
+                  String[] parts = line.split("\\|", 4);
+                  if (parts.length >= 3) {
+                    String act = parts[0];
+                    String t = parts[1];
+                    String url = parts[2];
+                    ui.post(() -> {
+                      if ("PLAY".equals(act) && !url.isEmpty()) {
+                        title = t;
+                        try {
+                          mp.reset();
+                          mp.setDataSource(url);
+                          mp.setOnPreparedListener(p -> {
+                            p.start();
+                            isPlaying = true;
+                            PartyWidget.refresh(PartyService.this);
+                          });
+                          mp.prepareAsync();
+                        } catch (Exception ignored) {}
+                      } else if ("PAUSE".equals(act) && mp.isPlaying()) {
+                        mp.pause();
+                        isPlaying = false;
+                        PartyWidget.refresh(PartyService.this);
+                      }
+                    });
+                  }
+                }
+                return true;
+              } catch (Exception ignored) {
+                return false;
+              }
             }
 
             void broadcast(String type, String url, int pos) {
@@ -627,7 +692,7 @@ jobs:
                 else if (ACT_PARTY.equals(a)) toggleParty();
                 else if (ACT_LOCAL.equals(a)) loadLocal10(true);
                 else if (ACT_SEARCH.equals(a)) loadSaavn(intent.getStringExtra("q"));
-                else if (ACT_GUEST.equals(a)) joinGuest(intent.getStringExtra("ip"));
+                else if (ACT_AUTO_GUEST.equals(a)) startAutoGuest();
               }
               return START_STICKY;
             }
@@ -680,7 +745,6 @@ jobs:
               else startService(svc);
 
               EditText etSearch = findViewById(R.id.et_search);
-              EditText etGuestIp = findViewById(R.id.et_guest_ip);
 
               findViewById(R.id.btn_main_play).setOnClickListener(v -> sendAct(PartyService.ACT_PLAY));
               findViewById(R.id.btn_main_next).setOnClickListener(v -> sendAct(PartyService.ACT_NEXT));
@@ -698,16 +762,8 @@ jobs:
               });
 
               findViewById(R.id.btn_join_guest).setOnClickListener(v -> {
-                String ip = etGuestIp.getText().toString().trim();
-                if (ip.isEmpty()) {
-                  Toast.makeText(this, "Host IP likho", Toast.LENGTH_SHORT).show();
-                  return;
-                }
-                Intent i = new Intent(this, PartyService.class);
-                i.setAction(PartyService.ACT_GUEST);
-                i.putExtra("ip", ip);
-                startSvc(i);
-                Toast.makeText(this, "Joining " + ip + ":8765", Toast.LENGTH_SHORT).show();
+                sendAct(PartyService.ACT_AUTO_GUEST);
+                Toast.makeText(this, "Auto-detecting Host IP...", Toast.LENGTH_SHORT).show();
               });
 
               updateUi();
@@ -741,7 +797,7 @@ jobs:
 
               tvNow.setText((PartyService.isPlaying ? "Playing: " : "Ready: ") + PartyService.title);
               btnPlay.setText(PartyService.isPlaying ? "Pause" : "Play");
-              tvIp.setText("My IP: " + PartyService.hostIp + ":8765");
+              tvIp.setText("Host IP: " + PartyService.hostIp + ":" + PartyService.TCP_PORT + " (Auto)");
 
               StringBuilder sb = new StringBuilder("Queue (" + PartyService.SONGS.size() + "/" + PartyService.LIMIT + "):\n");
               for (int i = 0; i < PartyService.SONGS.size(); i++) {
