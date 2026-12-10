@@ -1,4 +1,4 @@
-name: Build Vidofy Party Heavy App & Widget
+name: Build Vidofy Party Full App & Widget
 
 on:
   push:
@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK & Project
+      - name: Setup Android SDK & Full Project
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
@@ -64,8 +64,8 @@ jobs:
               applicationId 'com.vidofy.party'
               minSdk 21
               targetSdk 33
-              versionCode 2
-              versionName '2.0'
+              versionCode 3
+              versionName '3.0'
             }
             compileOptions {
               sourceCompatibility JavaVersion.VERSION_17
@@ -158,7 +158,7 @@ jobs:
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Local Limit: 10 Songs | Saavn Ready"
+                android:text="Max 10 Songs | Local + Saavn API"
                 android:textColor="#9AA4B2"
                 android:textSize="12sp" />
 
@@ -169,7 +169,7 @@ jobs:
                 android:layout_marginTop="12dp"
                 android:background="#131924"
                 android:padding="12dp"
-                android:text="Now Playing: None"
+                android:text="Ready: None"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -196,10 +196,17 @@ jobs:
                   android:text="Next Song" />
               </LinearLayout>
 
+              <Button
+                android:id="@+id/btn_reload_local"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:text="Reload 10 Local Songs" />
+
               <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:text="Saavn Song Search"
                 android:textColor="#00E5FF"
                 android:textSize="14sp"
@@ -234,7 +241,7 @@ jobs:
               <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:text="Party Sync (Hotspot / Wi-Fi)"
                 android:textColor="#00E5FF"
                 android:textSize="14sp"
@@ -281,7 +288,7 @@ jobs:
                 android:id="@+id/tv_playlist"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:background="#131924"
                 android:padding="12dp"
                 android:text="Queue (Max 10):"
@@ -365,6 +372,9 @@ jobs:
             static final String ACT_PLAY = "PLAY";
             static final String ACT_NEXT = "NEXT";
             static final String ACT_PARTY = "PARTY";
+            static final String ACT_LOCAL = "LOCAL";
+            static final String ACT_SEARCH = "SEARCH";
+            static final String ACT_GUEST = "GUEST";
 
             static final List<String[]> SONGS = new ArrayList<>();
             static int idx = 0;
@@ -391,8 +401,7 @@ jobs:
               }
               mp = new MediaPlayer();
               mp.setOnCompletionListener(p -> nextSong());
-              loadLocal10();
-              loadSaavn("bhojpuri hits");
+              loadLocal10(true);
             }
 
             String readLocalIp() {
@@ -406,79 +415,107 @@ jobs:
               return "192.168.43.1";
             }
 
-            void loadLocal10() {
+            void loadLocal10(boolean notify) {
               SONGS.clear();
-              Uri u = Build.VERSION.SDK_INT >= 29
-                ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-                : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-              try (Cursor c = getContentResolver().query(u,
-                new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA},
-                null, null, null)) {
-                while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
-                  String t = c.getString(0);
-                  String p = c.getString(1);
-                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Local Song" : t, p});
-                }
-              } catch (Exception ignored) {}
+              Uri[] sources = new Uri[]{
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                MediaStore.Audio.Media.INTERNAL_CONTENT_URI
+              };
+              for (Uri u : sources) {
+                try (Cursor c = getContentResolver().query(u,
+                  new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA},
+                  null, null, MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
+                  while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
+                    String t = c.getString(0);
+                    String p = c.getString(1);
+                    if (p != null && !p.isEmpty()) {
+                      SONGS.add(new String[]{t == null || t.isEmpty() ? "Local Song" : t, p});
+                    }
+                  }
+                } catch (Exception ignored) {}
+                if (SONGS.size() >= LIMIT) break;
+              }
+              idx = 0;
               if (!SONGS.isEmpty()) title = SONGS.get(0)[0];
+              if (notify) {
+                Toast.makeText(this, "Local loaded: " + SONGS.size() + "/10", Toast.LENGTH_SHORT).show();
+              }
               PartyWidget.refresh(this);
             }
 
             void loadSaavn(String q) {
+              final String query = (q == null || q.trim().isEmpty()) ? "bhojpuri hits" : q.trim();
               new Thread(() -> {
                 try {
-                  String url = "https://svn-vivekfy.vercel.app/search/songs?query=" + URLEncoder.encode(q, "UTF-8");
+                  String url = "https://svn-vivekfy.vercel.app/search/songs?query=" + URLEncoder.encode(query, "UTF-8");
                   HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+                  con.setConnectTimeout(8000);
+                  con.setReadTimeout(8000);
+                  con.setInstanceFollowRedirects(true);
+                  int code = con.getResponseCode();
+                  if (code != 200) {
+                    ui.post(() -> Toast.makeText(PartyService.this, "Saavn HTTP " + code, Toast.LENGTH_SHORT).show());
+                    return;
+                  }
                   BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream()));
                   StringBuilder sb = new StringBuilder();
                   String line;
                   while ((line = br.readLine()) != null) sb.append(line);
                   br.close();
+                  con.disconnect();
+
                   JSONObject root = new JSONObject(sb.toString());
                   JSONArray res = root.optJSONObject("data") != null
                     ? root.optJSONObject("data").optJSONArray("results")
                     : root.optJSONArray("results");
+                  if (res == null) res = root.optJSONArray("data");
+
+                  List<String[]> found = new ArrayList<>();
                   if (res != null) {
-                    SONGS.clear();
-                    for (int i = 0; i < res.length() && SONGS.size() < LIMIT; i++) {
-                      JSONObject item = res.getJSONObject(i);
-                      String n = item.optString("name", "Saavn Song");
-                      JSONArray dl = item.optJSONArray("downloadUrl");
+                    for (int i = 0; i < res.length() && found.size() < LIMIT; i++) {
+                      JSONObject item = res.optJSONObject(i);
+                      if (item == null) continue;
+                      String n = item.optString("name", item.optString("title", "Saavn Song"));
                       String stream = "";
+                      JSONArray dl = item.optJSONArray("downloadUrl");
                       if (dl != null) {
                         for (int j = 0; j < dl.length(); j++) {
-                          String sUrl = dl.getJSONObject(j).optString("url", "");
-                          if (!sUrl.isEmpty()) stream = sUrl;
+                          JSONObject qObj = dl.optJSONObject(j);
+                          if (qObj != null) {
+                            String candidate = qObj.optString("url", qObj.optString("link", ""));
+                            if (!candidate.isEmpty()) stream = candidate;
+                          }
                         }
                       }
-                      if (!stream.isEmpty()) SONGS.add(new String[]{n, stream});
+                      if (stream.isEmpty()) stream = item.optString("url", item.optString("media_url", ""));
+                      if (!stream.isEmpty()) found.add(new String[]{n, stream});
                     }
-                    if (SONGS.size() < LIMIT) loadLocalAppend();
                   }
-                  idx = 0;
-                  if (!SONGS.isEmpty()) title = SONGS.get(0)[0];
-                  ui.post(() -> PartyWidget.refresh(PartyService.this));
-                } catch (Exception ignored) {}
+
+                  if (!found.isEmpty()) {
+                    SONGS.clear();
+                    SONGS.addAll(found);
+                    idx = 0;
+                    title = SONGS.get(0)[0];
+                    ui.post(() -> {
+                      Toast.makeText(PartyService.this, "Saavn loaded: " + SONGS.size() + "/10", Toast.LENGTH_SHORT).show();
+                      PartyWidget.refresh(PartyService.this);
+                    });
+                  } else {
+                    ui.post(() -> Toast.makeText(PartyService.this, "No Saavn stream found", Toast.LENGTH_SHORT).show());
+                  }
+                } catch (Exception e) {
+                  final String err = e.getMessage() != null ? e.getMessage() : "Search failed";
+                  ui.post(() -> Toast.makeText(PartyService.this, err, Toast.LENGTH_SHORT).show());
+                }
               }).start();
             }
 
-            void loadLocalAppend() {
-              Uri u = Build.VERSION.SDK_INT >= 29
-                ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-                : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-              try (Cursor c = getContentResolver().query(u,
-                new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA},
-                null, null, null)) {
-                while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
-                  String t = c.getString(0);
-                  String p = c.getString(1);
-                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Local Song" : t, p});
-                }
-              } catch (Exception ignored) {}
-            }
-
             void playCurrent() {
-              if (SONGS.isEmpty()) return;
+              if (SONGS.isEmpty()) {
+                loadLocal10(true);
+                if (SONGS.isEmpty()) return;
+              }
               try {
                 if (mp.isPlaying()) {
                   mp.pause();
@@ -588,8 +625,9 @@ jobs:
                 if (ACT_PLAY.equals(a)) playCurrent();
                 else if (ACT_NEXT.equals(a)) nextSong();
                 else if (ACT_PARTY.equals(a)) toggleParty();
-                else if ("SEARCH".equals(a)) loadSaavn(intent.getStringExtra("q"));
-                else if ("GUEST".equals(a)) joinGuest(intent.getStringExtra("ip"));
+                else if (ACT_LOCAL.equals(a)) loadLocal10(true);
+                else if (ACT_SEARCH.equals(a)) loadSaavn(intent.getStringExtra("q"));
+                else if (ACT_GUEST.equals(a)) joinGuest(intent.getStringExtra("ip"));
               }
               return START_STICKY;
             }
@@ -602,6 +640,7 @@ jobs:
           cat << 'EOF' > app/src/main/java/com/vidofy/party/MainActivity.java
           package com.vidofy.party;
 
+          import android.Manifest;
           import android.app.Activity;
           import android.content.Intent;
           import android.os.Build;
@@ -628,6 +667,14 @@ jobs:
               super.onCreate(savedInstanceState);
               setContentView(R.layout.activity_main);
 
+              if (Build.VERSION.SDK_INT >= 23) {
+                if (Build.VERSION.SDK_INT >= 33) {
+                  requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, 101);
+                } else {
+                  requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 101);
+                }
+              }
+
               Intent svc = new Intent(this, PartyService.class);
               if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
               else startService(svc);
@@ -638,12 +685,13 @@ jobs:
               findViewById(R.id.btn_main_play).setOnClickListener(v -> sendAct(PartyService.ACT_PLAY));
               findViewById(R.id.btn_main_next).setOnClickListener(v -> sendAct(PartyService.ACT_NEXT));
               findViewById(R.id.btn_start_host).setOnClickListener(v -> sendAct(PartyService.ACT_PARTY));
+              findViewById(R.id.btn_reload_local).setOnClickListener(v -> sendAct(PartyService.ACT_LOCAL));
 
               findViewById(R.id.btn_search).setOnClickListener(v -> {
                 String q = etSearch.getText().toString().trim();
-                if (q.isEmpty()) q = "bhojpuri party";
+                if (q.isEmpty()) q = "bhojpuri hits";
                 Intent i = new Intent(this, PartyService.class);
-                i.setAction("SEARCH");
+                i.setAction(PartyService.ACT_SEARCH);
                 i.putExtra("q", q);
                 startSvc(i);
                 Toast.makeText(this, "Searching Saavn...", Toast.LENGTH_SHORT).show();
@@ -656,7 +704,7 @@ jobs:
                   return;
                 }
                 Intent i = new Intent(this, PartyService.class);
-                i.setAction("GUEST");
+                i.setAction(PartyService.ACT_GUEST);
                 i.putExtra("ip", ip);
                 startSvc(i);
                 Toast.makeText(this, "Joining " + ip + ":8765", Toast.LENGTH_SHORT).show();
@@ -665,11 +713,19 @@ jobs:
               updateUi();
             }
 
+            @Override
+            public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+              super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+              if (requestCode == 101) {
+                sendAct(PartyService.ACT_LOCAL);
+              }
+            }
+
             void sendAct(String act) {
               Intent i = new Intent(this, PartyService.class);
               i.setAction(act);
               startSvc(i);
-              h.postDelayed(this::updateUi, 300);
+              h.postDelayed(this::updateUi, 350);
             }
 
             void startSvc(Intent i) {
@@ -683,7 +739,7 @@ jobs:
               TextView tvList = findViewById(R.id.tv_playlist);
               Button btnPlay = findViewById(R.id.btn_main_play);
 
-              tvNow.setText((PartyService.isPlaying ? "Playing: " : "Paused/Ready: ") + PartyService.title);
+              tvNow.setText((PartyService.isPlaying ? "Playing: " : "Ready: ") + PartyService.title);
               btnPlay.setText(PartyService.isPlaying ? "Pause" : "Play");
               tvIp.setText("My IP: " + PartyService.hostIp + ":8765");
 
