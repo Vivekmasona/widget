@@ -1,8 +1,9 @@
-name: Build Vidofy Party Widget APK (Old + New Android)
+name: "Build Vidofy Party Widget APK"
 
 on:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -19,10 +20,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Prepare Android Project & SDK
+      - name: Setup Android SDK & Project
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
           if [ -n "$SDK_BIN" ]; then
             SDK_DIR=$(dirname "$SDK_BIN")
             echo "$SDK_DIR" >> "$GITHUB_PATH"
@@ -80,30 +81,12 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-dependencies {
-    implementation 'androidx.core:core:1.12.0'
-}
 """)
 
               subprocess.run(["gradle", "wrapper", "--gradle-version", "8.4", "-p", "android"], check=False)
           PY
 
-      - name: Enforce Old-Phone Compatibility (minSdk 21, targetSdk 33)
-        run: |
-          python3 - << 'PY'
-          import os, re
-          app_gradle = "android/app/build.gradle"
-          if os.path.exists(app_gradle):
-              with open(app_gradle, "r", encoding="utf-8") as f:
-                  g = f.read()
-              g = re.sub(r"\bminSdk\s+\d+", "minSdk 21", g)
-              g = re.sub(r"\btargetSdk\s+\d+", "targetSdk 33", g)
-              g = re.sub(r"\bcompileSdk\s+\d+", "compileSdk 34", g)
-              with open(app_gradle, "w", encoding="utf-8") as f:
-                  f.write(g)
-          PY
-
-      - name: Write Compact Party Widget + Local 10 Songs + Saavn API Code
+      - name: Write Party Widget + 10 Local Songs + Saavn API
         run: |
           python3 - << 'PY'
           import os
@@ -407,7 +390,6 @@ dependencies {
           import android.os.Looper;
           import android.provider.MediaStore;
           import android.widget.Toast;
-          import androidx.core.app.NotificationCompat;
           import org.json.JSONArray;
           import org.json.JSONObject;
           import java.io.BufferedReader;
@@ -512,8 +494,10 @@ dependencies {
               }
 
               private Notification buildNotif(String text) {
-                  return new NotificationCompat.Builder(this, CH_ID)
-                          .setSmallIcon(android.R.drawable.ic_media_play)
+                  Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                          ? new Notification.Builder(this, CH_ID)
+                          : new Notification.Builder(this);
+                  return b.setSmallIcon(android.R.drawable.ic_media_play)
                           .setContentTitle("Vidofy Party")
                           .setContentText(text)
                           .setOngoing(true)
