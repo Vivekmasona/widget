@@ -1,389 +1,166 @@
-name: "Build Vidofy Party Widget APK"
+name: Build Party Widget APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Setup Android SDK & Project
+      - name: Setup Project & Code
         run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          SDK_BIN=$(find "$SDK_ROOT" -maxdepth 4 -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
-          if [ -n "$SDK_BIN" ]; then
-            SDK_DIR=$(dirname "$SDK_BIN")
-            echo "$SDK_DIR" >> "$GITHUB_PATH"
-            export PATH="$SDK_DIR:$PATH"
-            yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
-            sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
-          fi
+          mkdir -p app/src/main/java/com/vidofy/party app/src/main/res/layout app/src/main/res/xml app/src/main/res/values
 
-          python3 - << 'PY'
-          import os, subprocess
+          cat << 'EOF' > settings.gradle
+          rootProject.name = 'VidofyParty'
+          include ':app'
+          EOF
 
-          if not os.path.exists("android/gradlew"):
-              os.makedirs("android/app/src/main/java/com/vidofy/partywidget", exist_ok=True)
-              os.makedirs("android/app/src/main/res/layout", exist_ok=True)
-              os.makedirs("android/app/src/main/res/xml", exist_ok=True)
-              os.makedirs("android/app/src/main/res/values", exist_ok=True)
-
-              with open("android/settings.gradle", "w", encoding="utf-8") as f:
-                  f.write("rootProject.name = 'VidofyPartyWidget'\ninclude ':app'\n")
-
-              with open("android/build.gradle", "w", encoding="utf-8") as f:
-                  f.write("""buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.2.2'
-    }
-}
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-""")
-
-              with open("android/app/build.gradle", "w", encoding="utf-8") as f:
-                  f.write("""plugins {
-    id 'com.android.application'
-}
-android {
-    namespace 'com.vidofy.partywidget'
-    compileSdk 34
-    defaultConfig {
-        applicationId 'com.vidofy.partywidget'
-        minSdk 21
-        targetSdk 33
-        versionCode 1
-        versionName '1.0'
-    }
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-}
-""")
-
-              subprocess.run(["gradle", "wrapper", "--gradle-version", "8.4", "-p", "android"], check=False)
-          PY
-
-      - name: Write Party Widget + 10 Local Songs + Saavn API
-        run: |
-          python3 - << 'PY'
-          import os
-
-          base = "android/app/src/main"
-          pkg = os.path.join(base, "java/com/vidofy/partywidget")
-          os.makedirs(pkg, exist_ok=True)
-          os.makedirs(os.path.join(base, "res/layout"), exist_ok=True)
-          os.makedirs(os.path.join(base, "res/xml"), exist_ok=True)
-          os.makedirs(os.path.join(base, "res/values"), exist_ok=True)
-
-          def write_file(path, text):
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(text.strip() + "\n")
-
-          write_file(os.path.join(base, "res/values/strings.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="app_name">Vidofy Party</string>
-          </resources>
-          """)
-
-          write_file(os.path.join(base, "res/xml/party_widget_info.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/widget_party_mini"
-              android:minWidth="240dp"
-              android:minHeight="60dp"
-              android:resizeMode="horizontal"
-              android:updatePeriodMillis="0"
-              android:widgetCategory="home_screen" />
-          """)
-
-          write_file(os.path.join(base, "res/layout/widget_party_mini.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:background="#0B0E14"
-              android:gravity="center_vertical"
-              android:orientation="horizontal"
-              android:padding="8dp">
-
-              <TextView
-                  android:id="@+id/tv_party_title"
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:ellipsize="end"
-                  android:singleLine="true"
-                  android:text="Party Ready (0/10)"
-                  android:textColor="#2DB8DA"
-                  android:textSize="12sp"
-                  android:textStyle="bold" />
-
-              <Button
-                  android:id="@+id/btn_w_play"
-                  android:layout_width="wrap_content"
-                  android:layout_height="34dp"
-                  android:layout_marginStart="4dp"
-                  android:minWidth="0dp"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp"
-                  android:text="Play"
-                  android:textSize="11sp" />
-
-              <Button
-                  android:id="@+id/btn_w_next"
-                  android:layout_width="wrap_content"
-                  android:layout_height="34dp"
-                  android:layout_marginStart="4dp"
-                  android:minWidth="0dp"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp"
-                  android:text="Next"
-                  android:textSize="11sp" />
-
-              <Button
-                  android:id="@+id/btn_w_party"
-                  android:layout_width="wrap_content"
-                  android:layout_height="34dp"
-                  android:layout_marginStart="4dp"
-                  android:minWidth="0dp"
-                  android:paddingLeft="8dp"
-                  android:paddingRight="8dp"
-                  android:text="Party"
-                  android:textSize="11sp" />
-          </LinearLayout>
-          """)
-
-          write_file(os.path.join(pkg, "PartyLanSync.java"), """
-          package com.vidofy.partywidget;
-
-          import android.content.Context;
-          import android.net.wifi.WifiManager;
-          import android.os.Handler;
-          import android.os.Looper;
-          import org.json.JSONObject;
-          import java.io.BufferedReader;
-          import java.io.InputStreamReader;
-          import java.io.OutputStreamWriter;
-          import java.io.PrintWriter;
-          import java.net.InetAddress;
-          import java.net.ServerSocket;
-          import java.net.Socket;
-          import java.nio.charset.StandardCharsets;
-          import java.util.Collections;
-          import java.util.HashSet;
-          import java.util.Set;
-          import java.util.concurrent.ExecutorService;
-          import java.util.concurrent.Executors;
-
-          public class PartyLanSync {
-              public static final int PORT = 8765;
-
-              public interface Listener {
-                  void onPlay(String title, String url, long posMs);
-                  void onPause(long posMs);
-                  void onSeek(long posMs);
-              }
-
-              private final Context ctx;
-              private final Listener listener;
-              private final Handler main = new Handler(Looper.getMainLooper());
-              private final ExecutorService pool = Executors.newCachedThreadPool();
-              private final Set<PrintWriter> clients = Collections.synchronizedSet(new HashSet<>());
-
-              private ServerSocket serverSocket;
-              private volatile boolean hostRunning = false;
-              private volatile boolean guestRunning = false;
-              private volatile String lastStateJson = "";
-
-              public PartyLanSync(Context context, Listener cb) {
-                  this.ctx = context.getApplicationContext();
-                  this.listener = cb;
-              }
-
-              public String getIp() {
-                  try {
-                      WifiManager wm = (WifiManager) ctx.getSystemService(Context.WIFI_SERVICE);
-                      if (wm != null) {
-                          int ip = wm.getConnectionInfo().getIpAddress();
-                          if (ip != 0) {
-                              return String.format("%d.%d.%d.%d",
-                                      ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff);
-                          }
-                      }
-                  } catch (Exception ignored) {}
-                  return "192.168.43.1";
-              }
-
-              public boolean isHostRunning() {
-                  return hostRunning;
-              }
-
-              public synchronized void startHost() {
-                  if (hostRunning) return;
-                  stopGuest();
-                  hostRunning = true;
-                  pool.execute(() -> {
-                      try {
-                          serverSocket = new ServerSocket(PORT);
-                          while (hostRunning && serverSocket != null && !serverSocket.isClosed()) {
-                              final Socket s = serverSocket.accept();
-                              pool.execute(() -> serveClient(s));
-                          }
-                      } catch (Exception ignored) {
-                      } finally {
-                          hostRunning = false;
-                      }
-                  });
-              }
-
-              private void serveClient(Socket s) {
-                  try (
-                          BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                          PrintWriter pw = new PrintWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true)
-                  ) {
-                      clients.add(pw);
-                      String snap = lastStateJson;
-                      if (snap != null && !snap.isEmpty()) pw.println(snap);
-                      String line;
-                      while (hostRunning && (line = br.readLine()) != null) {
-                          if ("PING".equalsIgnoreCase(line.trim())) pw.println("PONG");
-                      }
-                  } catch (Exception ignored) {
-                  } finally {
-                      clients.remove(null);
-                      try { s.close(); } catch (Exception ignored) {}
-                  }
-              }
-
-              public void sendEvent(String type, String title, String url, long posMs) {
-                  try {
-                      JSONObject obj = new JSONObject();
-                      obj.put("type", type);
-                      obj.put("title", title == null ? "Song" : title);
-                      obj.put("url", url == null ? "" : url);
-                      obj.put("posMs", Math.max(0L, posMs));
-                      String raw = obj.toString();
-                      lastStateJson = raw;
-                      if (!hostRunning) return;
-                      pool.execute(() -> {
-                          synchronized (clients) {
-                              Set<PrintWriter> dead = new HashSet<>();
-                              for (PrintWriter pw : clients) {
-                                  try {
-                                      pw.println(raw);
-                                      if (pw.checkError()) dead.add(pw);
-                                  } catch (Exception e) {
-                                      dead.add(pw);
-                                  }
-                              }
-                              clients.removeAll(dead);
-                          }
-                      });
-                  } catch (Exception ignored) {}
-              }
-
-              public synchronized void joinGuest(String hostIp) {
-                  stopHost();
-                  stopGuest();
-                  final String ip = (hostIp == null || hostIp.trim().isEmpty()) ? getIp() : hostIp.trim();
-                  guestRunning = true;
-                  pool.execute(() -> {
-                      while (guestRunning) {
-                          try (
-                                  Socket s = new Socket(InetAddress.getByName(ip), PORT);
-                                  BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-                                  PrintWriter pw = new PrintWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true)
-                          ) {
-                              s.setSoTimeout(15000);
-                              String line;
-                              while (guestRunning && (line = br.readLine()) != null) {
-                                  final String msg = line.trim();
-                                  if (msg.isEmpty() || "PONG".equalsIgnoreCase(msg)) continue;
-                                  long t0 = System.currentTimeMillis();
-                                  pw.println("PING");
-                                  long halfRtt = Math.max(0L, System.currentTimeMillis() - t0) / 2L;
-                                  main.post(() -> dispatch(msg, halfRtt));
-                              }
-                          } catch (Exception ignored) {}
-                          if (guestRunning) {
-                              try { Thread.sleep(1200L); } catch (InterruptedException e) { break; }
-                          }
-                      }
-                  });
-              }
-
-              private void dispatch(String raw, long halfRtt) {
-                  if (!guestRunning || listener == null) return;
-                  try {
-                      JSONObject obj = new JSONObject(raw);
-                      String type = obj.optString("type", "PLAY");
-                      long pos = Math.max(0L, obj.optLong("posMs", 0L)) + halfRtt;
-                      if ("PAUSE".equalsIgnoreCase(type)) listener.onPause(pos);
-                      else if ("SEEK".equalsIgnoreCase(type)) listener.onSeek(pos);
-                      else listener.onPlay(obj.optString("title", "Party Song"), obj.optString("url", ""), pos);
-                  } catch (Exception ignored) {}
-              }
-
-              public synchronized void stopHost() {
-                  hostRunning = false;
-                  try { if (serverSocket != null) serverSocket.close(); } catch (Exception ignored) {}
-                  serverSocket = null;
-                  synchronized (clients) {
-                      for (PrintWriter pw : clients) { try { pw.close(); } catch (Exception ignored) {} }
-                      clients.clear();
-                  }
-              }
-
-              public synchronized void stopGuest() {
-                  guestRunning = false;
-              }
-
-              public void release() {
-                  stopHost();
-                  stopGuest();
-                  pool.shutdownNow();
-              }
+          cat << 'EOF' > build.gradle
+          buildscript {
+            repositories {
+              google()
+              mavenCentral()
+            }
+            dependencies {
+              classpath 'com.android.tools.build:gradle:8.2.2'
+            }
           }
-          """)
+          allprojects {
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          EOF
 
-          write_file(os.path.join(pkg, "PartyPlayerService.java"), """
-          package com.vidofy.partywidget;
+          cat << 'EOF' > app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace 'com.vidofy.party'
+            compileSdk 34
+            defaultConfig {
+              applicationId 'com.vidofy.party'
+              minSdk 21
+              targetSdk 33
+              versionCode 1
+              versionName '1.0'
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">Vidofy Party</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/xml/widget_info.xml
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+            android:initialLayout="@layout/party_widget"
+            android:minWidth="240dp"
+            android:minHeight="60dp"
+            android:updatePeriodMillis="0"
+            android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/party_widget.xml
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#000000"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <TextView
+              android:id="@+id/txt_song"
+              android:layout_width="0dp"
+              android:layout_height="wrap_content"
+              android:layout_weight="1"
+              android:singleLine="true"
+              android:text="Party (0/10)"
+              android:textColor="#00E5FF"
+              android:textSize="12sp" />
+
+            <Button
+              android:id="@+id/btn_play"
+              android:layout_width="wrap_content"
+              android:layout_height="36dp"
+              android:text="Play"
+              android:textSize="11sp" />
+
+            <Button
+              android:id="@+id/btn_next"
+              android:layout_width="wrap_content"
+              android:layout_height="36dp"
+              android:text="Next"
+              android:textSize="11sp" />
+
+            <Button
+              android:id="@+id/btn_party"
+              android:layout_width="wrap_content"
+              android:layout_height="36dp"
+              android:text="Party"
+              android:textSize="11sp" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+            <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+            <application
+              android:label="@string/app_name"
+              android:usesCleartextTraffic="true">
+              <service
+                android:name=".PartyService"
+                android:exported="false" />
+              <receiver
+                android:name=".PartyWidget"
+                android:exported="true">
+                <intent-filter>
+                  <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                </intent-filter>
+                <meta-data
+                  android:name="android.appwidget.provider"
+                  android:resource="@xml/widget_info" />
+              </receiver>
+            </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/vidofy/party/PartyService.java
+          package com.vidofy.party;
 
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
           import android.app.Service;
-          import android.content.ContentResolver;
-          import android.content.Context;
           import android.content.Intent;
           import android.database.Cursor;
-          import android.media.AudioAttributes;
           import android.media.MediaPlayer;
           import android.net.Uri;
+          import android.net.wifi.WifiManager;
           import android.os.Build;
           import android.os.Handler;
           import android.os.IBinder;
@@ -394,310 +171,192 @@ android {
           import org.json.JSONObject;
           import java.io.BufferedReader;
           import java.io.InputStreamReader;
+          import java.io.PrintWriter;
           import java.net.HttpURLConnection;
+          import java.net.ServerSocket;
+          import java.net.Socket;
           import java.net.URL;
           import java.net.URLEncoder;
-          import java.nio.charset.StandardCharsets;
           import java.util.ArrayList;
           import java.util.List;
-          import java.util.concurrent.ExecutorService;
-          import java.util.concurrent.Executors;
 
-          public class PartyPlayerService extends Service {
+          public class PartyService extends Service {
+            static final int LIMIT = 10;
+            static final String ACT_PLAY = "PLAY";
+            static final String ACT_NEXT = "NEXT";
+            static final String ACT_PARTY = "PARTY";
 
-              public static final int LOCAL_SONG_LIMIT = 10;
-              public static final String ACTION_TOGGLE_PLAY = "com.vidofy.partywidget.TOGGLE_PLAY";
-              public static final String ACTION_NEXT_SONG = "com.vidofy.partywidget.NEXT_SONG";
-              public static final String ACTION_TOGGLE_PARTY = "com.vidofy.partywidget.TOGGLE_PARTY";
-              public static final String ACTION_SAAVN_SEARCH = "com.vidofy.partywidget.SAAVN_SEARCH";
-              public static final String ACTION_JOIN_GUEST = "com.vidofy.partywidget.JOIN_GUEST";
+            static final List<String[]> SONGS = new ArrayList<>();
+            static int idx = 0;
+            static boolean isPlaying = false;
+            static String title = "Party";
 
-              private static final String SAAVN_API = "https://svn-vivekfy.vercel.app/search/songs?query=";
-              private static final String CH_ID = "vidofy_party_ch_v1";
+            MediaPlayer mp;
+            ServerSocket server;
+            final List<PrintWriter> clients = new ArrayList<>();
+            final Handler ui = new Handler(Looper.getMainLooper());
 
-              private static class SongItem {
-                  final String title;
-                  final String url;
-                  SongItem(String title, String url) {
-                      this.title = title;
-                      this.url = url;
-                  }
+            @Override
+            public void onCreate() {
+              super.onCreate();
+              if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("p", "Party", NotificationManager.IMPORTANCE_LOW);
+                getSystemService(NotificationManager.class).createNotificationChannel(ch);
+                startForeground(1, new Notification.Builder(this, "p")
+                  .setSmallIcon(android.R.drawable.ic_media_play)
+                  .setContentTitle("Vidofy Party")
+                  .setContentText(title).build());
               }
+              mp = new MediaPlayer();
+              mp.setOnCompletionListener(p -> nextSong());
+              loadLocal10();
+              loadSaavn("bhojpuri party");
+            }
 
-              private static final List<SongItem> SONGS = new ArrayList<>();
-              private static volatile int currentIdx = -1;
-              private static volatile boolean playing = false;
-              private static volatile String currentTitle = "Party Ready";
+            void loadLocal10() {
+              SONGS.clear();
+              Uri u = Build.VERSION.SDK_INT >= 29
+                ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+                : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+              try (Cursor c = getContentResolver().query(u,
+                new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA},
+                null, null, null)) {
+                while (c != null && c.moveToNext() && SONGS.size() < LIMIT) {
+                  String t = c.getString(0);
+                  String p = c.getString(1);
+                  if (p != null && !p.isEmpty()) SONGS.add(new String[]{t == null ? "Song" : t, p});
+                }
+              } catch (Exception ignored) {}
+              if (!SONGS.isEmpty()) title = SONGS.get(0)[0];
+              PartyWidget.refresh(this);
+            }
 
-              private final Handler main = new Handler(Looper.getMainLooper());
-              private final ExecutorService pool = Executors.newCachedThreadPool();
-              private MediaPlayer mp;
-              private PartyLanSync sync;
-
-              public static int getSongCount() {
-                  return Math.min(LOCAL_SONG_LIMIT, SONGS.size());
-              }
-
-              public static boolean isPlayingNow() {
-                  return playing;
-              }
-
-              public static String getCurrentTitle() {
-                  return currentTitle;
-              }
-
-              @Override
-              public void onCreate() {
-                  super.onCreate();
-                  createNotifChannel();
-                  startForeground(511, buildNotif(currentTitle));
-
-                  mp = new MediaPlayer();
-                  mp.setAudioAttributes(new AudioAttributes.Builder()
-                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                          .setUsage(AudioAttributes.USAGE_MEDIA)
-                          .build());
-                  mp.setOnCompletionListener(p -> playNext());
-
-                  sync = new PartyLanSync(this, new PartyLanSync.Listener() {
-                      @Override
-                      public void onPlay(String title, String url, long posMs) {
-                          if (url == null || url.isEmpty()) return;
-                          currentTitle = title;
-                          startUrl(url, posMs, false);
+            void loadSaavn(String q) {
+              new Thread(() -> {
+                try {
+                  String url = "https://svn-vivekfy.vercel.app/search/songs?query=" + URLEncoder.encode(q, "UTF-8");
+                  HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+                  BufferedReader br = new BufferedReader(new InputStreamReader(con.getInputStream()));
+                  StringBuilder sb = new StringBuilder();
+                  String line;
+                  while ((line = br.readLine()) != null) sb.append(line);
+                  br.close();
+                  JSONObject root = new JSONObject(sb.toString());
+                  JSONArray res = root.optJSONObject("data") != null
+                    ? root.optJSONObject("data").optJSONArray("results")
+                    : root.optJSONArray("results");
+                  if (res != null) {
+                    for (int i = 0; i < res.length() && SONGS.size() < LIMIT; i++) {
+                      JSONObject item = res.getJSONObject(i);
+                      String n = item.optString("name", "Saavn Song");
+                      JSONArray dl = item.optJSONArray("downloadUrl");
+                      String stream = "";
+                      if (dl != null) {
+                        for (int j = 0; j < dl.length(); j++) {
+                          String sUrl = dl.getJSONObject(j).optString("url", "");
+                          if (!sUrl.isEmpty()) stream = sUrl;
+                        }
                       }
-
-                      @Override
-                      public void onPause(long posMs) {
-                          try { if (mp != null && mp.isPlaying()) mp.pause(); } catch (Exception ignored) {}
-                          playing = false;
-                          PartyWidgetProvider.pushUpdate(PartyPlayerService.this);
-                          updateNotif(currentTitle);
-                      }
-
-                      @Override
-                      public void onSeek(long posMs) {
-                          try { if (mp != null) mp.seekTo((int) Math.max(0L, posMs)); } catch (Exception ignored) {}
-                      }
-                  });
-
-                  loadLocal10Songs();
-                  fetchSaavnTop("bhojpuri hits");
-              }
-
-              private void createNotifChannel() {
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(CH_ID, "Vidofy Party", NotificationManager.IMPORTANCE_LOW);
-                      NotificationManager nm = getSystemService(NotificationManager.class);
-                      if (nm != null) nm.createNotificationChannel(ch);
+                      if (!stream.isEmpty()) SONGS.add(new String[]{n, stream});
+                    }
                   }
+                  ui.post(() -> PartyWidget.refresh(PartyService.this));
+                } catch (Exception ignored) {}
+              }).start();
+            }
+
+            void playCurrent() {
+              if (SONGS.isEmpty()) return;
+              try {
+                if (mp.isPlaying()) {
+                  mp.pause();
+                  isPlaying = false;
+                  broadcast("PAUSE", SONGS.get(idx)[1], mp.getCurrentPosition());
+                  PartyWidget.refresh(this);
+                  return;
+                }
+                mp.reset();
+                mp.setDataSource(SONGS.get(idx)[1]);
+                mp.setOnPreparedListener(p -> {
+                  p.start();
+                  isPlaying = true;
+                  title = SONGS.get(idx)[0];
+                  broadcast("PLAY", SONGS.get(idx)[1], 0);
+                  PartyWidget.refresh(this);
+                });
+                mp.prepareAsync();
+              } catch (Exception ignored) {}
+            }
+
+            void nextSong() {
+              if (SONGS.isEmpty()) return;
+              idx = (idx + 1) % SONGS.size();
+              try {
+                mp.reset();
+                mp.setDataSource(SONGS.get(idx)[1]);
+                mp.setOnPreparedListener(p -> {
+                  p.start();
+                  isPlaying = true;
+                  title = SONGS.get(idx)[0];
+                  broadcast("PLAY", SONGS.get(idx)[1], 0);
+                  PartyWidget.refresh(this);
+                });
+                mp.prepareAsync();
+              } catch (Exception ignored) {}
+            }
+
+            void toggleParty() {
+              if (server != null) {
+                try { server.close(); } catch (Exception ignored) {}
+                server = null;
+                Toast.makeText(this, "Party OFF", Toast.LENGTH_SHORT).show();
+                return;
               }
-
-              private Notification buildNotif(String text) {
-                  Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                          ? new Notification.Builder(this, CH_ID)
-                          : new Notification.Builder(this);
-                  return b.setSmallIcon(android.R.drawable.ic_media_play)
-                          .setContentTitle("Vidofy Party")
-                          .setContentText(text)
-                          .setOngoing(true)
-                          .build();
-              }
-
-              private void updateNotif(String text) {
-                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (nm != null) nm.notify(511, buildNotif(text));
-              }
-
-              private void loadLocal10Songs() {
-                  List<SongItem> localList = new ArrayList<>();
-                  ContentResolver cr = getContentResolver();
-                  Uri uri = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
-                          ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-                          : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-                  String[] proj = {MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA};
-                  try (Cursor c = cr.query(uri, proj, MediaStore.Audio.Media.IS_MUSIC + " != 0", null,
-                          MediaStore.Audio.Media.DATE_ADDED + " DESC")) {
-                      if (c != null) {
-                          int idxT = c.getColumnIndex(MediaStore.Audio.Media.TITLE);
-                          int idxD = c.getColumnIndex(MediaStore.Audio.Media.DATA);
-                          while (c.moveToNext() && localList.size() < LOCAL_SONG_LIMIT) {
-                              String t = idxT >= 0 ? c.getString(idxT) : "Local Song";
-                              String p = idxD >= 0 ? c.getString(idxD) : "";
-                              if (p != null && !p.isEmpty()) {
-                                  localList.add(new SongItem(t == null || t.isEmpty() ? "Local Song" : t, p));
-                              }
-                          }
-                      }
-                  } catch (Exception ignored) {}
-
-                  synchronized (SONGS) {
-                      SONGS.clear();
-                      SONGS.addAll(localList);
-                      if (!SONGS.isEmpty() && currentIdx < 0) currentIdx = 0;
+              new Thread(() -> {
+                try {
+                  server = new ServerSocket(8765);
+                  while (server != null && !server.isClosed()) {
+                    Socket s = server.accept();
+                    PrintWriter pw = new PrintWriter(s.getOutputStream(), true);
+                    synchronized (clients) { clients.add(pw); }
                   }
-                  if (!localList.isEmpty()) {
-                      currentTitle = localList.get(0).title;
-                  }
-                  PartyWidgetProvider.pushUpdate(this);
+                } catch (Exception ignored) {}
+              }).start();
+              WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+              int ip = wm != null ? wm.getConnectionInfo().getIpAddress() : 0;
+              String hostIp = ip != 0
+                ? String.format("%d.%d.%d.%d", ip & 0xff, (ip >> 8) & 0xff, (ip >> 16) & 0xff, (ip >> 24) & 0xff)
+                : "192.168.43.1";
+              Toast.makeText(this, "Host IP: " + hostIp + ":8765", Toast.LENGTH_LONG).show();
+            }
+
+            void broadcast(String type, String url, int pos) {
+              String msg = type + "|" + title + "|" + url + "|" + pos;
+              new Thread(() -> {
+                synchronized (clients) {
+                  for (PrintWriter pw : clients) pw.println(msg);
+                }
+              }).start();
+            }
+
+            @Override
+            public int onStartCommand(Intent intent, int flags, int startId) {
+              if (intent != null && intent.getAction() != null) {
+                String a = intent.getAction();
+                if (ACT_PLAY.equals(a)) playCurrent();
+                else if (ACT_NEXT.equals(a)) nextSong();
+                else if (ACT_PARTY.equals(a)) toggleParty();
               }
+              return START_STICKY;
+            }
 
-              private void fetchSaavnTop(String query) {
-                  pool.execute(() -> {
-                      try {
-                          String enc = URLEncoder.encode(query, StandardCharsets.UTF_8.name());
-                          HttpURLConnection conn = (HttpURLConnection) new URL(SAAVN_API + enc).openConnection();
-                          conn.setConnectTimeout(6000);
-                          conn.setReadTimeout(6000);
-                          if (conn.getResponseCode() != 200) return;
-
-                          BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-                          StringBuilder sb = new StringBuilder();
-                          String line;
-                          while ((line = br.readLine()) != null) sb.append(line);
-                          br.close();
-                          conn.disconnect();
-
-                          JSONObject root = new JSONObject(sb.toString());
-                          JSONArray arr = root.optJSONObject("data") != null
-                                  ? root.optJSONObject("data").optJSONArray("results")
-                                  : root.optJSONArray("results");
-                          if (arr == null) return;
-
-                          List<SongItem> apiSongs = new ArrayList<>();
-                          for (int i = 0; i < arr.length() && apiSongs.size() < 5; i++) {
-                              JSONObject item = arr.optJSONObject(i);
-                              if (item == null) continue;
-                              String name = item.optString("name", item.optString("title", "Saavn Song"));
-                              String url = "";
-                              JSONArray dl = item.optJSONArray("downloadUrl");
-                              if (dl != null) {
-                                  for (int j = 0; j < dl.length(); j++) {
-                                      JSONObject q = dl.optJSONObject(j);
-                                      if (q != null && !q.optString("url", "").isEmpty()) {
-                                          url = q.optString("url", "");
-                                      }
-                                  }
-                              }
-                              if (!url.isEmpty()) apiSongs.add(new SongItem(name, url));
-                          }
-
-                          if (!apiSongs.isEmpty()) {
-                              synchronized (SONGS) {
-                                  for (SongItem s : apiSongs) {
-                                      if (SONGS.size() < LOCAL_SONG_LIMIT) SONGS.add(s);
-                                  }
-                              }
-                              main.post(() -> PartyWidgetProvider.pushUpdate(PartyPlayerService.this));
-                          }
-                      } catch (Exception ignored) {}
-                  });
-              }
-
-              private void startUrl(String url, long seekMs, boolean broadcast) {
-                  try {
-                      mp.reset();
-                      mp.setAudioAttributes(new AudioAttributes.Builder()
-                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                              .setUsage(AudioAttributes.USAGE_MEDIA)
-                              .build());
-                      mp.setDataSource(url);
-                      mp.setOnPreparedListener(player -> {
-                          if (seekMs > 100L && player.getDuration() > 0) {
-                              player.seekTo((int) Math.min(seekMs, Math.max(0, player.getDuration() - 500)));
-                          }
-                          player.start();
-                          playing = true;
-                          updateNotif(currentTitle);
-                          PartyWidgetProvider.pushUpdate(PartyPlayerService.this);
-                          if (broadcast && sync != null && sync.isHostRunning()) {
-                              sync.sendEvent("PLAY", currentTitle, url, Math.max(0L, player.getCurrentPosition()));
-                          }
-                      });
-                      mp.prepareAsync();
-                  } catch (Exception ignored) {}
-              }
-
-              private void togglePlay() {
-                  try {
-                      if (mp != null && mp.isPlaying()) {
-                          long pos = Math.max(0L, mp.getCurrentPosition());
-                          mp.pause();
-                          playing = false;
-                          updateNotif(currentTitle);
-                          PartyWidgetProvider.pushUpdate(this);
-                          if (sync != null && sync.isHostRunning() && currentIdx >= 0 && currentIdx < SONGS.size()) {
-                              sync.sendEvent("PAUSE", currentTitle, SONGS.get(currentIdx).url, pos);
-                          }
-                          return;
-                      }
-                  } catch (Exception ignored) {}
-
-                  if (SONGS.isEmpty()) {
-                      loadLocal10Songs();
-                  }
-                  if (!SONGS.isEmpty()) {
-                      if (currentIdx < 0 || currentIdx >= SONGS.size()) currentIdx = 0;
-                      SongItem s = SONGS.get(currentIdx);
-                      currentTitle = s.title;
-                      startUrl(s.url, 0L, true);
-                  }
-              }
-
-              private void playNext() {
-                  if (SONGS.isEmpty()) return;
-                  currentIdx = (currentIdx + 1) % SONGS.size();
-                  SongItem s = SONGS.get(currentIdx);
-                  currentTitle = s.title;
-                  startUrl(s.url, 0L, true);
-              }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null && intent.getAction() != null) {
-                      String act = intent.getAction();
-                      if (ACTION_TOGGLE_PLAY.equals(act)) {
-                          togglePlay();
-                      } else if (ACTION_NEXT_SONG.equals(act)) {
-                          playNext();
-                      } else if (ACTION_TOGGLE_PARTY.equals(act)) {
-                          if (sync.isHostRunning()) {
-                              sync.stopHost();
-                              Toast.makeText(this, "Party Host OFF", Toast.LENGTH_SHORT).show();
-                          } else {
-                              sync.startHost();
-                              Toast.makeText(this, "Party IP: " + sync.getIp() + ":8765", Toast.LENGTH_LONG).show();
-                          }
-                      } else if (ACTION_JOIN_GUEST.equals(act)) {
-                          sync.joinGuest(intent.getStringExtra("ip"));
-                      } else if (ACTION_SAAVN_SEARCH.equals(act)) {
-                          String q = intent.getStringExtra("query");
-                          if (q != null && !q.trim().isEmpty()) fetchSaavnTop(q.trim());
-                      }
-                  }
-                  return START_STICKY;
-              }
-
-              @Override
-              public void onDestroy() {
-                  playing = false;
-                  if (sync != null) sync.release();
-                  if (mp != null) {
-                      try { mp.release(); } catch (Exception ignored) {}
-                  }
-                  pool.shutdownNow();
-                  super.onDestroy();
-              }
-
-              @Override
-              public IBinder onBind(Intent intent) {
-                  return null;
-              }
+            @Override
+            public IBinder onBind(Intent intent) { return null; }
           }
-          """)
+          EOF
 
-          write_file(os.path.join(pkg, "PartyWidgetProvider.java"), """
-          package com.vidofy.partywidget;
+          cat << 'EOF' > app/src/main/java/com/vidofy/party/PartyWidget.java
+          package com.vidofy.party;
 
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
@@ -708,82 +367,45 @@ android {
           import android.os.Build;
           import android.widget.RemoteViews;
 
-          public class PartyWidgetProvider extends AppWidgetProvider {
+          public class PartyWidget extends AppWidgetProvider {
+            @Override
+            public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+              for (int id : ids) draw(ctx, mgr, id);
+            }
 
-              @Override
-              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
-                  for (int id : ids) render(ctx, mgr, id);
+            static void refresh(Context ctx) {
+              AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+              if (mgr == null) return;
+              for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, PartyWidget.class))) {
+                draw(ctx, mgr, id);
               }
+            }
 
-              public static void pushUpdate(Context ctx) {
-                  AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-                  if (mgr == null) return;
-                  int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, PartyWidgetProvider.class));
-                  for (int id : ids) render(ctx, mgr, id);
-              }
+            static PendingIntent pi(Context ctx, String act, int code) {
+              Intent i = new Intent(ctx, PartyService.class);
+              i.setAction(act);
+              int f = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+              return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(ctx, code, i, f) : PendingIntent.getService(ctx, code, i, f);
+            }
 
-              private static PendingIntent svcIntent(Context ctx, String action, int req) {
-                  Intent i = new Intent(ctx, PartyPlayerService.class);
-                  i.setAction(action);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return PendingIntent.getForegroundService(ctx, req, i, flags);
-                  return PendingIntent.getService(ctx, req, i, flags);
-              }
-
-              private static void render(Context ctx, AppWidgetManager mgr, int id) {
-                  RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_party_mini);
-                  rv.setTextViewText(R.id.tv_party_title,
-                          PartyPlayerService.getCurrentTitle() + " (" + PartyPlayerService.getSongCount() + "/10)");
-                  rv.setTextViewText(R.id.btn_w_play, PartyPlayerService.isPlayingNow() ? "Pause" : "Play");
-                  rv.setOnClickPendingIntent(R.id.btn_w_play, svcIntent(ctx, PartyPlayerService.ACTION_TOGGLE_PLAY, id * 10 + 1));
-                  rv.setOnClickPendingIntent(R.id.btn_w_next, svcIntent(ctx, PartyPlayerService.ACTION_NEXT_SONG, id * 10 + 2));
-                  rv.setOnClickPendingIntent(R.id.btn_w_party, svcIntent(ctx, PartyPlayerService.ACTION_TOGGLE_PARTY, id * 10 + 3));
-                  mgr.updateAppWidget(id, rv);
-              }
+            static void draw(Context ctx, AppWidgetManager mgr, int id) {
+              RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.party_widget);
+              rv.setTextViewText(R.id.txt_song, PartyService.title + " (" + PartyService.SONGS.size() + "/" + PartyService.LIMIT + ")");
+              rv.setTextViewText(R.id.btn_play, PartyService.isPlaying ? "Pause" : "Play");
+              rv.setOnClickPendingIntent(R.id.btn_play, pi(ctx, PartyService.ACT_PLAY, 1));
+              rv.setOnClickPendingIntent(R.id.btn_next, pi(ctx, PartyService.ACT_NEXT, 2));
+              rv.setOnClickPendingIntent(R.id.btn_party, pi(ctx, PartyService.ACT_PARTY, 3));
+              mgr.updateAppWidget(id, rv);
+            }
           }
-          """)
+          EOF
 
-          write_file(os.path.join(base, "AndroidManifest.xml"), """
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-
-              <application
-                  android:label="@string/app_name"
-                  android:usesCleartextTraffic="true">
-                  <service
-                      android:name="com.vidofy.partywidget.PartyPlayerService"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
-                  <receiver
-                      android:name="com.vidofy.partywidget.PartyWidgetProvider"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/party_widget_info" />
-                  </receiver>
-              </application>
-          </manifest>
-          """)
-          PY
-
-      - name: Build Debug APK
+      - name: Gradle Wrapper & Build APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          gradle wrapper --gradle-version 8.4
+          ./gradlew assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: vidofy-party-widget-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: vidofy-party-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
