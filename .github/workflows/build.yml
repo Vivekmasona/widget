@@ -444,50 +444,59 @@ jobs:
           <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
           <title>BiharFM Live</title>
           <style>
-          :root { --accent:#ff2b2b; --text:#fff; --muted:#bbb; --bg:#0a0a0f; --card:#151520; }
+          :root { --accent:#ff2b2b; --accent2:#ff6b6b; --text:#ffffff; --muted:#a9a9bf; --bg:#0a0a0f; --card:#141420; --line:#252538; }
           *{box-sizing:border-box;margin:0;padding:0;}
-          body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;user-select:none;touch-action:manipulation;}
-          .top{flex:0 0 42%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px 20px 0 20px;z-index:2;}
-          header{width:100%;display:flex;justify-content:space-between;align-items:center;}
-          .logo{font-size:20px;font-weight:700;}
+          body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#1d111a 0%,var(--bg) 62%);color:var(--text);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 24px 20px;user-select:none;touch-action:manipulation;}
+          header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:16px;background:rgba(20,20,32,0.85);border:1px solid var(--line);}
+          .logo{font-size:20px;font-weight:800;letter-spacing:0.4px;}
           .logo span:last-child{color:var(--accent);}
-          .time{font-size:14px;color:var(--muted);}
-          .liveStatus{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;}
-          .liveDot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
-          .song-info{text-align:center;margin-top:14px;}
-          .song-info h2{font-size:21px;font-weight:600;}
-          .song-info p{font-size:13px;color:var(--muted);margin-top:4px;}
-          .controls{display:flex;justify-content:center;align-items:center;gap:28px;margin-bottom:14px;}
-          .btn{width:60px;height:52px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;font-weight:600;}
-          .play{width:74px;height:74px;border-radius:50%;background:linear-gradient(90deg,#ff3c3c,#ff8888);font-size:13px;}
-          .bottom{flex:1;position:relative;overflow:hidden;}
-          .cover{width:100%;height:100%;}
-          .cover img{width:100%;height:100%;object-fit:cover;}
-          #retryOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);color:#fff;font-size:18px;display:none;justify-content:center;align-items:center;flex-direction:column;z-index:100;}
-          #retryOverlay button{margin-top:14px;padding:10px 20px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;}
+          .livePill{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#1b1218;border:1px solid rgba(255,43,43,0.35);font-size:12px;font-weight:700;color:#ff8080;}
+          .liveDot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 1.4s infinite;}
+          @keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.35);opacity:0.55;}}
+          .time{font-size:13px;font-weight:700;color:#00ff80;font-variant-numeric:tabular-nums;}
+          .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:10px;}
+          .stageCard{width:100%;max-width:420px;padding:26px 20px;border-radius:24px;background:linear-gradient(160deg,#151522 0%,#0e0e17 100%);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,0.55);}
+          .eq{height:38px;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-bottom:14px;}
+          .eq i{display:block;width:6px;height:10px;border-radius:999px;background:linear-gradient(180deg,var(--accent2),var(--accent));animation:eqAnim 0.9s ease-in-out infinite;}
+          .eq i:nth-child(2){animation-delay:0.15s;}
+          .eq i:nth-child(3){animation-delay:0.3s;}
+          .eq i:nth-child(4){animation-delay:0.45s;}
+          .eq i:nth-child(5){animation-delay:0.6s;}
+          .eq i:nth-child(6){animation-delay:0.25s;}
+          @keyframes eqAnim{0%,100%{height:10px;opacity:0.5;}50%{height:36px;opacity:1;}}
+          .paused .eq i{animation:none;height:8px;opacity:0.35;}
+          .song-info h2{font-size:22px;font-weight:800;line-height:1.25;}
+          .song-info p{font-size:13px;color:var(--muted);margin-top:6px;}
+          .subStatus{margin-top:12px;font-size:12px;color:#d6d6e8;}
+          .controls{display:flex;justify-content:center;align-items:center;gap:22px;padding-bottom:6px;}
+          .btn{min-width:66px;height:52px;padding:0 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;font-weight:700;}
+          .play{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,#ff2b2b,#ff6b6b);border:none;box-shadow:0 10px 26px rgba(255,43,43,0.4);font-size:13px;font-weight:800;}
+          #retryOverlay{position:fixed;inset:0;background:rgba(10,10,15,0.92);color:#fff;font-size:18px;font-weight:700;display:none;justify-content:center;align-items:center;flex-direction:column;z-index:100;}
+          #retryOverlay button{margin-top:14px;padding:11px 22px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:14px;font-weight:700;}
           </style>
           </head>
           <body>
-          <div class="top">
-            <header>
-              <div class="logo"><span>Bihar</span><span>FM</span></div>
-              <div class="time" id="timeCounter">00:00</div>
-              <div class="liveStatus"><div class="liveDot"></div><span id="connText">Connecting…</span><span id="roomBadge" style="margin-left:6px;color:#ddd;"></span></div>
-            </header>
-            <div class="song-info">
-              <h2 id="songTitle">Bihar FM</h2>
-              <p id="artistName">Live Radio</p>
-            </div>
-            <div class="controls">
-              <div class="btn" id="shareBtn">Share</div>
-              <div class="btn play" id="playPauseBtn">Play/Pause</div>
-              <div class="btn" id="chatBtn">WA</div>
+          <header>
+            <div class="logo"><span>Bihar</span><span>FM</span></div>
+            <div class="livePill"><div class="liveDot"></div><span id="connText">Connecting…</span><span id="roomBadge"></span></div>
+            <div class="time" id="timeCounter">00:00</div>
+          </header>
+          <div class="stage" id="stageWrap">
+            <div class="stageCard">
+              <div class="eq" id="eqBars">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="song-info">
+                <h2 id="songTitle">Bihar FM</h2>
+                <p id="artistName">Stylish Live Stream</p>
+              </div>
+              <div class="subStatus" id="liveSub">Auto-play enabled on live</div>
             </div>
           </div>
-          <div class="bottom">
-            <div class="cover">
-              <img id="coverImg" src="https://i.ibb.co/Xrv9T57F/happy-woman-listening-music-with-headphones-932695-5594.jpg" alt="Cover">
-            </div>
+          <div class="controls">
+            <div class="btn" id="syncBtn">Sync</div>
+            <div class="btn play" id="playPauseBtn">Play/Pause</div>
+            <div class="btn" id="statusBtn">Auto</div>
           </div>
           <div id="retryOverlay">
             <div>Connection lost</div>
@@ -500,12 +509,21 @@ jobs:
           const connText = document.getElementById("connText");
           const roomBadge = document.getElementById("roomBadge");
           const playBtn = document.getElementById("playPauseBtn");
+          const syncBtn = document.getElementById("syncBtn");
+          const statusBtn = document.getElementById("statusBtn");
           const songTitle = document.getElementById("songTitle");
           const artistName = document.getElementById("artistName");
+          const liveSub = document.getElementById("liveSub");
+          const stageWrap = document.getElementById("stageWrap");
           const timeCounter = document.getElementById("timeCounter");
           const retryOverlay = document.getElementById("retryOverlay");
           const retryBtn = document.getElementById("retryBtn");
           let autoPlayOnLive = true;
+
+          function setAnimPlaying(playing) {
+            stageWrap.classList.toggle("paused", !playing);
+          }
+          setAnimPlaying(false);
 
           function syncNative(status, title, artist, isLive) {
             try {
@@ -527,11 +545,13 @@ jobs:
             if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
             ws = new WebSocket(WS_URL);
             connText.textContent = "Connecting";
+            liveSub.textContent = "Connecting to live server...";
             syncNative("Connecting", songTitle.textContent, artistName.textContent, false);
 
             ws.onopen = () => {
               retryOverlay.style.display = "none";
-              connText.textContent = "Waiting for live";
+              connText.textContent = "Waiting Live";
+              liveSub.textContent = "Waiting for broadcaster to go live...";
               ws.send(JSON.stringify({ type: "register", role: "listener" }));
               retryCount = 0;
               syncNative("Waiting Live", songTitle.textContent, artistName.textContent, false);
@@ -542,13 +562,14 @@ jobs:
               if (msg.type === "room-assigned") {
                 roomBadge.textContent = msg.roomId ? `• ${msg.roomId}` : "";
               } else if (msg.type === "offer") {
-                connText.textContent = "Live Auto-Playing";
+                connText.textContent = "LIVE";
+                liveSub.textContent = "Live stream active • Auto-playing";
                 if (pc) pc.close();
                 pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
                 pc.ontrack = (ev) => {
                   player.srcObject = ev.streams[0];
                   if (autoPlayOnLive) {
-                    player.play().catch(()=>{});
+                    player.play().then(() => setAnimPlaying(true)).catch(() => setAnimPlaying(false));
                   }
                   connText.textContent = "LIVE";
                   syncNative("LIVE", songTitle.textContent, artistName.textContent, true);
@@ -576,7 +597,9 @@ jobs:
           }
 
           function handleDisconnect() {
-            connText.textContent = "Reconnecting...";
+            setAnimPlaying(false);
+            connText.textContent = "Reconnecting";
+            liveSub.textContent = "Reconnecting to live stream...";
             syncNative("Reconnecting...", songTitle.textContent, artistName.textContent, false);
             if (pc) { try { pc.close(); } catch {} pc = null; }
             retryCount++;
@@ -585,11 +608,21 @@ jobs:
           }
 
           retryBtn.onclick = () => { retryOverlay.style.display = "none"; retryCount = 0; connectWS(); };
+          syncBtn.onclick = () => { retryCount = 0; if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 400); };
+          statusBtn.onclick = () => {
+            autoPlayOnLive = !autoPlayOnLive;
+            statusBtn.textContent = autoPlayOnLive ? "Auto ON" : "Auto OFF";
+          };
           playBtn.onclick = async () => {
             autoPlayOnLive = true;
             if (player.srcObject) {
-              if (player.paused) await player.play().catch(()=>{});
-              else player.pause();
+              if (player.paused) {
+                await player.play().catch(()=>{});
+                setAnimPlaying(true);
+              } else {
+                player.pause();
+                setAnimPlaying(false);
+              }
             } else {
               connectWS();
             }
@@ -599,8 +632,13 @@ jobs:
             if (cmd === "TOGGLE") {
               autoPlayOnLive = true;
               if (player.srcObject) {
-                if (player.paused) player.play().catch(()=>{});
-                else player.pause();
+                if (player.paused) {
+                  player.play().catch(()=>{});
+                  setAnimPlaying(true);
+                } else {
+                  player.pause();
+                  setAnimPlaying(false);
+                }
               } else {
                 connectWS();
               }
@@ -625,22 +663,22 @@ jobs:
           <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
           <title>Bihar FM Studio</title>
           <style>
-          :root { --bg:#0a0a0a; --accent:#ff2b2b; --text:#f1f1f1; --green:#00ff80; --red:#ff4040; }
+          :root { --bg:#0a0a0f; --accent:#ff2b2b; --text:#f1f1f1; --green:#00ff80; --red:#ff4040; }
           *{box-sizing:border-box;margin:0;padding:0;user-select:none;}
-          html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Poppins",sans-serif;}
-          header{position:fixed;top:0;left:0;width:100%;height:58px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:20;}
-          header .logo{font-weight:700;color:var(--accent);font-size:1.05rem;}
+          html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;}
+          header{position:fixed;top:0;left:0;width:100%;height:58px;background:#12121b;border-bottom:1px solid #242436;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:20;}
+          header .logo{font-weight:800;color:var(--accent);font-size:1.05rem;}
           .right{display:flex;align-items:center;gap:10px;font-size:0.82rem;}
           #statusDot{width:12px;height:12px;border-radius:50%;background:var(--red);}
-          .sidebar{position:fixed;top:58px;bottom:68px;left:0;width:82px;background:#141414;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 0;z-index:15;}
-          .sidebar button{background:#1f1f1f;border:none;color:#fff;padding:7px 4px;border-radius:8px;width:66px;font-size:11px;font-weight:600;}
+          .sidebar{position:fixed;top:58px;bottom:68px;left:0;width:82px;background:#13131d;border-right:1px solid #242436;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 0;z-index:15;}
+          .sidebar button{background:#1d1d2b;border:1px solid #2d2d42;color:#fff;padding:7px 4px;border-radius:10px;width:66px;font-size:11px;font-weight:700;}
           .sidebar input{width:66px;accent-color:var(--accent);}
           main{position:absolute;top:58px;bottom:68px;left:82px;right:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
-          .song{background:#161616;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;}
-          .song.active{border-left:3px solid var(--accent);background:#1f1f1f;}
-          footer{position:fixed;bottom:0;left:0;width:100%;height:68px;background:#111;display:flex;align-items:center;justify-content:space-around;z-index:20;}
-          .btn{background:#1c1c1c;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;}
-          .live-btn{background:#444;color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:700;}
+          .song{background:#151520;border:1px solid #252538;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;}
+          .song.active{border-left:3px solid var(--accent);background:#1e1722;}
+          footer{position:fixed;bottom:0;left:0;width:100%;height:68px;background:#12121b;border-top:1px solid #242436;display:flex;align-items:center;justify-content:space-around;z-index:20;}
+          .btn{background:#1c1c2a;border:1px solid #2e2e44;color:#fff;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700;}
+          .live-btn{background:#343446;color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:800;}
           .live-btn.active{background:var(--accent);}
           </style>
           </head>
@@ -906,7 +944,6 @@ jobs:
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
-          import android.app.PendingIntent;
           import android.app.Service;
           import android.content.Context;
           import android.content.Intent;
@@ -938,7 +975,6 @@ jobs:
               public static final String ACT_ADMIN_UNLOCKED = "com.biharfm.livewidget.ADMIN_UNLOCKED";
 
               private static final String CH_ID = "biharfm_bg_engine";
-              private static volatile KeepAliveService instance;
               private static volatile String statusText = "Connecting...";
               private static volatile String trackText = "Bihar FM • Live Stream";
               private static volatile boolean isPlaying = false;
@@ -987,7 +1023,6 @@ jobs:
               @Override
               public void onCreate() {
                   super.onCreate();
-                  instance = this;
                   acquireLock();
                   goForeground();
                   initEngineWebView();
@@ -1172,7 +1207,6 @@ jobs:
                       }
                   });
                   try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
-                  instance = null;
                   super.onDestroy();
               }
 
