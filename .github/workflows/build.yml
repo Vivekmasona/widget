@@ -1,4 +1,4 @@
-name: Build BiharFM WebView & Widget APK
+name: Build BiharFM Stylish Widget & Studio APK
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           accept-android-sdk-licenses: true
           packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
-      - name: Generate Clean Android Project
+      - name: Generate Android Project
         run: |
           python3 - << 'PY'
           import os
@@ -38,6 +38,7 @@ jobs:
           for d in [
               root, app, main_src, pkg,
               os.path.join(main_src, "res/layout"),
+              os.path.join(main_src, "res/drawable"),
               os.path.join(main_src, "res/xml"),
               os.path.join(main_src, "res/values"),
               os.path.join(main_src, "assets/web"),
@@ -113,14 +114,62 @@ jobs:
                   <item name="android:statusBarColor">#0A0A0F</item>
                   <item name="android:navigationBarColor">#0A0A0F</item>
               </style>
+              <style name="OverlayPopupTheme" parent="android:Theme.Translucent.NoTitleBar">
+                  <item name="android:windowBackground">@android:color/transparent</item>
+                  <item name="android:windowIsTranslucent">true</item>
+                  <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+              </style>
           </resources>
+          """)
+
+          write(os.path.join(main_src, "res/drawable/widget_card_bg.xml"), """
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="135"
+                  android:endColor="#0E0E17"
+                  android:startColor="#191522" />
+              <corners android:radius="20dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#33FF2B2B" />
+          </shape>
+          """)
+
+          write(os.path.join(main_src, "res/drawable/pill_btn_dark.xml"), """
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1C1C2A" />
+              <corners android:radius="12dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#2C2C40" />
+          </shape>
+          """)
+
+          write(os.path.join(main_src, "res/drawable/pill_btn_live.xml"), """
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient
+                  android:angle="0"
+                  android:endColor="#FF5252"
+                  android:startColor="#FF2B2B" />
+              <corners android:radius="12dp" />
+          </shape>
+          """)
+
+          write(os.path.join(main_src, "res/drawable/popup_sheet_bg.xml"), """
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#12121B" />
+              <corners android:radius="18dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#44FF2B2B" />
+          </shape>
           """)
 
           write(os.path.join(main_src, "res/xml/widget_info.xml"), """
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/widget_bihar_fm"
-              android:minWidth="250dp"
-              android:minHeight="80dp"
+              android:minWidth="280dp"
+              android:minHeight="104dp"
               android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="0"
               android:widgetCategory="home_screen" />
@@ -130,9 +179,9 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:background="#14141E"
+              android:background="@drawable/widget_card_bg"
               android:orientation="vertical"
-              android:padding="10dp">
+              android:padding="12dp">
 
               <LinearLayout
                   android:layout_width="match_parent"
@@ -143,9 +192,32 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="BiharFM"
+                      android:text="Bihar"
+                      android:textColor="#FFFFFF"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="FM"
                       android:textColor="#FF2B2B"
-                      android:textSize="13sp"
+                      android:textSize="14sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_live_badge"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginStart="8dp"
+                      android:background="@drawable/pill_btn_dark"
+                      android:paddingLeft="8dp"
+                      android:paddingTop="2dp"
+                      android:paddingRight="8dp"
+                      android:paddingBottom="2dp"
+                      android:text="AUTO LIVE"
+                      android:textColor="#00FF80"
+                      android:textSize="9sp"
                       android:textStyle="bold" />
 
                   <TextView
@@ -155,129 +227,212 @@ jobs:
                       android:layout_marginStart="8dp"
                       android:layout_weight="1"
                       android:singleLine="true"
-                      android:text="Live Ready"
-                      android:textColor="#00FF80"
+                      android:text="Connecting..."
+                      android:textColor="#BBBBCC"
                       android:textSize="11sp" />
+
+                  <Button
+                      android:id="@+id/btn_songs"
+                      android:layout_width="wrap_content"
+                      android:layout_height="30dp"
+                      android:layout_marginEnd="6dp"
+                      android:background="@drawable/pill_btn_dark"
+                      android:minWidth="0dp"
+                      android:paddingLeft="10dp"
+                      android:paddingRight="10dp"
+                      android:text="2 Songs"
+                      android:textColor="#FFFFFF"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
 
                   <Button
                       android:id="@+id/btn_admin"
                       android:layout_width="wrap_content"
-                      android:layout_height="28dp"
+                      android:layout_height="30dp"
+                      android:background="@drawable/pill_btn_dark"
                       android:minWidth="0dp"
                       android:paddingLeft="10dp"
                       android:paddingRight="10dp"
                       android:text="Admin"
-                      android:textSize="10sp" />
+                      android:textColor="#FF5252"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
               </LinearLayout>
 
               <TextView
                   android:id="@+id/tv_track"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="4dp"
+                  android:layout_marginTop="6dp"
                   android:singleLine="true"
                   android:text="Bihar FM • Live Stream"
                   android:textColor="#FFFFFF"
-                  android:textSize="12sp" />
+                  android:textSize="13sp"
+                  android:textStyle="bold" />
 
               <LinearLayout
                   android:layout_width="match_parent"
-                  android:layout_height="34dp"
-                  android:layout_marginTop="6dp"
+                  android:layout_height="36dp"
+                  android:layout_marginTop="8dp"
                   android:orientation="horizontal">
 
                   <Button
                       android:id="@+id/btn_toggle"
                       android:layout_width="0dp"
-                      android:layout_height="32dp"
-                      android:layout_marginEnd="4dp"
-                      android:layout_weight="1"
+                      android:layout_height="36dp"
+                      android:layout_marginEnd="5dp"
+                      android:layout_weight="1.2"
+                      android:background="@drawable/pill_btn_live"
                       android:minWidth="0dp"
-                      android:text="Play/Pause"
-                      android:textSize="10sp" />
+                      android:text="Play"
+                      android:textColor="#FFFFFF"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
 
                   <Button
                       android:id="@+id/btn_mic"
                       android:layout_width="0dp"
-                      android:layout_height="32dp"
-                      android:layout_marginEnd="4dp"
+                      android:layout_height="36dp"
+                      android:layout_marginEnd="5dp"
                       android:layout_weight="1"
+                      android:background="@drawable/pill_btn_dark"
                       android:minWidth="0dp"
                       android:text="Mic"
-                      android:textSize="10sp" />
+                      android:textColor="#FFFFFF"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
 
                   <Button
                       android:id="@+id/btn_golive"
                       android:layout_width="0dp"
-                      android:layout_height="32dp"
-                      android:layout_marginEnd="4dp"
+                      android:layout_height="36dp"
+                      android:layout_marginEnd="5dp"
                       android:layout_weight="1"
+                      android:background="@drawable/pill_btn_dark"
                       android:minWidth="0dp"
                       android:text="Go Live"
-                      android:textSize="10sp" />
+                      android:textColor="#FFFFFF"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
 
                   <Button
                       android:id="@+id/btn_sync"
                       android:layout_width="0dp"
-                      android:layout_height="32dp"
+                      android:layout_height="36dp"
                       android:layout_weight="1"
+                      android:background="@drawable/pill_btn_dark"
                       android:minWidth="0dp"
                       android:text="Sync"
-                      android:textSize="10sp" />
+                      android:textColor="#FFFFFF"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
               </LinearLayout>
           </LinearLayout>
           """)
 
-          write(os.path.join(main_src, "res/layout/activity_admin_login.xml"), """
+          write(os.path.join(main_src, "res/layout/popup_songs_admin.xml"), """
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="#0A0A0F"
-              android:gravity="center"
+              android:layout_width="320dp"
+              android:layout_height="wrap_content"
+              android:background="@drawable/popup_sheet_bg"
               android:orientation="vertical"
-              android:padding="24dp">
+              android:padding="18dp">
 
               <TextView
+                  android:id="@+id/tv_popup_title"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="Admin Login"
-                  android:textColor="#FF2B2B"
-                  android:textSize="18sp"
+                  android:text="Auto Offline Songs"
+                  android:textColor="#FFFFFF"
+                  android:textSize="16sp"
                   android:textStyle="bold" />
 
-              <EditText
-                  android:id="@+id/et_pass"
-                  android:layout_width="match_parent"
-                  android:layout_height="46dp"
-                  android:layout_marginTop="12dp"
-                  android:background="#181824"
-                  android:hint="Enter Admin Password"
-                  android:inputType="textPassword"
-                  android:paddingLeft="12dp"
-                  android:paddingRight="12dp"
-                  android:textColor="#FFFFFF"
-                  android:textColorHint="#777777" />
-
-              <LinearLayout
+              <TextView
+                  android:id="@+id/tv_popup_sub"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="14dp"
-                  android:gravity="end"
-                  android:orientation="horizontal">
+                  android:layout_marginTop="3dp"
+                  android:text="2 songs detected automatically from storage"
+                  android:textColor="#AAAACC"
+                  android:textSize="11sp" />
+
+              <LinearLayout
+                  android:id="@+id/box_songs"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="12dp"
+                  android:orientation="vertical">
 
                   <Button
-                      android:id="@+id/btn_cancel"
-                      android:layout_width="wrap_content"
-                      android:layout_height="40dp"
-                      android:layout_marginEnd="8dp"
-                      android:text="Cancel" />
+                      android:id="@+id/btn_song_1"
+                      android:layout_width="match_parent"
+                      android:layout_height="44dp"
+                      android:background="@drawable/pill_btn_dark"
+                      android:gravity="start|center_vertical"
+                      android:paddingLeft="12dp"
+                      android:paddingRight="12dp"
+                      android:singleLine="true"
+                      android:text="Song 1 • Loading..."
+                      android:textColor="#FFFFFF"
+                      android:textSize="12sp" />
 
                   <Button
-                      android:id="@+id/btn_login"
-                      android:layout_width="wrap_content"
-                      android:layout_height="40dp"
-                      android:text="Open" />
+                      android:id="@+id/btn_song_2"
+                      android:layout_width="match_parent"
+                      android:layout_height="44dp"
+                      android:layout_marginTop="8dp"
+                      android:background="@drawable/pill_btn_dark"
+                      android:gravity="start|center_vertical"
+                      android:paddingLeft="12dp"
+                      android:paddingRight="12dp"
+                      android:singleLine="true"
+                      android:text="Song 2 • Loading..."
+                      android:textColor="#FFFFFF"
+                      android:textSize="12sp" />
               </LinearLayout>
+
+              <LinearLayout
+                  android:id="@+id/box_admin"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="12dp"
+                  android:orientation="vertical"
+                  android:visibility="gone">
+
+                  <EditText
+                      android:id="@+id/et_admin_pass"
+                      android:layout_width="match_parent"
+                      android:layout_height="44dp"
+                      android:background="@drawable/pill_btn_dark"
+                      android:hint="Enter Admin Password"
+                      android:inputType="textPassword"
+                      android:paddingLeft="12dp"
+                      android:paddingRight="12dp"
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#777788"
+                      android:textSize="13sp" />
+
+                  <Button
+                      android:id="@+id/btn_admin_submit"
+                      android:layout_width="match_parent"
+                      android:layout_height="40dp"
+                      android:layout_marginTop="10dp"
+                      android:background="@drawable/pill_btn_live"
+                      android:text="Unlock Studio Controls"
+                      android:textColor="#FFFFFF"
+                      android:textSize="12sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <Button
+                  android:id="@+id/btn_popup_close"
+                  android:layout_width="match_parent"
+                  android:layout_height="38dp"
+                  android:layout_marginTop="12dp"
+                  android:background="@drawable/pill_btn_dark"
+                  android:text="Close"
+                  android:textColor="#CCCCCC"
+                  android:textSize="12sp" />
           </LinearLayout>
           """)
 
@@ -310,11 +465,6 @@ jobs:
           .cover img{width:100%;height:100%;object-fit:cover;}
           #retryOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);color:#fff;font-size:18px;display:none;justify-content:center;align-items:center;flex-direction:column;z-index:100;}
           #retryOverlay button{margin-top:14px;padding:10px 20px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;}
-          .longpress-popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.9);min-width:280px;max-width:90%;background:#151520;border:1px solid rgba(255,255,255,0.08);padding:16px;border-radius:12px;z-index:10010;display:none;flex-direction:column;gap:8px;opacity:0;transition:0.15s;}
-          .longpress-popup.show{display:flex;transform:translate(-50%,-50%) scale(1);opacity:1;}
-          .longpress-popup input{margin-top:6px;width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#0f0f16;color:#fff;}
-          .lp-actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end;}
-          .lp-actions button{padding:8px 14px;border-radius:8px;border:none;font-weight:600;color:#fff;background:#ff2b2b;}
           </style>
           </head>
           <body>
@@ -343,15 +493,6 @@ jobs:
             <div>Connection lost</div>
             <button id="retryBtn">Tap to Retry</button>
           </div>
-          <div class="longpress-popup" id="lpPopup">
-            <h4>Dashboard</h4>
-            <p>Enter Correct Password</p>
-            <input id="lpInput" type="password" placeholder="Password" />
-            <div class="lp-actions">
-              <button id="lpCancel" style="background:#333;">Cancel</button>
-              <button id="lpSubmit">Open</button>
-            </div>
-          </div>
           <audio id="player" autoplay></audio>
           <script>
           const WS_URL = "wss://fmconnector.onrender.com";
@@ -361,33 +502,18 @@ jobs:
           const playBtn = document.getElementById("playPauseBtn");
           const songTitle = document.getElementById("songTitle");
           const artistName = document.getElementById("artistName");
-          const coverImg = document.getElementById("coverImg");
           const timeCounter = document.getElementById("timeCounter");
           const retryOverlay = document.getElementById("retryOverlay");
           const retryBtn = document.getElementById("retryBtn");
+          let autoPlayOnLive = true;
 
-          function syncNative(status, title, artist, roomId) {
+          function syncNative(status, title, artist, isLive) {
             try {
               if (window.BiharFMBridge && window.BiharFMBridge.onStreamState) {
-                window.BiharFMBridge.onStreamState(status || "", title || "", artist || "", roomId || "");
+                window.BiharFMBridge.onStreamState(status || "", title || "", artist || "", !!isLive);
               }
             } catch (e) {}
           }
-
-          let lpTimer = null;
-          const lpPopup = document.getElementById("lpPopup");
-          const lpInput = document.getElementById("lpInput");
-          document.body.addEventListener("touchstart", () => {
-            lpTimer = setTimeout(() => { lpPopup.classList.add("show"); lpInput.focus(); }, 1500);
-          });
-          document.body.addEventListener("touchend", () => clearTimeout(lpTimer));
-          document.getElementById("lpCancel").onclick = () => lpPopup.classList.remove("show");
-          document.getElementById("lpSubmit").onclick = () => {
-            if (lpInput.value === "vk007") {
-              lpPopup.classList.remove("show");
-              window.location.href = "cast.html";
-            }
-          };
 
           setInterval(() => {
             if (player && !isNaN(player.currentTime)) {
@@ -396,37 +522,36 @@ jobs:
             }
           }, 1000);
 
-          let ws = null, pc = null, retryCount = 0, assignedRoom = null;
+          let ws = null, pc = null, retryCount = 0;
           function connectWS() {
             if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
             ws = new WebSocket(WS_URL);
             connText.textContent = "Connecting";
-            syncNative("Connecting", songTitle.textContent, artistName.textContent, assignedRoom || "");
+            syncNative("Connecting", songTitle.textContent, artistName.textContent, false);
 
             ws.onopen = () => {
               retryOverlay.style.display = "none";
-              connText.textContent = "Waiting for stream";
+              connText.textContent = "Waiting for live";
               ws.send(JSON.stringify({ type: "register", role: "listener" }));
               retryCount = 0;
-              syncNative("Waiting", songTitle.textContent, artistName.textContent, assignedRoom || "");
+              syncNative("Waiting Live", songTitle.textContent, artistName.textContent, false);
             };
 
             ws.onmessage = async (e) => {
-              let msg;
-              try { msg = JSON.parse(e.data); } catch { return; }
+              let msg; try { msg = JSON.parse(e.data); } catch { return; }
               if (msg.type === "room-assigned") {
-                assignedRoom = msg.roomId;
-                roomBadge.textContent = `👥 ${assignedRoom}`;
-                syncNative(connText.textContent, songTitle.textContent, artistName.textContent, String(assignedRoom));
+                roomBadge.textContent = msg.roomId ? `• ${msg.roomId}` : "";
               } else if (msg.type === "offer") {
-                connText.textContent = "Connecting Stream";
+                connText.textContent = "Live Auto-Playing";
                 if (pc) pc.close();
                 pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
                 pc.ontrack = (ev) => {
                   player.srcObject = ev.streams[0];
-                  player.play().catch(()=>{});
-                  connText.textContent = "Live";
-                  syncNative("Live", songTitle.textContent, artistName.textContent, assignedRoom || "");
+                  if (autoPlayOnLive) {
+                    player.play().catch(()=>{});
+                  }
+                  connText.textContent = "LIVE";
+                  syncNative("LIVE", songTitle.textContent, artistName.textContent, true);
                 };
                 pc.onicecandidate = (ev) => {
                   if (ev.candidate && ws.readyState === WebSocket.OPEN) {
@@ -442,8 +567,7 @@ jobs:
               } else if (msg.type === "metadata") {
                 if (msg.title) songTitle.textContent = msg.title;
                 if (msg.artist) artistName.textContent = msg.artist;
-                if (msg.cover) coverImg.src = msg.cover;
-                syncNative(connText.textContent, songTitle.textContent, artistName.textContent, assignedRoom || "");
+                syncNative(connText.textContent, songTitle.textContent, artistName.textContent, !!player.srcObject);
               }
             };
 
@@ -453,31 +577,38 @@ jobs:
 
           function handleDisconnect() {
             connText.textContent = "Reconnecting...";
-            syncNative("Reconnecting...", songTitle.textContent, artistName.textContent, assignedRoom || "");
+            syncNative("Reconnecting...", songTitle.textContent, artistName.textContent, false);
             if (pc) { try { pc.close(); } catch {} pc = null; }
             retryCount++;
-            if (retryCount <= 5) setTimeout(connectWS, 3000);
+            if (retryCount <= 6) setTimeout(connectWS, 2500);
             else retryOverlay.style.display = "flex";
           }
 
           retryBtn.onclick = () => { retryOverlay.style.display = "none"; retryCount = 0; connectWS(); };
           playBtn.onclick = async () => {
-            if (!player.srcObject) return;
-            if (player.paused) await player.play(); else player.pause();
+            autoPlayOnLive = true;
+            if (player.srcObject) {
+              if (player.paused) await player.play().catch(()=>{});
+              else player.pause();
+            } else {
+              connectWS();
+            }
           };
-          document.getElementById("shareBtn").onclick = () => {
-            if (navigator.share) navigator.share({ title: "BiharFM Live", url: location.href });
-          };
-          document.getElementById("chatBtn").onclick = () => {
-            window.open("https://wa.me/?text=" + encodeURIComponent(location.href), "_blank");
-          };
+
           window.__fmCmd = function(cmd) {
-            if (cmd === "TOGGLE" && player.srcObject) {
-              if (player.paused) player.play().catch(()=>{}); else player.pause();
+            if (cmd === "TOGGLE") {
+              autoPlayOnLive = true;
+              if (player.srcObject) {
+                if (player.paused) player.play().catch(()=>{});
+                else player.pause();
+              } else {
+                connectWS();
+              }
             } else if (cmd === "RECONNECT") {
+              autoPlayOnLive = true;
               retryCount = 0;
               if (ws) try { ws.close(); } catch {}
-              setTimeout(connectWS, 500);
+              setTimeout(connectWS, 400);
             }
           };
           connectWS();
@@ -502,16 +633,14 @@ jobs:
           .right{display:flex;align-items:center;gap:10px;font-size:0.82rem;}
           #statusDot{width:12px;height:12px;border-radius:50%;background:var(--red);}
           .sidebar{position:fixed;top:58px;bottom:68px;left:0;width:82px;background:#141414;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:8px 0;z-index:15;}
-          .sidebar button{background:#1f1f1f;border:none;color:#fff;padding:7px 4px;border-radius:8px;width:66px;font-size:11px;font-weight:600;cursor:pointer;}
+          .sidebar button{background:#1f1f1f;border:none;color:#fff;padding:7px 4px;border-radius:8px;width:66px;font-size:11px;font-weight:600;}
           .sidebar input{width:66px;accent-color:var(--accent);}
-          .sidebar select{background:#1b1b1b;border:1px solid #333;color:#ddd;padding:4px;border-radius:6px;width:68px;font-size:11px;}
           main{position:absolute;top:58px;bottom:68px;left:82px;right:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;}
-          .song{background:#161616;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+          .song{background:#161616;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;}
           .song.active{border-left:3px solid var(--accent);background:#1f1f1f;}
-          .badge{background:var(--accent);color:#fff;padding:3px 7px;border-radius:5px;font-size:11px;}
           footer{position:fixed;bottom:0;left:0;width:100%;height:68px;background:#111;display:flex;align-items:center;justify-content:space-around;z-index:20;}
-          .btn{background:#1c1c1c;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;}
-          .live-btn{background:#444;color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:700;cursor:pointer;}
+          .btn{background:#1c1c1c;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;}
+          .live-btn{background:#444;color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:700;}
           .live-btn.active{background:var(--accent);}
           </style>
           </head>
@@ -519,7 +648,6 @@ jobs:
           <header>
             <div class="logo">Bihar FM Studio</div>
             <div class="right">
-              <div id="quality">Quality: 64 kbps</div>
               <div id="listeners">Listeners: 0</div>
               <div id="statusDot"></div>
             </div>
@@ -530,13 +658,6 @@ jobs:
             <button id="nextBtn">Next</button>
             <input id="seek" type="range" min="0" max="100" value="0" />
             <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
-            <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" />
-            <select id="qualitySel">
-              <option value="32000">Low</option>
-              <option value="64000" selected>Medium</option>
-              <option value="128000">High</option>
-              <option value="192000">Ultra</option>
-            </select>
           </div>
           <main id="playlist"></main>
           <footer>
@@ -551,26 +672,17 @@ jobs:
           const WS_URL = "wss://fmconnector.onrender.com";
           const statusDot = document.getElementById("statusDot");
           const listenersEl = document.getElementById("listeners");
-          const qualityDisplay = document.getElementById("quality");
-          const qualitySel = document.getElementById("qualitySel");
           const fileInput = document.getElementById("fileInput");
           const playlistEl = document.getElementById("playlist");
-          const prevBtn = document.getElementById("prevBtn");
           const playPauseBtn = document.getElementById("playPause");
-          const nextBtn = document.getElementById("nextBtn");
-          const seek = document.getElementById("seek");
-          const volume = document.getElementById("volume");
-          const speed = document.getElementById("speed");
           const goLiveBtn = document.getElementById("goLive");
           const micBtn = document.getElementById("micBtn");
           const reconnectBtn = document.getElementById("reconnectBtn");
           const player = document.getElementById("player");
 
-          let ws = null, pcs = new Map(), playlist = [], tracksMeta = [], currentIndex = -1;
-          let localStream = null, currentTrack = null, micStream = null, micEnabled = false;
-          let peerCount = 0, currentBitrate = parseInt(qualitySel.value) || 64000;
+          let ws = null, pcs = new Map(), playlist = [], currentIndex = -1;
+          let localStream = null, currentTrack = null, micStream = null, micEnabled = false, peerCount = 0;
 
-          function updateListenersUI() { listenersEl.textContent = `Listeners: ${peerCount}`; }
           function setConnected(ok) {
             statusDot.style.background = ok ? "var(--green)" : "var(--red)";
             try {
@@ -593,10 +705,10 @@ jobs:
             ws.onmessage = async (evt) => {
               let msg; try { msg = JSON.parse(evt.data); } catch { return; }
               if (msg.type === "listener-joined") {
-                peerCount++; updateListenersUI();
+                peerCount++; listenersEl.textContent = `Listeners: ${peerCount}`;
                 if (msg.id) await makePeer(msg.id);
               } else if (msg.type === "peer-left") {
-                peerCount = Math.max(0, peerCount - 1); updateListenersUI();
+                peerCount = Math.max(0, peerCount - 1); listenersEl.textContent = `Listeners: ${peerCount}`;
                 if (msg.id && pcs.has(msg.id)) { try { pcs.get(msg.id).close(); } catch {} pcs.delete(msg.id); }
               } else if (msg.type === "answer") {
                 const pc = pcs.get(msg.from);
@@ -609,62 +721,39 @@ jobs:
           }
           connectWS();
 
-          reconnectBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 600); };
-
           fileInput.addEventListener("change", (e) => {
-            const files = Array.from(e.target.files || []);
-            playlist = files;
-            tracksMeta = files.map(f => ({ title: f.name.replace(/\.[^/.]+$/, ""), artist: "BiharFM", cover: "" }));
+            playlist = Array.from(e.target.files || []);
             playlistEl.innerHTML = "";
-            files.forEach((file, idx) => {
+            playlist.forEach((f, idx) => {
               const row = document.createElement("div");
               row.className = "song";
-              row.dataset.index = idx;
-              row.innerHTML = `<div><strong>${tracksMeta[idx].title}</strong><div style="font-size:12px;color:#aaa;">${tracksMeta[idx].artist}</div></div>`;
+              row.textContent = f.name.replace(/\.[^/.]+$/, "");
               row.onclick = () => playSong(idx);
               playlistEl.appendChild(row);
             });
           });
 
-          playPauseBtn.onclick = async () => {
-            if (!player.src) return;
-            if (player.paused) { await player.play(); playPauseBtn.textContent = "Pause"; }
-            else { player.pause(); playPauseBtn.textContent = "Play"; }
-          };
-          prevBtn.onclick = () => { if (currentIndex > 0) playSong(currentIndex - 1); };
-          nextBtn.onclick = () => { if (currentIndex + 1 < playlist.length) playSong(currentIndex + 1); };
-          seek.oninput = () => { if (player.duration) player.currentTime = (seek.value / 100) * player.duration; };
-          player.ontimeupdate = () => { if (player.duration) seek.value = (player.currentTime / player.duration) * 100; };
-          player.onended = () => { if (currentIndex + 1 < playlist.length) playSong(currentIndex + 1); else playPauseBtn.textContent = "Play"; };
-          volume.oninput = () => player.volume = volume.value;
-          speed.oninput = () => player.playbackRate = speed.value;
-          qualitySel.onchange = (e) => {
-            currentBitrate = parseInt(e.target.value || 64000);
-            qualityDisplay.textContent = `Quality: ${Math.round(currentBitrate / 1000)} kbps`;
-            setAllSendersBitrate(currentBitrate);
-          };
-
           async function playSong(i) {
             if (!playlist[i]) return;
             currentIndex = i;
             player.src = URL.createObjectURL(playlist[i]);
-            await player.play();
+            await player.play().catch(()=>{});
             playPauseBtn.textContent = "Pause";
-            document.querySelectorAll(".song").forEach((el, idx) => {
-              el.classList.toggle("active", idx === i);
-              el.querySelectorAll(".badge").forEach(b => b.remove());
-              if (idx === i) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "LIVE"; el.appendChild(b); }
-            });
             if (player.captureStream) {
               localStream = player.captureStream();
               currentTrack = localStream.getAudioTracks()[0];
               await updateAllPeersTrack();
             }
-            const meta = tracksMeta[i] || {};
             if (ws && ws.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ type: "metadata", payload: { title: meta.title, artist: meta.artist, cover: "" } }));
+              ws.send(JSON.stringify({ type: "metadata", payload: { title: playlist[i].name.replace(/\.[^/.]+$/, ""), artist: "BiharFM" } }));
             }
           }
+
+          playPauseBtn.onclick = async () => {
+            if (!player.src) return;
+            if (player.paused) { await player.play().catch(()=>{}); playPauseBtn.textContent = "Pause"; }
+            else { player.pause(); playPauseBtn.textContent = "Play"; }
+          };
 
           micBtn.onclick = async () => {
             if (!micEnabled) {
@@ -682,29 +771,29 @@ jobs:
                 currentTrack = localStream.getAudioTracks()[0];
                 await updateAllPeersTrack();
                 micEnabled = true;
-                micBtn.style.background = "var(--green)";
-                micBtn.style.color = "#000";
-              } catch (e) { alert("Mic access denied"); }
+              } catch (e) {}
             } else {
               if (micStream) micStream.getTracks().forEach(t => t.stop());
               micEnabled = false; micStream = null;
-              micBtn.style.background = ""; micBtn.style.color = "";
-              if (player.captureStream) {
-                localStream = player.captureStream();
-                currentTrack = localStream.getAudioTracks()[0];
-                await updateAllPeersTrack();
-              }
+            }
+            setConnected(ws && ws.readyState === WebSocket.OPEN);
+          };
+
+          reconnectBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 500); };
+
+          goLiveBtn.onclick = async () => {
+            const active = goLiveBtn.classList.toggle("active");
+            if (active) {
+              if (playlist.length) await playSong(currentIndex === -1 ? 0 : currentIndex);
+              for (const id of Array.from(pcs.keys())) await makePeer(id).catch(()=>{});
+            } else {
+              for (const pc of pcs.values()) { try { pc.close(); } catch {} }
             }
             setConnected(ws && ws.readyState === WebSocket.OPEN);
           };
 
           async function makePeer(id) {
-            if (!id) return;
-            if (pcs.has(id)) {
-              const ex = pcs.get(id);
-              if (ex.iceConnectionState === "closed") pcs.delete(id);
-              else return;
-            }
+            if (!id || pcs.has(id)) return;
             const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
             pcs.set(id, pc);
             try { if (currentTrack && localStream) pc.addTrack(currentTrack, localStream); } catch {}
@@ -718,43 +807,10 @@ jobs:
             if (!currentTrack) return;
             for (const [id, pc] of pcs.entries()) {
               const s = pc.getSenders().find(x => x.track?.kind === "audio");
-              if (s) {
-                try { await s.replaceTrack(currentTrack); await setSenderBitrate(s, currentBitrate); }
-                catch { await makePeer(id).catch(()=>{}); }
-              } else {
-                try { pc.addTrack(currentTrack, localStream); } catch {}
-              }
+              if (s) { try { await s.replaceTrack(currentTrack); } catch { await makePeer(id).catch(()=>{}); } }
+              else { try { pc.addTrack(currentTrack, localStream); } catch {} }
             }
           }
-
-          async function setAllSendersBitrate(br) {
-            for (const pc of pcs.values()) {
-              const s = pc.getSenders().find(x => x.track?.kind === "audio");
-              if (s) await setSenderBitrate(s, br);
-            }
-          }
-
-          async function setSenderBitrate(sender, br) {
-            if (!sender || !sender.getParameters) return;
-            try {
-              const p = sender.getParameters();
-              if (!p.encodings) p.encodings = [{}];
-              p.encodings[0].maxBitrate = parseInt(br);
-              await sender.setParameters(p);
-            } catch {}
-          }
-
-          goLiveBtn.onclick = async () => {
-            const active = goLiveBtn.classList.toggle("active");
-            if (active) {
-              if (!playlist.length) return alert("Please upload songs first");
-              await playSong(currentIndex === -1 ? 0 : currentIndex);
-              for (const id of Array.from(pcs.keys())) await makePeer(id).catch(()=>{});
-            } else {
-              for (const pc of pcs.values()) { try { pc.close(); } catch {} }
-            }
-            setConnected(ws && ws.readyState === WebSocket.OPEN);
-          };
 
           window.__fmAdminCmd = function(cmd) {
             if (cmd === "GO_LIVE_TOGGLE") goLiveBtn.click();
@@ -764,6 +820,84 @@ jobs:
           </script>
           </body>
           </html>
+          """)
+
+          write(os.path.join(pkg, "OfflineSongScanner.java"), """
+          package com.biharfm.livewidget;
+
+          import android.content.Context;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.provider.MediaStore;
+          import java.io.File;
+          import java.util.ArrayList;
+          import java.util.List;
+
+          public class OfflineSongScanner {
+              public static class SongItem {
+                  public final String title;
+                  public final String path;
+                  public SongItem(String title, String path) {
+                      this.title = title;
+                      this.path = path;
+                  }
+              }
+
+              public static List<SongItem> pickTwoSongs(Context ctx) {
+                  List<SongItem> found = new ArrayList<>();
+                  try {
+                      Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+                      String[] proj = { MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA };
+                      String sel = MediaStore.Audio.Media.IS_MUSIC + " != 0";
+                      Cursor c = ctx.getContentResolver().query(uri, proj, sel, null, MediaStore.Audio.Media.DATE_ADDED + " DESC");
+                      if (c != null) {
+                          int idxTitle = c.getColumnIndex(MediaStore.Audio.Media.TITLE);
+                          int idxData = c.getColumnIndex(MediaStore.Audio.Media.DATA);
+                          while (c.moveToNext() && found.size() < 2) {
+                              String path = idxData >= 0 ? c.getString(idxData) : null;
+                              if (path != null && new File(path).exists()) {
+                                  String t = idxTitle >= 0 ? c.getString(idxTitle) : null;
+                                  if (t == null || t.trim().isEmpty()) t = new File(path).getName();
+                                  found.add(new SongItem(t, path));
+                              }
+                          }
+                          c.close();
+                      }
+                  } catch (Exception ignored) {}
+
+                  if (found.size() < 2) {
+                      String[] dirs = { "/sdcard/Music", "/sdcard/Download", "/storage/emulated/0/Music", "/storage/emulated/0/Download" };
+                      for (String d : dirs) {
+                          File dir = new File(d);
+                          if (dir.exists() && dir.isDirectory()) {
+                              File[] files = dir.listFiles();
+                              if (files != null) {
+                                  for (File f : files) {
+                                      if (found.size() >= 2) break;
+                                      if (f.isFile() && isAudio(f.getName())) {
+                                          boolean dup = false;
+                                          for (SongItem s : found) if (s.path.equals(f.getAbsolutePath())) dup = true;
+                                          if (!dup) found.add(new SongItem(stripExt(f.getName()), f.getAbsolutePath()));
+                                      }
+                                  }
+                              }
+                          }
+                          if (found.size() >= 2) break;
+                      }
+                  }
+                  return found;
+              }
+
+              private static boolean isAudio(String name) {
+                  String n = name.toLowerCase();
+                  return n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".aac") || n.endsWith(".wav") || n.endsWith(".ogg");
+              }
+
+              private static String stripExt(String name) {
+                  int dot = name.lastIndexOf('.');
+                  return dot > 0 ? name.substring(0, dot) : name;
+              }
+          }
           """)
 
           write(os.path.join(pkg, "KeepAliveService.java"), """
@@ -777,10 +911,20 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.pm.ServiceInfo;
+          import android.media.AudioAttributes;
+          import android.media.MediaPlayer;
           import android.os.Build;
+          import android.os.Handler;
           import android.os.IBinder;
+          import android.os.Looper;
           import android.os.PowerManager;
-          import java.lang.ref.WeakReference;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import java.util.List;
 
           public class KeepAliveService extends Service {
               public static final String ACT_START = "com.biharfm.livewidget.START";
@@ -788,21 +932,28 @@ jobs:
               public static final String ACT_MIC = "com.biharfm.livewidget.MIC";
               public static final String ACT_GOLIVE = "com.biharfm.livewidget.GOLIVE";
               public static final String ACT_SYNC = "com.biharfm.livewidget.SYNC";
+              public static final String ACT_OPEN_SONGS = "com.biharfm.livewidget.OPEN_SONGS";
+              public static final String ACT_OPEN_ADMIN = "com.biharfm.livewidget.OPEN_ADMIN";
+              public static final String ACT_PLAY_FILE = "com.biharfm.livewidget.PLAY_FILE";
+              public static final String ACT_ADMIN_UNLOCKED = "com.biharfm.livewidget.ADMIN_UNLOCKED";
 
-              private static final String CH_ID = "biharfm_live_ch";
-              private static WeakReference<MainActivity> mainRef = new WeakReference<>(null);
+              private static final String CH_ID = "biharfm_bg_engine";
+              private static volatile KeepAliveService instance;
               private static volatile String statusText = "Connecting...";
               private static volatile String trackText = "Bihar FM • Live Stream";
+              private static volatile boolean isPlaying = false;
+              private static volatile boolean isLiveStream = false;
+              private static volatile boolean adminUnlocked = false;
+
+              private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private PowerManager.WakeLock wakeLock;
+              private WebView engineWebView;
+              private MediaPlayer offlinePlayer;
 
-              public static void setActivity(MainActivity act) {
-                  mainRef = new WeakReference<>(act);
-              }
-
-              public static void startServiceSafe(Context ctx) {
+              public static void startAction(Context ctx, String action) {
                   if (ctx == null) return;
                   Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_START);
+                  i.setAction(action);
                   try {
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                           ctx.getApplicationContext().startForegroundService(i);
@@ -812,66 +963,129 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
-              public static void updateInfo(Context ctx, String st, String title, String artist) {
-                  if (st != null && !st.isEmpty()) statusText = st;
-                  String t = (title == null || title.isEmpty()) ? "Bihar FM" : title;
-                  String a = (artist == null || artist.isEmpty()) ? "" : " • " + artist;
-                  trackText = t + a;
-                  if (ctx != null) LiveWidgetProvider.updateAll(ctx);
+              public static void playOfflineSong(Context ctx, String path, String title) {
+                  if (ctx == null || path == null) return;
+                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
+                  i.setAction(ACT_PLAY_FILE);
+                  i.putExtra("path", path);
+                  i.putExtra("title", title);
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          ctx.getApplicationContext().startForegroundService(i);
+                      } else {
+                          ctx.getApplicationContext().startService(i);
+                      }
+                  } catch (Exception ignored) {}
               }
 
               public static String getStatusText() { return statusText; }
               public static String getTrackText() { return trackText; }
+              public static boolean isPlaying() { return isPlaying; }
+              public static boolean isLiveStream() { return isLiveStream; }
+              public static boolean isAdminUnlocked() { return adminUnlocked; }
 
               @Override
               public void onCreate() {
                   super.onCreate();
-                  createCh();
+                  instance = this;
                   acquireLock();
                   goForeground();
+                  initEngineWebView();
               }
 
               private void acquireLock() {
                   try {
                       PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                       if (pm != null && wakeLock == null) {
-                          wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biharfm:keepalive");
+                          wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biharfm:engine_lock");
                           wakeLock.setReferenceCounted(false);
-                          wakeLock.acquire(4 * 60 * 60 * 1000L);
+                          wakeLock.acquire(6 * 60 * 60 * 1000L);
                       }
                   } catch (Exception ignored) {}
               }
 
-              private void createCh() {
+              private void goForeground() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(CH_ID, "BiharFM Live", NotificationManager.IMPORTANCE_LOW);
-                      NotificationManager nm = (NotificationManager) getSystemService(NotificationManager.class);
+                      NotificationChannel ch = new NotificationChannel(CH_ID, "BiharFM Background Engine", NotificationManager.IMPORTANCE_LOW);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
                       if (nm != null) nm.createNotificationChannel(ch);
                   }
-              }
-
-              private void goForeground() {
-                  createCh();
-                  Intent open = new Intent(this, MainActivity.class);
-                  open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-                  PendingIntent pi = PendingIntent.getActivity(this, 10, open, flags);
-
                   Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                           ? new Notification.Builder(this, CH_ID)
                           : new Notification.Builder(this);
-
                   Notification n = b.setSmallIcon(android.R.drawable.ic_media_play)
                           .setContentTitle("BiharFM • " + statusText)
                           .setContentText(trackText)
-                          .setContentIntent(pi)
                           .setOngoing(true)
                           .build();
 
                   if (Build.VERSION.SDK_INT >= 34) {
-                      startForeground(101, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                      startForeground(202, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK | ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                  } else if (Build.VERSION.SDK_INT >= 29) {
+                      startForeground(202, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                   } else {
-                      startForeground(101, n);
+                      startForeground(202, n);
+                  }
+              }
+
+              private void initEngineWebView() {
+                  mainHandler.post(() -> {
+                      if (engineWebView != null) return;
+                      engineWebView = new WebView(this);
+                      WebSettings s = engineWebView.getSettings();
+                      s.setJavaScriptEnabled(true);
+                      s.setDomStorageEnabled(true);
+                      s.setMediaPlaybackRequiresUserGesture(false);
+                      engineWebView.addJavascriptInterface(new EngineBridge(), "BiharFMBridge");
+                      engineWebView.setWebViewClient(new WebViewClient());
+                      engineWebView.setWebChromeClient(new WebChromeClient() {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest req) {
+                              mainHandler.post(() -> req.grant(req.getResources()));
+                          }
+                      });
+                      engineWebView.loadUrl("file:///android_asset/web/index.html");
+                  });
+              }
+
+              private void evalJs(final String js) {
+                  mainHandler.post(() -> {
+                      if (engineWebView != null) {
+                          try { engineWebView.evaluateJavascript(js, null); } catch (Exception ignored) {}
+                      }
+                  });
+              }
+
+              private void stopOfflineIfPlaying() {
+                  try {
+                      if (offlinePlayer != null) {
+                          if (offlinePlayer.isPlaying()) offlinePlayer.stop();
+                          offlinePlayer.release();
+                          offlinePlayer = null;
+                      }
+                  } catch (Exception ignored) {}
+              }
+
+              private void playLocalFile(String path, String title) {
+                  stopOfflineIfPlaying();
+                  try {
+                      offlinePlayer = new MediaPlayer();
+                      offlinePlayer.setAudioAttributes(new AudioAttributes.Builder()
+                              .setUsage(AudioAttributes.USAGE_MEDIA)
+                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                              .build());
+                      offlinePlayer.setDataSource(path);
+                      offlinePlayer.prepare();
+                      offlinePlayer.start();
+                      isPlaying = true;
+                      isLiveStream = false;
+                      statusText = "Offline Playing";
+                      trackText = (title != null && !title.isEmpty()) ? title : "Offline Track";
+                      goForeground();
+                      LiveWidgetProvider.updateAll(this);
+                  } catch (Exception e) {
+                      statusText = "Play Error";
+                      LiveWidgetProvider.updateAll(this);
                   }
               }
 
@@ -879,50 +1093,116 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   acquireLock();
                   goForeground();
+                  if (engineWebView == null) initEngineWebView();
+
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
-                      MainActivity a = mainRef.get();
                       if (ACT_TOGGLE.equals(act)) {
-                          if (a != null) a.eval("window.__fmCmd && window.__fmCmd('TOGGLE');");
-                          else openMain();
+                          if (offlinePlayer != null) {
+                              if (offlinePlayer.isPlaying()) {
+                                  offlinePlayer.pause();
+                                  isPlaying = false;
+                                  statusText = "Paused";
+                              } else {
+                                  offlinePlayer.start();
+                                  isPlaying = true;
+                                  statusText = "Offline Playing";
+                              }
+                              LiveWidgetProvider.updateAll(this);
+                          } else {
+                              if (!isPlaying) {
+                                  List<OfflineSongScanner.SongItem> two = OfflineSongScanner.pickTwoSongs(this);
+                                  if (!two.isEmpty()) {
+                                      playLocalFile(two.get(0).path, two.get(0).title);
+                                  } else {
+                                      evalJs("window.__fmCmd && window.__fmCmd('TOGGLE');");
+                                  }
+                              } else {
+                                  evalJs("window.__fmCmd && window.__fmCmd('TOGGLE');");
+                              }
+                          }
                       } else if (ACT_SYNC.equals(act)) {
-                          statusText = "Reconnecting...";
+                          statusText = "Syncing...";
                           LiveWidgetProvider.updateAll(this);
-                          if (a != null) {
-                              a.eval("window.__fmCmd && window.__fmCmd('RECONNECT');");
-                              a.eval("window.__fmAdminCmd && window.__fmAdminCmd('RECONNECT');");
-                          } else openMain();
+                          evalJs("window.__fmCmd && window.__fmCmd('RECONNECT'); window.__fmAdminCmd && window.__fmAdminCmd('RECONNECT');");
                       } else if (ACT_MIC.equals(act)) {
-                          if (a != null && a.isAdmin()) a.eval("window.__fmAdminCmd && window.__fmAdminCmd('MIC_TOGGLE');");
-                          else openAdminLogin();
+                          if (adminUnlocked) {
+                              evalJs("window.__fmAdminCmd && window.__fmAdminCmd('MIC_TOGGLE');");
+                          } else {
+                              openPopup("admin");
+                          }
                       } else if (ACT_GOLIVE.equals(act)) {
-                          if (a != null && a.isAdmin()) a.eval("window.__fmAdminCmd && window.__fmAdminCmd('GO_LIVE_TOGGLE');");
-                          else openAdminLogin();
+                          if (adminUnlocked) {
+                              evalJs("window.__fmAdminCmd && window.__fmAdminCmd('GO_LIVE_TOGGLE');");
+                          } else {
+                              openPopup("admin");
+                          }
+                      } else if (ACT_OPEN_SONGS.equals(act)) {
+                          openPopup("songs");
+                      } else if (ACT_OPEN_ADMIN.equals(act)) {
+                          openPopup("admin");
+                      } else if (ACT_PLAY_FILE.equals(act)) {
+                          playLocalFile(intent.getStringExtra("path"), intent.getStringExtra("title"));
+                      } else if (ACT_ADMIN_UNLOCKED.equals(act)) {
+                          adminUnlocked = true;
+                          mainHandler.post(() -> {
+                              if (engineWebView != null) engineWebView.loadUrl("file:///android_asset/web/cast.html");
+                          });
+                          statusText = "Admin Ready";
+                          LiveWidgetProvider.updateAll(this);
                       }
                   }
                   return START_STICKY;
               }
 
-              private void openMain() {
-                  Intent i = new Intent(this, MainActivity.class);
-                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                  try { startActivity(i); } catch (Exception ignored) {}
-              }
-
-              private void openAdminLogin() {
-                  Intent i = new Intent(this, AdminLoginActivity.class);
-                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  try { startActivity(i); } catch (Exception ignored) {}
+              private void openPopup(String mode) {
+                  Intent p = new Intent(this, PopupOverlayActivity.class);
+                  p.putExtra("mode", mode);
+                  p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  try { startActivity(p); } catch (Exception ignored) {}
               }
 
               @Override
               public void onDestroy() {
+                  stopOfflineIfPlaying();
+                  mainHandler.post(() -> {
+                      if (engineWebView != null) {
+                          engineWebView.destroy();
+                          engineWebView = null;
+                      }
+                  });
                   try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
+                  instance = null;
                   super.onDestroy();
               }
 
               @Override
               public IBinder onBind(Intent intent) { return null; }
+
+              public class EngineBridge {
+                  @JavascriptInterface
+                  public void onStreamState(String st, String title, String artist, boolean live) {
+                      isLiveStream = live;
+                      if (st != null && !st.isEmpty()) statusText = st;
+                      if (title != null && !title.isEmpty()) {
+                          trackText = (artist != null && !artist.isEmpty()) ? (title + " • " + artist) : title;
+                      }
+                      if (live) {
+                          stopOfflineIfPlaying();
+                          isPlaying = true;
+                          statusText = "LIVE AUTO-PLAY";
+                      }
+                      goForeground();
+                      LiveWidgetProvider.updateAll(KeepAliveService.this);
+                  }
+
+                  @JavascriptInterface
+                  public void onAdminState(boolean live, boolean mic, boolean connected) {
+                      statusText = connected ? (live ? "LIVE STUDIO" : "STUDIO READY") : "OFFLINE";
+                      goForeground();
+                      LiveWidgetProvider.updateAll(KeepAliveService.this);
+                  }
+              }
           }
           """)
 
@@ -942,7 +1222,7 @@ jobs:
 
               @Override
               public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
-                  KeepAliveService.startServiceSafe(ctx);
+                  KeepAliveService.startAction(ctx, KeepAliveService.ACT_START);
                   for (int id : ids) render(ctx, mgr, id);
               }
 
@@ -963,175 +1243,101 @@ jobs:
                   return PendingIntent.getService(ctx, code, i, flags);
               }
 
-              private static PendingIntent adminPi(Context ctx, int code) {
-                  Intent i = new Intent(ctx, AdminLoginActivity.class);
-                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-                  return PendingIntent.getActivity(ctx, code, i, flags);
-              }
-
               static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_bihar_fm);
                   rv.setTextViewText(R.id.tv_status, KeepAliveService.getStatusText());
                   rv.setTextViewText(R.id.tv_track, KeepAliveService.getTrackText());
-                  rv.setOnClickPendingIntent(R.id.btn_toggle, svcPi(ctx, KeepAliveService.ACT_TOGGLE, id * 10 + 1));
-                  rv.setOnClickPendingIntent(R.id.btn_mic, svcPi(ctx, KeepAliveService.ACT_MIC, id * 10 + 2));
-                  rv.setOnClickPendingIntent(R.id.btn_golive, svcPi(ctx, KeepAliveService.ACT_GOLIVE, id * 10 + 3));
-                  rv.setOnClickPendingIntent(R.id.btn_sync, svcPi(ctx, KeepAliveService.ACT_SYNC, id * 10 + 4));
-                  rv.setOnClickPendingIntent(R.id.btn_admin, adminPi(ctx, id * 10 + 5));
+                  rv.setTextViewText(R.id.tv_live_badge, KeepAliveService.isLiveStream() ? "● LIVE" : "AUTO LIVE");
+                  rv.setTextViewText(R.id.btn_toggle, KeepAliveService.isPlaying() ? "Pause" : "Play");
+
+                  rv.setOnClickPendingIntent(R.id.btn_toggle, svcPi(ctx, KeepAliveService.ACT_TOGGLE, id * 20 + 1));
+                  rv.setOnClickPendingIntent(R.id.btn_mic, svcPi(ctx, KeepAliveService.ACT_MIC, id * 20 + 2));
+                  rv.setOnClickPendingIntent(R.id.btn_golive, svcPi(ctx, KeepAliveService.ACT_GOLIVE, id * 20 + 3));
+                  rv.setOnClickPendingIntent(R.id.btn_sync, svcPi(ctx, KeepAliveService.ACT_SYNC, id * 20 + 4));
+                  rv.setOnClickPendingIntent(R.id.btn_songs, svcPi(ctx, KeepAliveService.ACT_OPEN_SONGS, id * 20 + 5));
+                  rv.setOnClickPendingIntent(R.id.btn_admin, svcPi(ctx, KeepAliveService.ACT_OPEN_ADMIN, id * 20 + 6));
                   mgr.updateAppWidget(id, rv);
               }
           }
           """)
 
-          write(os.path.join(pkg, "AdminLoginActivity.java"), """
+          write(os.path.join(pkg, "PopupOverlayActivity.java"), """
           package com.biharfm.livewidget;
 
           import android.app.Activity;
-          import android.content.Intent;
           import android.os.Bundle;
+          import android.view.View;
           import android.widget.Button;
           import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
           import android.widget.Toast;
+          import java.util.List;
 
-          public class AdminLoginActivity extends Activity {
+          public class PopupOverlayActivity extends Activity {
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  setContentView(R.layout.activity_admin_login);
+                  setContentView(R.layout.popup_songs_admin);
 
-                  EditText et = findViewById(R.id.et_pass);
-                  findViewById(R.id.btn_cancel).setOnClickListener(v -> finish());
-                  findViewById(R.id.btn_login).setOnClickListener(v -> {
-                      String pass = et.getText() == null ? "" : et.getText().toString().trim();
-                      if ("vk007".equals(pass)) {
-                          KeepAliveService.startServiceSafe(this);
-                          Intent i = new Intent(this, MainActivity.class);
-                          i.putExtra("open_admin", true);
-                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                          startActivity(i);
+                  TextView tvTitle = findViewById(R.id.tv_popup_title);
+                  TextView tvSub = findViewById(R.id.tv_popup_sub);
+                  LinearLayout boxSongs = findViewById(R.id.box_songs);
+                  LinearLayout boxAdmin = findViewById(R.id.box_admin);
+                  Button btnS1 = findViewById(R.id.btn_song_1);
+                  Button btnS2 = findViewById(R.id.btn_song_2);
+                  EditText etPass = findViewById(R.id.et_admin_pass);
+                  Button btnSubmit = findViewById(R.id.btn_admin_submit);
+                  Button btnClose = findViewById(R.id.btn_popup_close);
+
+                  String mode = getIntent() != null ? getIntent().getStringExtra("mode") : "songs";
+                  if ("admin".equals(mode)) {
+                      tvTitle.setText("Studio Access");
+                      tvSub.setText("Enter password to unlock Mic & Go Live");
+                      boxSongs.setVisibility(View.GONE);
+                      boxAdmin.setVisibility(View.VISIBLE);
+                  } else {
+                      tvTitle.setText("Auto Offline Songs");
+                      tvSub.setText("2 songs picked automatically from device storage");
+                      boxSongs.setVisibility(View.VISIBLE);
+                      boxAdmin.setVisibility(View.GONE);
+
+                      List<OfflineSongScanner.SongItem> songs = OfflineSongScanner.pickTwoSongs(this);
+                      if (songs.size() >= 1) {
+                          btnS1.setText("1. " + songs.get(0).title);
+                          btnS1.setOnClickListener(v -> {
+                              KeepAliveService.playOfflineSong(this, songs.get(0).path, songs.get(0).title);
+                              finish();
+                          });
+                      } else {
+                          btnS1.setText("1. No offline audio found");
+                          btnS1.setEnabled(false);
+                      }
+
+                      if (songs.size() >= 2) {
+                          btnS2.setText("2. " + songs.get(1).title);
+                          btnS2.setOnClickListener(v -> {
+                              KeepAliveService.playOfflineSong(this, songs.get(1).path, songs.get(1).title);
+                              finish();
+                          });
+                      } else {
+                          btnS2.setText("2. Add audio file to Music/Download");
+                          btnS2.setEnabled(false);
+                      }
+                  }
+
+                  btnSubmit.setOnClickListener(v -> {
+                      String p = etPass.getText() == null ? "" : etPass.getText().toString().trim();
+                      if ("vk007".equals(p)) {
+                          KeepAliveService.startAction(this, KeepAliveService.ACT_ADMIN_UNLOCKED);
+                          Toast.makeText(this, "Studio Unlocked", Toast.LENGTH_SHORT).show();
                           finish();
                       } else {
-                          Toast.makeText(this, "Wrong Password", Toast.LENGTH_SHORT).show();
-                      }
-                  });
-              }
-          }
-          """)
-
-          write(os.path.join(pkg, "MainActivity.java"), """
-          package com.biharfm.livewidget;
-
-          import android.Manifest;
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.PermissionRequest;
-          import android.webkit.ValueCallback;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-              private static final String URL_MAIN = "file:///android_asset/web/index.html";
-              private static final String URL_ADMIN = "file:///android_asset/web/cast.html";
-              private final Handler ui = new Handler(Looper.getMainLooper());
-              private WebView wv;
-              private ValueCallback<Uri[]> fileCb;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  KeepAliveService.setActivity(this);
-                  KeepAliveService.startServiceSafe(this);
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                      String[] perms = Build.VERSION.SDK_INT >= 33
-                              ? new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS}
-                              : new String[]{Manifest.permission.RECORD_AUDIO};
-                      requestPermissions(perms, 200);
-                  }
-
-                  wv = new WebView(this);
-                  setContentView(wv);
-
-                  WebSettings s = wv.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setMediaPlaybackRequiresUserGesture(false);
-                  s.setAllowFileAccess(true);
-
-                  wv.addJavascriptInterface(new Bridge(), "BiharFMBridge");
-                  wv.setWebViewClient(new WebViewClient());
-                  wv.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public void onPermissionRequest(final PermissionRequest req) {
-                          runOnUiThread(() -> req.grant(req.getResources()));
-                      }
-
-                      @Override
-                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
-                          if (fileCb != null) fileCb.onReceiveValue(null);
-                          fileCb = cb;
-                          try {
-                              startActivityForResult(params.createIntent(), 201);
-                              return true;
-                          } catch (Exception e) {
-                              fileCb = null;
-                              return false;
-                          }
+                          Toast.makeText(this, "Invalid Password", Toast.LENGTH_SHORT).show();
                       }
                   });
 
-                  boolean admin = getIntent() != null && getIntent().getBooleanExtra("open_admin", false);
-                  wv.loadUrl(admin ? URL_ADMIN : URL_MAIN);
-              }
-
-              @Override
-              protected void onNewIntent(Intent intent) {
-                  super.onNewIntent(intent);
-                  KeepAliveService.setActivity(this);
-                  if (intent != null && intent.getBooleanExtra("open_admin", false) && wv != null) {
-                      wv.loadUrl(URL_ADMIN);
-                  }
-              }
-
-              @Override
-              protected void onActivityResult(int reqCode, int resCode, Intent data) {
-                  super.onActivityResult(reqCode, resCode, data);
-                  if (reqCode == 201 && fileCb != null) {
-                      fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resCode, data));
-                      fileCb = null;
-                  }
-              }
-
-              public boolean isAdmin() {
-                  return wv != null && wv.getUrl() != null && wv.getUrl().contains("cast.html");
-              }
-
-              public void eval(final String js) {
-                  if (wv == null || js == null) return;
-                  ui.post(() -> {
-                      try { wv.evaluateJavascript(js, null); } catch (Exception ignored) {}
-                  });
-              }
-
-              public class Bridge {
-                  @JavascriptInterface
-                  public void onStreamState(String status, String title, String artist, String roomId) {
-                      KeepAliveService.updateInfo(MainActivity.this, status, title, artist);
-                  }
-
-                  @JavascriptInterface
-                  public void onAdminState(boolean live, boolean mic, boolean connected) {
-                      KeepAliveService.updateInfo(MainActivity.this, connected ? (live ? "Live Cast" : "Connected") : "Offline", null, null);
-                  }
+                  btnClose.setOnClickListener(v -> finish());
               }
           }
           """)
@@ -1144,7 +1350,9 @@ jobs:
               <uses-permission android:name="android.permission.WAKE_LOCK" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
               <application
                   android:label="@string/app_name"
@@ -1152,25 +1360,16 @@ jobs:
                   android:usesCleartextTraffic="true">
 
                   <activity
-                      android:name=".MainActivity"
-                      android:configChanges="orientation|keyboardHidden|screenSize"
-                      android:exported="true"
-                      android:launchMode="singleTask">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-
-                  <activity
-                      android:name=".AdminLoginActivity"
-                      android:exported="false" />
+                      android:name=".PopupOverlayActivity"
+                      android:excludeFromRecents="true"
+                      android:exported="false"
+                      android:theme="@style/OverlayPopupTheme" />
 
                   <service
                       android:name=".KeepAliveService"
                       android:enabled="true"
                       android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
+                      android:foregroundServiceType="mediaPlayback|microphone" />
 
                   <receiver
                       android:name=".LiveWidgetProvider"
@@ -1195,5 +1394,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BiharFM-Live-APK
+          name: BiharFM-Stylish-Widget-APK
           path: android/app/build/outputs/apk/debug/*.apk
