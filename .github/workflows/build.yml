@@ -1,2126 +1,508 @@
-name: Build BiharFM Host Studio & Auto Songs APK
+name: Build Vidofy APK with MediaSession
 
 on:
-  push:
-    branches: [ "main" ]
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
+          java-version: '17'
+          distribution: 'temurin'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
-      - name: Generate Android Project
+      - name: Create Android project structure with MediaSession & AudioFocus
         run: |
-          python3 - << 'PY'
-          import os
+          mkdir -p app/src/main/java/com/vidofy/music
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
 
-          root = "android"
-          app = os.path.join(root, "app")
-          main_src = os.path.join(app, "src/main")
-          pkg = os.path.join(main_src, "java/com/biharfm/livewidget")
-
-          for d in [
-              root, app, main_src, pkg,
-              os.path.join(main_src, "res/layout"),
-              os.path.join(main_src, "res/drawable"),
-              os.path.join(main_src, "res/xml"),
-              os.path.join(main_src, "res/values"),
-              os.path.join(main_src, "assets/web"),
-          ]:
-              os.makedirs(d, exist_ok=True)
-
-          def write(path, text):
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(text.strip() + "\n")
-
-          write(os.path.join(root, "settings.gradle"), """
-          rootProject.name = "BiharFMLive"
-          include ':app'
-          """)
-
-          write(os.path.join(root, "build.gradle"), """
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
-              }
-          }
-          allprojects {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          """)
-
-          write(os.path.join(root, "gradle.properties"), """
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          """)
-
-          write(os.path.join(app, "build.gradle"), """
+          cat << 'EOF' > app/build.gradle
           plugins {
               id 'com.android.application'
           }
 
           android {
-              namespace 'com.biharfm.livewidget'
+              namespace 'com.vidofy.music'
               compileSdk 34
 
               defaultConfig {
-                  applicationId "com.biharfm.livewidget"
+                  applicationId "com.vidofy.music"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
+                  versionCode 2
+                  versionName "2.0"
               }
 
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+                  }
+              }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-          """)
 
-          write(os.path.join(main_src, "res/values/strings.xml"), """
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.media:media:1.7.0'
+              implementation 'com.google.android.material:material:1.11.0'
+          }
+          EOF
+
+          cat << 'EOF' > settings.gradle
+          rootProject.name = "Vidofy"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat << 'EOF' > app/proguard-rules.pro
+          -keep class com.vidofy.music.** { *; }
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/strings.xml
           <resources>
-              <string name="app_name">BiharFM Live</string>
+              <string name="app_name">Vidofy</string>
           </resources>
-          """)
+          EOF
 
-          write(os.path.join(main_src, "res/values/styles.xml"), """
+          cat << 'EOF' > app/src/main/res/values/themes.xml
           <resources>
-              <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-                  <item name="android:windowBackground">#0A0A0F</item>
-                  <item name="android:statusBarColor">#0A0A0F</item>
-                  <item name="android:navigationBarColor">#0A0A0F</item>
+              <style name="Theme.Vidofy" parent="Theme.Material3.Dark.NoActionBar">
+                  <item name="android:windowBackground">#000000</item>
+                  <item name="android:statusBarColor">#000000</item>
+                  <item name="android:navigationBarColor">#000000</item>
               </style>
           </resources>
-          """)
+          EOF
 
-          write(os.path.join(main_src, "res/drawable/widget_card_bg.xml"), """
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="135"
-                  android:endColor="#0C0C15"
-                  android:startColor="#191322" />
-              <corners android:radius="20dp" />
-              <stroke
-                  android:width="1dp"
-                  android:color="#38FF2B2B" />
-          </shape>
-          """)
-
-          write(os.path.join(main_src, "res/drawable/pill_btn_dark.xml"), """
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1B1B2A" />
-              <corners android:radius="12dp" />
-              <stroke
-                  android:width="1dp"
-                  android:color="#2E2E46" />
-          </shape>
-          """)
-
-          write(os.path.join(main_src, "res/drawable/pill_btn_live.xml"), """
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:angle="0"
-                  android:endColor="#FF5757"
-                  android:startColor="#FF2B2B" />
-              <corners android:radius="12dp" />
-          </shape>
-          """)
-
-          write(os.path.join(main_src, "res/xml/widget_info.xml"), """
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/widget_bihar_fm"
-              android:minWidth="260dp"
-              android:minHeight="96dp"
-              android:resizeMode="horizontal|vertical"
-              android:updatePeriodMillis="0"
-              android:widgetCategory="home_screen" />
-          """)
-
-          write(os.path.join(main_src, "res/layout/widget_bihar_fm.xml"), """
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:background="@drawable/widget_card_bg"
-              android:orientation="vertical"
-              android:padding="12dp">
-
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal">
-
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Bihar"
-                      android:textColor="#FFFFFF"
-                      android:textSize="14sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="FM"
-                      android:textColor="#FF2B2B"
-                      android:textSize="14sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/tv_live_dot"
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:layout_marginStart="8dp"
-                      android:singleLine="true"
-                      android:text="● LIVE"
-                      android:textColor="#FF2B2B"
-                      android:textSize="11sp"
-                      android:textStyle="bold"
-                      android:visibility="gone" />
-
-                  <TextView
-                      android:id="@+id/tv_signal_info"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_marginStart="8dp"
-                      android:layout_weight="1"
-                      android:singleLine="true"
-                      android:text="Signal: Auto Sync"
-                      android:textColor="#00FF80"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
-
-                  <Button
-                      android:id="@+id/btn_admin"
-                      android:layout_width="wrap_content"
-                      android:layout_height="30dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:minWidth="0dp"
-                      android:paddingLeft="12dp"
-                      android:paddingRight="12dp"
-                      android:text="Admin"
-                      android:textColor="#FF5757"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
-              </LinearLayout>
-
-              <TextView
-                  android:id="@+id/tv_track"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="6dp"
-                  android:singleLine="true"
-                  android:text="Bihar FM • Auto Sync Ready"
-                  android:textColor="#FFFFFF"
-                  android:textSize="13sp"
-                  android:textStyle="bold" />
-
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="38dp"
-                  android:layout_marginTop="8dp"
-                  android:orientation="horizontal">
-
-                  <Button
-                      android:id="@+id/btn_toggle"
-                      android:layout_width="0dp"
-                      android:layout_height="38dp"
-                      android:layout_marginEnd="8dp"
-                      android:layout_weight="1.4"
-                      android:background="@drawable/pill_btn_live"
-                      android:minWidth="0dp"
-                      android:text="Play / Pause"
-                      android:textColor="#FFFFFF"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
-
-                  <Button
-                      android:id="@+id/btn_sync"
-                      android:layout_width="0dp"
-                      android:layout_height="38dp"
-                      android:layout_weight="1"
-                      android:background="@drawable/pill_btn_dark"
-                      android:minWidth="0dp"
-                      android:text="Auto Sync"
-                      android:textColor="#FFFFFF"
-                      android:textSize="11sp"
-                      android:textStyle="bold" />
-              </LinearLayout>
-          </LinearLayout>
-          """)
-
-          write(os.path.join(main_src, "res/layout/activity_admin_panel.xml"), """
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:background="#0A0A0F"
-              android:orientation="vertical"
-              android:padding="12dp">
-
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal">
-
-                  <TextView
-                      android:id="@+id/tv_panel_dot"
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:layout_marginEnd="6dp"
-                      android:text="●"
-                      android:textColor="#FF2B2B"
-                      android:textSize="14sp"
-                      android:visibility="gone" />
-
-                  <TextView
-                      android:id="@+id/tv_panel_title"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:text="Bihar FM Host Studio"
-                      android:textColor="#FFFFFF"
-                      android:textSize="16sp"
-                      android:textStyle="bold" />
-
-                  <Button
-                      android:id="@+id/btn_tab_studio"
-                      android:layout_width="wrap_content"
-                      android:layout_height="30dp"
-                      android:layout_marginEnd="6dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:minWidth="0dp"
-                      android:paddingLeft="10dp"
-                      android:paddingRight="10dp"
-                      android:text="Studio"
-                      android:textColor="#00FF80"
-                      android:textSize="11sp"
-                      android:textStyle="bold"
-                      android:visibility="gone" />
-
-                  <Button
-                      android:id="@+id/btn_tab_songs"
-                      android:layout_width="wrap_content"
-                      android:layout_height="30dp"
-                      android:layout_marginEnd="6dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:minWidth="0dp"
-                      android:paddingLeft="10dp"
-                      android:paddingRight="10dp"
-                      android:text="Songs"
-                      android:textColor="#FFFFFF"
-                      android:textSize="11sp"
-                      android:textStyle="bold"
-                      android:visibility="gone" />
-
-                  <Button
-                      android:id="@+id/btn_close_panel"
-                      android:layout_width="wrap_content"
-                      android:layout_height="30dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:minWidth="0dp"
-                      android:paddingLeft="10dp"
-                      android:paddingRight="10dp"
-                      android:text="BG Keep"
-                      android:textColor="#FF6B6B"
-                      android:textSize="11sp" />
-              </LinearLayout>
-
-              <LinearLayout
-                  android:id="@+id/box_password_gate"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="24dp"
-                  android:orientation="vertical">
-
-                  <EditText
-                      android:id="@+id/et_pass"
-                      android:layout_width="match_parent"
-                      android:layout_height="46dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:hint="Enter Admin Password"
-                      android:inputType="textPassword"
-                      android:paddingLeft="14dp"
-                      android:paddingRight="14dp"
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#77778E"
-                      android:textSize="13sp" />
-
-                  <Button
-                      android:id="@+id/btn_unlock"
-                      android:layout_width="match_parent"
-                      android:layout_height="44dp"
-                      android:layout_marginTop="12dp"
-                      android:background="@drawable/pill_btn_live"
-                      android:text="Unlock Bihar FM Host"
-                      android:textColor="#FFFFFF"
-                      android:textSize="13sp"
-                      android:textStyle="bold" />
-              </LinearLayout>
+              android:background="#000000">
 
               <WebView
-                  android:id="@+id/wv_studio_host"
+                  android:id="@+id/vidofyWebView"
                   android:layout_width="match_parent"
-                  android:layout_height="220dp"
-                  android:layout_marginTop="10dp"
-                  android:visibility="gone" />
+                  android:layout_height="match_parent" />
 
-              <LinearLayout
-                  android:id="@+id/box_unlocked_songs"
-                  android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_marginTop="8dp"
-                  android:layout_weight="1"
-                  android:orientation="vertical"
-                  android:visibility="gone">
+          </FrameLayout>
+          EOF
 
-                  <EditText
-                      android:id="@+id/et_search"
-                      android:layout_width="match_parent"
-                      android:layout_height="40dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:hint="Search auto-scanned songs (#ID / tag / name)..."
-                      android:inputType="text"
-                      android:paddingLeft="12dp"
-                      android:paddingRight="12dp"
-                      android:singleLine="true"
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#77778E"
-                      android:textSize="12sp" />
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-                  <ListView
-                      android:id="@+id/lv_songs"
-                      android:layout_width="match_parent"
-                      android:layout_height="0dp"
-                      android:layout_marginTop="8dp"
-                      android:layout_weight="1"
-                      android:divider="#1E1E2E"
-                      android:dividerHeight="6dp" />
-              </LinearLayout>
-          </LinearLayout>
-          """)
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-          write(os.path.join(main_src, "assets/web/index.html"), """
-          <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-          <title>Bihar FM Live</title>
-          <style>
-          :root { --accent:#ff2b2b; --accent2:#ff6b6b; --text:#ffffff; --muted:#a9a9bf; --bg:#0a0a0f; --card:#141420; --line:#252538; }
-          *{box-sizing:border-box;margin:0;padding:0;}
-          body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#1d111a 0%,var(--bg) 62%);color:var(--text);height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px 24px 20px;user-select:none;}
-          header{width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:16px;background:rgba(20,20,32,0.85);border:1px solid var(--line);}
-          .logo{font-size:20px;font-weight:800;}
-          .logo span:last-child{color:var(--accent);}
-          .livePill{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#1b1218;border:1px solid rgba(255,43,43,0.35);font-size:12px;font-weight:700;color:#ff8080;}
-          .liveDot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);}
-          .time{font-size:13px;font-weight:700;color:#00ff80;font-variant-numeric:tabular-nums;}
-          .stage{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;}
-          .stageCard{width:100%;max-width:420px;padding:24px 20px;border-radius:24px;background:linear-gradient(160deg,#151522 0%,#0e0e17 100%);border:1px solid var(--line);}
-          .song-info h2{font-size:22px;font-weight:800;}
-          .song-info p{font-size:13px;color:var(--muted);margin-top:6px;}
-          .controls{display:flex;justify-content:center;align-items:center;gap:22px;}
-          .btn{min-width:64px;height:50px;padding:0 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;font-weight:700;}
-          .play{width:78px;height:78px;border-radius:50%;background:linear-gradient(135deg,#ff2b2b,#ff6b6b);border:none;color:#fff;font-size:13px;font-weight:800;}
-          </style>
-          </head>
-          <body>
-          <header>
-            <div class="logo"><span>Bihar</span><span>FM</span></div>
-            <div class="livePill"><div class="liveDot"></div><span id="connText">Connecting…</span><span id="roomBadge"></span></div>
-            <div class="time" id="timeCounter">00:00</div>
-          </header>
-          <div class="stage">
-            <div class="stageCard">
-              <div class="song-info">
-                <h2 id="songTitle">Bihar FM</h2>
-                <p id="artistName">Direct WebRTC Live</p>
-              </div>
-            </div>
-          </div>
-          <div class="controls">
-            <button class="btn" id="syncBtn">Sync</button>
-            <button class="play" id="playPauseBtn">Play/Pause</button>
-            <button class="btn" id="autoBtn">Auto</button>
-          </div>
-          <audio id="player" autoplay playsinline></audio>
-          <script>
-          const WS_URL = "wss://fmconnector.onrender.com";
-          const player = document.getElementById("player");
-          const connText = document.getElementById("connText");
-          const roomBadge = document.getElementById("roomBadge");
-          const playBtn = document.getElementById("playPauseBtn");
-          const syncBtn = document.getElementById("syncBtn");
-          const autoBtn = document.getElementById("autoBtn");
-          const songTitle = document.getElementById("songTitle");
-          const artistName = document.getElementById("artistName");
-          const timeCounter = document.getElementById("timeCounter");
-          let autoPlayOnLive = true;
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.Vidofy"
+                  android:usesCleartextTraffic="true">
 
-          setInterval(() => {
-            if (player && !isNaN(player.currentTime)) {
-              const t = Math.floor(player.currentTime);
-              timeCounter.textContent = `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
-            }
-          }, 1000);
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                          <category android:name="android.intent.category.APP_MUSIC" />
+                      </intent-filter>
+                  </activity>
 
-          let ws = null, pc = null;
-          function connectWS() {
-            if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
-            ws = new WebSocket(WS_URL);
-            connText.textContent = "Connecting";
+                  <service
+                      android:name=".VidofyMediaService"
+                      android:exported="true"
+                      android:foregroundServiceType="mediaPlayback">
+                      <intent-filter>
+                          <action android:name="android.media.browse.MediaBrowserService" />
+                          <action android:name="android.intent.action.MEDIA_BUTTON" />
+                      </intent-filter>
+                  </service>
 
-            ws.onopen = () => {
-              connText.textContent = "Listening";
-              ws.send(JSON.stringify({ type: "register", role: "listener" }));
-            };
+                  <receiver
+                      android:name="androidx.media.session.MediaButtonReceiver"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MEDIA_BUTTON" />
+                      </intent-filter>
+                  </receiver>
 
-            ws.onmessage = async (e) => {
-              let msg; try { msg = JSON.parse(e.data); } catch { return; }
-              if (msg.type === "room-assigned") {
-                roomBadge.textContent = msg.roomId ? `• ${msg.roomId}` : "";
-              } else if (msg.type === "offer") {
-                connText.textContent = "LIVE";
-                if (pc) { try { pc.close(); } catch {} }
-                pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-                pc.ontrack = (ev) => {
-                  player.srcObject = ev.streams[0];
-                  player.muted = false;
-                  player.volume = 1.0;
-                  if (autoPlayOnLive) player.play().catch(()=>{});
-                  connText.textContent = "LIVE";
-                };
-                pc.onicecandidate = (ev) => {
-                  if (ev.candidate && ws.readyState === WebSocket.OPEN) {
-                    ws.send(JSON.stringify({ type: "candidate", target: msg.from, payload: ev.candidate }));
-                  }
-                };
-                await pc.setRemoteDescription(msg.payload);
-                const ans = await pc.createAnswer();
-                await pc.setLocalDescription(ans);
-                ws.send(JSON.stringify({ type: "answer", target: msg.from, payload: ans }));
-              } else if (msg.type === "candidate" && pc) {
-                try { await pc.addIceCandidate(msg.payload); } catch {}
-              } else if (msg.type === "metadata") {
-                if (msg.title) songTitle.textContent = msg.title;
-                if (msg.artist) artistName.textContent = msg.artist;
-              }
-            };
+              </application>
+          </manifest>
+          EOF
 
-            ws.onclose = handleDisconnect;
-            ws.onerror = handleDisconnect;
-          }
-
-          function handleDisconnect() {
-            connText.textContent = "Reconnecting";
-            if (pc) { try { pc.close(); } catch {} pc = null; }
-            setTimeout(connectWS, 2000);
-          }
-
-          syncBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 300); };
-          autoBtn.onclick = () => { autoPlayOnLive = !autoPlayOnLive; autoBtn.textContent = autoPlayOnLive ? "Auto ON" : "Auto OFF"; };
-          playBtn.onclick = async () => {
-            autoPlayOnLive = true;
-            if (player.srcObject) {
-              if (player.paused) await player.play().catch(()=>{});
-              else player.pause();
-            } else {
-              connectWS();
-            }
-          };
-
-          connectWS();
-          </script>
-          </body>
-          </html>
-          """)
-
-          write(os.path.join(main_src, "assets/web/cast.html"), """
-          <!doctype html>
-          <html lang="en">
-          <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-          <title>Bihar FM Host Panel</title>
-          <style>
-          :root { --bg:#0a0a0f; --accent:#ff2b2b; --text:#f1f1f1; --green:#00ff80; --red:#ff4040; --card:#141420; --line:#252538; }
-          *{box-sizing:border-box;margin:0;padding:0;user-select:none;}
-          html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;}
-          header{height:38px;background:#12121b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
-          header .logo{font-weight:800;font-size:0.9rem;}
-          header .logo span{color:var(--accent);}
-          .right{display:flex;align-items:center;gap:8px;font-size:0.75rem;}
-          #statusDot{width:10px;height:10px;border-radius:50%;background:var(--red);}
-          .studioDeck{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;gap:7px;}
-          #nowTrack{padding:6px 10px;font-size:11px;color:#00ff80;background:#0e0e16;border:1px solid var(--line);border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-          .ctrlBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-          .btn{background:var(--card);border:1px solid var(--line);color:#fff;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;}
-          .btn.on{border-color:#00ff80;color:#00ff80;}
-          .btn.muted{border-color:#ff6b6b;color:#ff8080;background:#261419;}
-          .live-btn{background:#2d2d3e;border:1px solid #44445e;color:#fff;padding:6px 12px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;}
-          .live-btn.active{background:var(--accent);border-color:var(--accent);}
-          .miniSel{background:var(--card);border:1px solid var(--line);color:#fff;padding:4px 6px;border-radius:8px;font-size:11px;}
-          .sliderWrap{display:flex;align-items:center;gap:4px;font-size:10px;color:#ccc;}
-          .sliderWrap input{width:64px;accent-color:var(--accent);}
-          </style>
-          </head>
-          <body>
-          <header>
-            <div class="logo">Bihar <span>FM</span> Host</div>
-            <div class="right">
-              <div id="listeners">Listeners: 0</div>
-              <div id="statusDot"></div>
-            </div>
-          </header>
-          <div class="studioDeck">
-            <div id="nowTrack">Direct WebRTC Ready • Widget Audio Only</div>
-            <div class="ctrlBar">
-              <div id="goLive" class="live-btn">Go Live</div>
-              <div id="muteBtn" class="btn">Mute</div>
-              <div id="micBtn" class="btn">Mic</div>
-              <div id="prevBtn" class="btn">Prev</div>
-              <div id="playPause" class="btn">Play</div>
-              <div id="nextBtn" class="btn">Next</div>
-              <div class="sliderWrap"><span>Seek</span><input id="seek" type="range" min="0" max="100" value="0" /></div>
-              <div class="sliderWrap"><span>Vol</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.9" /></div>
-              <div class="sliderWrap"><span>Speed</span>
-                <select id="speedSel" class="miniSel">
-                  <option value="0.8">0.8x</option>
-                  <option value="1" selected>1.0x</option>
-                  <option value="1.25">1.25x</option>
-                  <option value="1.5">1.5x</option>
-                </select>
-              </div>
-              <div class="sliderWrap"><span>Quality</span>
-                <select id="qualitySel" class="miniSel">
-                  <option value="48000" selected>High</option>
-                  <option value="24000">Med</option>
-                  <option value="16000">Low</option>
-                </select>
-              </div>
-              <div id="reconnectBtn" class="btn">Auto Sync</div>
-            </div>
-          </div>
-          <!-- Local speaker muted so audio only plays in Widget/Service on host phone while WebRTC sends track to listeners -->
-          <audio id="rtcAudio" muted playsinline></audio>
-          <script>
-          const WS_URL = "wss://fmconnector.onrender.com";
-          const statusDot = document.getElementById("statusDot");
-          const listenersEl = document.getElementById("listeners");
-          const nowTrackEl = document.getElementById("nowTrack");
-          const prevBtn = document.getElementById("prevBtn");
-          const playPauseBtn = document.getElementById("playPause");
-          const nextBtn = document.getElementById("nextBtn");
-          const seekEl = document.getElementById("seek");
-          const volumeEl = document.getElementById("volume");
-          const speedSel = document.getElementById("speedSel");
-          const qualitySel = document.getElementById("qualitySel");
-          const goLiveBtn = document.getElementById("goLive");
-          const muteBtn = document.getElementById("muteBtn");
-          const micBtn = document.getElementById("micBtn");
-          const reconnectBtn = document.getElementById("reconnectBtn");
-          const rtcAudio = document.getElementById("rtcAudio");
-
-          rtcAudio.muted = true;
-          rtcAudio.volume = 0;
-
-          let ws = null, pcs = new Map(), songs = [], currentIndex = -1;
-          let localStream = null, currentTrack = null, micStream = null, micEnabled = false, isMuted = false, peerCount = 0;
-          let audioCtx = null, streamDest = null, qualityBitrate = 48000, mediaSrcNode = null;
-
-          function isLiveOn() { return goLiveBtn.classList.contains("active"); }
-
-          function setConnected(ok) {
-            statusDot.style.background = ok ? "var(--green)" : "var(--red)";
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onAdminState) {
-                window.BiharFMBridge.onAdminState(isLiveOn(), micEnabled, ok);
-              }
-            } catch (e) {}
-          }
-
-          function sendMeta(item) {
-            if (ws && ws.readyState === WebSocket.OPEN && item) {
-              ws.send(JSON.stringify({
-                type: "metadata",
-                payload: { title: item.label || item.title, artist: item.tag || "Bihar FM" }
-              }));
-            }
-          }
-
-          function connectWS() {
-            if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-            ws = new WebSocket(WS_URL);
-            ws.onopen = () => {
-              setConnected(true);
-              ws.send(JSON.stringify({ type: "register", role: "broadcaster" }));
-              if (isLiveOn()) {
-                if (songs[currentIndex]) sendMeta(songs[currentIndex]);
-                for (const id of Array.from(pcs.keys())) makePeer(id).catch(()=>{});
-              }
-            };
-            ws.onclose = () => { setConnected(false); setTimeout(connectWS, 2000); };
-            ws.onerror = () => setConnected(false);
-            ws.onmessage = async (evt) => {
-              let msg; try { msg = JSON.parse(evt.data); } catch { return; }
-              if (msg.type === "listener-joined") {
-                peerCount++; listenersEl.textContent = `Listeners: ${peerCount}`;
-                if (msg.id && isLiveOn()) await makePeer(msg.id);
-              } else if (msg.type === "peer-left") {
-                peerCount = Math.max(0, peerCount - 1); listenersEl.textContent = `Listeners: ${peerCount}`;
-                if (msg.id && pcs.has(msg.id)) { try { pcs.get(msg.id).close(); } catch {} pcs.delete(msg.id); }
-              } else if (msg.type === "answer") {
-                const pc = pcs.get(msg.from);
-                if (pc && msg.payload) await pc.setRemoteDescription(msg.payload).catch(()=>{});
-              } else if (msg.type === "candidate") {
-                const pc = pcs.get(msg.from);
-                if (pc && msg.payload) try { await pc.addIceCandidate(msg.payload); } catch {}
-              }
-            };
-          }
-          connectWS();
-
-          window.setAutoSongsList = function(jsonStr) {
-            try {
-              const list = typeof jsonStr === "string" ? JSON.parse(jsonStr || "[]") : (jsonStr || []);
-              if (!Array.isArray(list)) return;
-              songs = list;
-              if (currentIndex < 0 && songs.length > 0) {
-                nowTrackEl.textContent = `Direct WebRTC Ready • ${songs.length} Songs`;
-              }
-            } catch (e) {}
-          };
-
-          async function rebuildDirectWebRtcTrack(filePath, pushNow, item) {
-            if (!isLiveOn()) return;
-            try {
-              audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-              if (audioCtx.state === "suspended") await audioCtx.resume().catch(()=>{});
-              streamDest = audioCtx.createMediaStreamDestination();
-
-              if (filePath) {
-                rtcAudio.src = "file://" + filePath;
-                rtcAudio.muted = true;
-                rtcAudio.volume = 0;
-                rtcAudio.playbackRate = parseFloat(speedSel.value || "1");
-                await rtcAudio.play().catch(()=>{});
-                if (!mediaSrcNode) {
-                  mediaSrcNode = audioCtx.createMediaElementSource(rtcAudio);
-                }
-                const gMusic = audioCtx.createGain();
-                gMusic.gain.value = isMuted ? 0 : (micEnabled ? 0.12 : 1.0);
-                mediaSrcNode.connect(gMusic).connect(streamDest);
-              }
-
-              if (micEnabled && micStream) {
-                const gMic = audioCtx.createGain();
-                gMic.gain.value = 1.0;
-                audioCtx.createMediaStreamSource(micStream).connect(gMic).connect(streamDest);
-              }
-
-              localStream = streamDest.stream;
-              currentTrack = localStream.getAudioTracks()[0] || null;
-              if (currentTrack) currentTrack.enabled = !isMuted;
-
-              await updateAllPeersTrack();
-              if (pushNow && item) {
-                sendMeta(item);
-                for (const id of Array.from(pcs.keys())) {
-                  await makePeer(id).catch(()=>{});
-                }
-              }
-            } catch (e) {}
-          }
-
-          window.studioSelectOfflineSong = function(index, title, path, tag, label) {
-            if (!songs.length && title && path) {
-              songs = [{ id: 1, title, path, tag: tag || "AUDIO", label: label || title }];
-              index = 0;
-            }
-            if (index >= 0 && index < songs.length) {
-              currentIndex = index;
-              const item = songs[index];
-              nowTrackEl.textContent = (isLiveOn() ? "LIVE WebRTC: " : "Widget: ") + (item.label || item.title);
-              if (isLiveOn()) {
-                rebuildDirectWebRtcTrack(item.path, true, item);
-              }
-            }
-          };
-
-          window.onServiceTrackChanged = function(index, label, tag, title, path) {
-            if (index >= 0) currentIndex = index;
-            if (!songs[currentIndex] && (label || title)) {
-              songs[Math.max(0, currentIndex)] = {
-                id: currentIndex + 1,
-                title: title || label,
-                tag: tag || "AUDIO",
-                path: path || "",
-                label: label || title
-              };
-            }
-            const item = songs[currentIndex] || { title: title || label, tag: tag || "AUDIO", path: path || "", label: label || title };
-            nowTrackEl.textContent = (isLiveOn() ? "LIVE AutoNext: " : "Widget: ") + (item.label || item.title);
-            if (isLiveOn()) {
-              rebuildDirectWebRtcTrack(item.path, true, item);
-            }
-          };
-
-          function applySeekPercent(pct) {
-            const clamped = Math.max(0, Math.min(100, parseFloat(pct) || 0));
-            seekEl.value = clamped;
-            if (rtcAudio.duration && !isNaN(rtcAudio.duration)) {
-              try { rtcAudio.currentTime = (clamped / 100) * rtcAudio.duration; } catch {}
-            }
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onSeekPercent) {
-                window.BiharFMBridge.onSeekPercent(clamped);
-              }
-            } catch (e) {}
-          }
-
-          seekEl.oninput = () => applySeekPercent(seekEl.value);
-          seekEl.onchange = () => applySeekPercent(seekEl.value);
-
-          setInterval(() => {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.getPlaybackPercent) {
-                const p = parseFloat(window.BiharFMBridge.getPlaybackPercent());
-                if (!isNaN(p) && document.activeElement !== seekEl) {
-                  seekEl.value = Math.max(0, Math.min(100, Math.round(p)));
-                }
-              }
-            } catch (e) {}
-          }, 800);
-
-          volumeEl.oninput = () => {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onVolumeChanged) {
-                window.BiharFMBridge.onVolumeChanged(parseFloat(volumeEl.value) || 0);
-              }
-            } catch (e) {}
-          };
-
-          speedSel.onchange = () => {
-            const sp = parseFloat(speedSel.value) || 1;
-            rtcAudio.playbackRate = sp;
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onSpeedChanged) {
-                window.BiharFMBridge.onSpeedChanged(sp);
-              }
-            } catch (e) {}
-          };
-
-          qualitySel.onchange = async () => {
-            qualityBitrate = parseInt(qualitySel.value, 10) || 48000;
-            for (const pc of pcs.values()) {
-              for (const sender of pc.getSenders()) {
-                if (sender.track && sender.track.kind === "audio" && sender.getParameters) {
-                  const params = sender.getParameters();
-                  if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-                  params.encodings[0].maxBitrate = qualityBitrate;
-                  try { await sender.setParameters(params); } catch {}
-                }
-              }
-            }
-          };
-
-          muteBtn.onclick = () => {
-            isMuted = !isMuted;
-            muteBtn.textContent = isMuted ? "Unmute" : "Mute";
-            muteBtn.classList.toggle("muted", isMuted);
-            if (currentTrack) currentTrack.enabled = !isMuted;
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onMuteChanged) {
-                window.BiharFMBridge.onMuteChanged(isMuted);
-              }
-            } catch (e) {}
-          };
-
-          prevBtn.onclick = () => {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onPrevSong) {
-                window.BiharFMBridge.onPrevSong();
-              }
-            } catch (e) {}
-          };
-
-          nextBtn.onclick = () => {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onNextSong) {
-                window.BiharFMBridge.onNextSong();
-              }
-            } catch (e) {}
-          };
-
-          playPauseBtn.onclick = () => {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onTogglePlay) {
-                window.BiharFMBridge.onTogglePlay();
-              }
-            } catch (e) {}
-          };
-
-          micBtn.onclick = async () => {
-            if (!micEnabled) {
-              try {
-                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                micEnabled = true;
-                micBtn.classList.add("on");
-                const item = songs[currentIndex] || null;
-                if (isLiveOn()) await rebuildDirectWebRtcTrack(item ? item.path : "", false, item);
-              } catch (e) {}
-            } else {
-              if (micStream) micStream.getTracks().forEach(t => t.stop());
-              micEnabled = false; micStream = null;
-              micBtn.classList.remove("on");
-              const item = songs[currentIndex] || null;
-              if (isLiveOn()) await rebuildDirectWebRtcTrack(item ? item.path : "", false, item);
-            }
-            setConnected(ws && ws.readyState === WebSocket.OPEN);
-          };
-
-          reconnectBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 400); };
-
-          goLiveBtn.onclick = async () => {
-            const active = goLiveBtn.classList.toggle("active");
-            if (active) {
-              const idx = currentIndex >= 0 ? currentIndex : 0;
-              const item = songs[idx] || null;
-              if (item) {
-                nowTrackEl.textContent = "LIVE WebRTC: " + (item.label || item.title);
-              }
-              await rebuildDirectWebRtcTrack(item ? item.path : "", true, item);
-              for (const id of Array.from(pcs.keys())) {
-                await makePeer(id).catch(()=>{});
-              }
-            } else {
-              for (const pc of pcs.values()) { try { pc.close(); } catch {} }
-              pcs.clear();
-              rtcAudio.pause();
-              rtcAudio.removeAttribute("src");
-              if (songs[currentIndex]) {
-                nowTrackEl.textContent = "Widget: " + (songs[currentIndex].label || songs[currentIndex].title);
-              }
-            }
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onGoLiveChanged) {
-                window.BiharFMBridge.onGoLiveChanged(active, currentIndex);
-              }
-            } catch (e) {}
-            setConnected(ws && ws.readyState === WebSocket.OPEN);
-          };
-
-          async function makePeer(id) {
-            if (!id || !isLiveOn()) return;
-            if (pcs.has(id)) {
-              try { pcs.get(id).close(); } catch {}
-              pcs.delete(id);
-            }
-            const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-            pcs.set(id, pc);
-            try { if (currentTrack && localStream) pc.addTrack(currentTrack, localStream); } catch {}
-            pc.onicecandidate = e => {
-              if (e.candidate && ws?.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ type: "candidate", target: id, payload: e.candidate }));
-              }
-            };
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            if (ws?.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ type: "offer", target: id, payload: pc.localDescription }));
-            }
-          }
-
-          async function updateAllPeersTrack() {
-            if (!currentTrack || !isLiveOn()) return;
-            for (const [id, pc] of pcs.entries()) {
-              const s = pc.getSenders().find(x => x.track?.kind === "audio");
-              if (s) {
-                try { await s.replaceTrack(currentTrack); } catch { await makePeer(id).catch(()=>{}); }
-              } else {
-                try { pc.addTrack(currentTrack, localStream); } catch {}
-              }
-            }
-          }
-          </script>
-          </body>
-          </html>
-          """)
-
-          write(os.path.join(pkg, "OfflineSongScanner.java"), """
-          package com.biharfm.livewidget;
-
-          import android.content.Context;
-          import android.database.Cursor;
-          import android.net.Uri;
-          import android.provider.MediaStore;
-          import java.io.File;
-          import java.util.ArrayList;
-          import java.util.Collections;
-          import java.util.Comparator;
-          import java.util.HashSet;
-          import java.util.List;
-          import java.util.Locale;
-          import java.util.Set;
-
-          public class OfflineSongScanner {
-              public static class SongItem {
-                  public final int id;
-                  public final String title;
-                  public final String tag;
-                  public final String path;
-                  public final String formattedLabel;
-
-                  public SongItem(int id, String title, String tag, String path) {
-                      this.id = id;
-                      this.title = title;
-                      this.tag = tag;
-                      this.path = path;
-                      this.formattedLabel = String.format(Locale.US, "#%02d • [%s] %s", id, tag, title);
-                  }
-              }
-
-              private static boolean isExcluded(String title, String path) {
-                  String p = path == null ? "" : path.toLowerCase(Locale.US);
-                  String t = title == null ? "" : title.toLowerCase(Locale.US);
-                  String all = p + " " + t;
-                  return all.contains("call recording")
-                          || all.contains("call_recording")
-                          || all.contains("call-recording")
-                          || all.contains("recording");
-              }
-
-              public static List<SongItem> getAllSongs(Context ctx) {
-                  List<SongItem> raw = new ArrayList<>();
-                  Set<String> seen = new HashSet<>();
-
-                  try {
-                      Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-                      String[] proj = {
-                          MediaStore.Audio.Media.TITLE,
-                          MediaStore.Audio.Media.DISPLAY_NAME,
-                          MediaStore.Audio.Media.DATA
-                      };
-                      Cursor c = ctx.getContentResolver().query(uri, proj, null, null, null);
-                      if (c != null) {
-                          int idxTitle = c.getColumnIndex(MediaStore.Audio.Media.TITLE);
-                          int idxDisp = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME);
-                          int idxData = c.getColumnIndex(MediaStore.Audio.Media.DATA);
-                          while (c.moveToNext()) {
-                              String path = idxData >= 0 ? c.getString(idxData) : null;
-                              if (path == null || !isAudio(path)) continue;
-                              String title = idxTitle >= 0 ? c.getString(idxTitle) : null;
-                              if ((title == null || title.trim().isEmpty()) && idxDisp >= 0) {
-                                  title = stripExt(c.getString(idxDisp));
-                              }
-                              if (title == null || title.trim().isEmpty()) {
-                                  title = stripExt(new File(path).getName());
-                              }
-                              if (isExcluded(title, path)) continue;
-                              if (seen.add(path)) {
-                                  raw.add(new SongItem(0, title.trim(), detectTag(path), path));
-                              }
-                          }
-                          c.close();
-                      }
-                  } catch (Exception ignored) {}
-
-                  String[] roots = {
-                      "/storage/emulated/0/Music",
-                      "/storage/emulated/0/Download",
-                      "/storage/emulated/0/Songs",
-                      "/sdcard/Music",
-                      "/sdcard/Download"
-                  };
-                  for (String r : roots) {
-                      scanSafe(new File(r), raw, seen, 0, 1500);
-                  }
-
-                  Collections.sort(raw, new Comparator<SongItem>() {
-                      @Override
-                      public int compare(SongItem a, SongItem b) {
-                          return a.title.compareToIgnoreCase(b.title);
-                      }
-                  });
-
-                  List<SongItem> numbered = new ArrayList<>(raw.size());
-                  for (int i = 0; i < raw.size(); i++) {
-                      SongItem s = raw.get(i);
-                      numbered.add(new SongItem(i + 1, s.title, s.tag, s.path));
-                  }
-                  return numbered;
-              }
-
-              private static void scanSafe(File dir, List<SongItem> out, Set<String> seen, int depth, int maxItems) {
-                  if (dir == null || depth > 3 || out.size() >= maxItems) return;
-                  if (!dir.exists() || !dir.isDirectory()) return;
-                  File[] items = dir.listFiles();
-                  if (items == null) return;
-                  for (File f : items) {
-                      if (out.size() >= maxItems) break;
-                      String abs = f.getAbsolutePath();
-                      if (f.isDirectory()) {
-                          if (!isExcluded(f.getName(), abs)) {
-                              scanSafe(f, out, seen, depth + 1, maxItems);
-                          }
-                      } else if (f.isFile() && isAudio(f.getName())) {
-                          String title = stripExt(f.getName());
-                          if (!isExcluded(title, abs) && seen.add(abs)) {
-                              out.add(new SongItem(0, title.trim(), detectTag(abs), abs));
-                          }
-                      }
-                  }
-              }
-
-              private static String detectTag(String path) {
-                  if (path == null) return "AUDIO";
-                  String p = path.toLowerCase(Locale.US);
-                  if (p.endsWith(".mp3")) return "MP3";
-                  if (p.endsWith(".m4a")) return "M4A";
-                  if (p.endsWith(".aac")) return "AAC";
-                  if (p.endsWith(".wav")) return "WAV";
-                  if (p.endsWith(".ogg")) return "OGG";
-                  if (p.endsWith(".flac")) return "FLAC";
-                  if (p.endsWith(".opus")) return "OPUS";
-                  return "AUDIO";
-              }
-
-              private static boolean isAudio(String name) {
-                  String n = name.toLowerCase(Locale.US);
-                  return n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".aac")
-                          || n.endsWith(".wav") || n.endsWith(".ogg") || n.endsWith(".flac") || n.endsWith(".opus");
-              }
-
-              private static String stripExt(String name) {
-                  if (name == null) return "";
-                  int dot = name.lastIndexOf('.');
-                  return dot > 0 ? name.substring(0, dot) : name;
-              }
-          }
-          """)
-
-          write(os.path.join(pkg, "KeepAliveService.java"), """
-          package com.biharfm.livewidget;
+          cat << 'EOF' > app/src/main/java/com/vidofy/music/VidofyMediaService.java
+          package com.vidofy.music;
 
           import android.app.Notification;
           import android.app.NotificationChannel;
           import android.app.NotificationManager;
-          import android.app.Service;
+          import android.app.PendingIntent;
           import android.content.Context;
           import android.content.Intent;
-          import android.content.pm.ServiceInfo;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
-          import android.media.MediaPlayer;
-          import android.media.PlaybackParams;
-          import android.net.Uri;
-          import android.net.wifi.WifiManager;
+          import android.media.AudioFocusRequest;
+          import android.media.AudioManager;
           import android.os.Build;
-          import android.os.Handler;
-          import android.os.IBinder;
-          import android.os.Looper;
-          import android.os.PowerManager;
-          import java.io.File;
+          import android.os.Bundle;
+          import android.support.v4.media.MediaBrowserCompat;
+          import android.support.v4.media.MediaMetadataCompat;
+          import android.support.v4.media.session.MediaSessionCompat;
+          import android.support.v4.media.session.PlaybackStateCompat;
+          import androidx.annotation.NonNull;
+          import androidx.annotation.Nullable;
+          import androidx.core.app.NotificationCompat;
+          import androidx.media.MediaBrowserServiceCompat;
+          import androidx.media.app.NotificationCompat.MediaStyle;
           import java.util.ArrayList;
           import java.util.List;
-          import java.util.concurrent.ExecutorService;
-          import java.util.concurrent.Executors;
 
-          public class KeepAliveService extends Service {
-              public static final String ACT_START = "com.biharfm.livewidget.START";
-              public static final String ACT_TOGGLE = "com.biharfm.livewidget.TOGGLE";
-              public static final String ACT_SYNC = "com.biharfm.livewidget.SYNC";
-              public static final String ACT_PLAY_FILE = "com.biharfm.livewidget.PLAY_FILE";
-              public static final String ACT_SEEK = "com.biharfm.livewidget.SEEK";
-              public static final String ACT_NEXT = "com.biharfm.livewidget.NEXT";
-              public static final String ACT_PREV = "com.biharfm.livewidget.PREV";
-              public static final String ACT_MUTE = "com.biharfm.livewidget.MUTE";
-              public static final String ACT_VOLUME = "com.biharfm.livewidget.VOLUME";
-              public static final String ACT_SPEED = "com.biharfm.livewidget.SPEED";
+          public class VidofyMediaService extends MediaBrowserServiceCompat {
 
-              public interface TrackChangeListener {
-                  void onTrackChanged(int index, String label, String tag, String title, String path);
-              }
+              public static final String CHANNEL_ID = "vidofy_playback_channel";
+              public static final int NOTIF_ID = 1001;
 
-              private static final String CH_ID = "biharfm_heavy_bg";
-              private static volatile String signalInfo = "Signal: Auto Sync";
-              private static volatile String trackText = "Bihar FM • Auto Sync Ready";
-              private static volatile boolean isPlaying = false;
-              private static volatile boolean isLiveRed = false;
-              private static volatile boolean mutedState = false;
-              private static volatile float volumeState = 0.9f;
-              private static volatile float speedState = 1.0f;
-              private static volatile int currentSongIdx = -1;
-              private static volatile String activeStreamPath = null;
-              private static volatile MediaPlayer activePlayerRef = null;
-              private static volatile TrackChangeListener trackListener = null;
-              private static List<OfflineSongScanner.SongItem> cachedSongs = new ArrayList<>();
+              public static final String ACTION_UPDATE = "com.vidofy.music.ACTION_UPDATE";
+              public static final String ACTION_STOP = "com.vidofy.music.ACTION_STOP";
 
-              private final Handler mainHandler = new Handler(Looper.getMainLooper());
-              private final ExecutorService ioPool = Executors.newCachedThreadPool();
-              private PowerManager.WakeLock wakeLock;
-              private WifiManager.WifiLock wifiLock;
-              private MediaPlayer offlinePlayer;
-
-              private final Runnable heartbeatLoop = new Runnable() {
-                  @Override
-                  public void run() {
-                      acquireHeavyLocks();
-                      LiveWidgetProvider.updateAll(KeepAliveService.this);
-                      mainHandler.postDelayed(this, 25000L);
-                  }
-              };
-
-              public static void setTrackListener(TrackChangeListener l) {
-                  trackListener = l;
-              }
-
-              public static void startAction(Context ctx, String action) {
-                  if (ctx == null) return;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(action);
-                  sendIntent(ctx, i);
-              }
-
-              public static void playOfflineSong(Context ctx, String path, String title, int index) {
-                  if (ctx == null || path == null) return;
-                  activeStreamPath = path;
-                  currentSongIdx = index;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_PLAY_FILE);
-                  i.putExtra("path", path);
-                  i.putExtra("title", title);
-                  i.putExtra("index", index);
-                  sendIntent(ctx, i);
-              }
-
-              public static void seekToPercent(Context ctx, float percent) {
-                  if (ctx == null) return;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_SEEK);
-                  i.putExtra("percent", percent);
-                  sendIntent(ctx, i);
-              }
-
-              public static void nextSong(Context ctx) {
-                  if (ctx == null) return;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_NEXT);
-                  sendIntent(ctx, i);
-              }
-
-              public static void prevSong(Context ctx) {
-                  if (ctx == null) return;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_PREV);
-                  sendIntent(ctx, i);
-              }
-
-              public static void setMuted(Context ctx, boolean muted) {
-                  if (ctx == null) return;
-                  mutedState = muted;
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_MUTE);
-                  i.putExtra("muted", muted);
-                  sendIntent(ctx, i);
-              }
-
-              public static void setVolume(Context ctx, float vol) {
-                  if (ctx == null) return;
-                  volumeState = Math.max(0f, Math.min(1f, vol));
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_VOLUME);
-                  i.putExtra("volume", volumeState);
-                  sendIntent(ctx, i);
-              }
-
-              public static void setSpeed(Context ctx, float spd) {
-                  if (ctx == null) return;
-                  speedState = Math.max(0.5f, Math.min(2.0f, spd));
-                  Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
-                  i.setAction(ACT_SPEED);
-                  i.putExtra("speed", speedState);
-                  sendIntent(ctx, i);
-              }
-
-              public static float getPlaybackPercent() {
-                  MediaPlayer mp = activePlayerRef;
-                  if (mp != null) {
-                      try {
-                          int dur = mp.getDuration();
-                          int pos = mp.getCurrentPosition();
-                          if (dur > 0) return (pos * 100f) / dur;
-                      } catch (Exception ignored) {}
-                  }
-                  return 0f;
-              }
-
-              private static void sendIntent(Context ctx, Intent i) {
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          ctx.getApplicationContext().startForegroundService(i);
-                      } else {
-                          ctx.getApplicationContext().startService(i);
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              public static void setGoLiveState(Context ctx, boolean live, int index) {
-                  isLiveRed = live;
-                  if (index >= 0) currentSongIdx = index;
-                  if (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size()) {
-                      activeStreamPath = cachedSongs.get(currentSongIdx).path;
-                  }
-                  if (live) {
-                      isPlaying = true;
-                      signalInfo = "Signal: LIVE";
-                      String t = (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size())
-                              ? cachedSongs.get(currentSongIdx).formattedLabel : "Bihar FM";
-                      trackText = t + " • LIVE";
-                  } else {
-                      signalInfo = "Signal: Widget";
-                      if (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size()) {
-                          trackText = cachedSongs.get(currentSongIdx).formattedLabel + " • Widget";
-                      }
-                  }
-                  if (ctx != null) LiveWidgetProvider.updateAll(ctx);
-              }
-
-              public static String getSignalInfo() { return signalInfo; }
-              public static String getTrackText() { return trackText; }
-              public static boolean isPlaying() { return isPlaying; }
-              public static boolean isLiveRed() { return isLiveRed; }
-              public static List<OfflineSongScanner.SongItem> getCachedSongs() { return cachedSongs; }
+              private MediaSessionCompat mediaSession;
+              private AudioManager audioManager;
+              private AudioFocusRequest audioFocusRequest;
+              private boolean isPlayingState = false;
 
               @Override
               public void onCreate() {
                   super.onCreate();
-                  acquireHeavyLocks();
-                  goForeground();
-                  refreshSongsAsync();
-                  mainHandler.removeCallbacks(heartbeatLoop);
-                  mainHandler.postDelayed(heartbeatLoop, 25000L);
-              }
+                  audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                  createNotificationChannel();
 
-              private void acquireHeavyLocks() {
-                  try {
-                      PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                      if (pm != null) {
-                          if (wakeLock == null) {
-                              wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biharfm:heavy_wake");
-                              wakeLock.setReferenceCounted(false);
-                          }
-                          if (!wakeLock.isHeld()) {
-                              wakeLock.acquire(24 * 60 * 60 * 1000L);
-                          }
+                  mediaSession = new MediaSessionCompat(this, "VidofyMediaSession");
+                  mediaSession.setFlags(
+                      MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS |
+                      MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+                  );
+                  mediaSession.setCallback(new MediaSessionCompat.Callback() {
+                      @Override
+                      public void onPlay() {
+                          requestFocus();
+                          updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
                       }
-                  } catch (Exception ignored) {}
 
-                  try {
-                      WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                      if (wm != null) {
-                          if (wifiLock == null) {
-                              int mode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                                      ? WifiManager.WIFI_MODE_FULL_HIGH_PERF
-                                      : WifiManager.WIFI_MODE_FULL;
-                              wifiLock = wm.createWifiLock(mode, "biharfm:heavy_wifi");
-                              wifiLock.setReferenceCounted(false);
-                          }
-                          if (!wifiLock.isHeld()) {
-                              wifiLock.acquire();
-                          }
+                      @Override
+                      public void onPause() {
+                          updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
                       }
-                  } catch (Exception ignored) {}
-              }
 
-              private void goForeground() {
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          NotificationChannel ch = new NotificationChannel(CH_ID, "BiharFM Live Service", NotificationManager.IMPORTANCE_LOW);
-                          NotificationManager nm = getSystemService(NotificationManager.class);
-                          if (nm != null) nm.createNotificationChannel(ch);
+                      @Override
+                      public void onStop() {
+                          abandonFocus();
+                          updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                          stopForeground(STOP_FOREGROUND_REMOVE);
+                          stopSelf();
                       }
-                      Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                              ? new Notification.Builder(this, CH_ID)
-                              : new Notification.Builder(this);
-                      Notification n = b.setSmallIcon(android.R.drawable.ic_media_play)
-                              .setContentTitle((isLiveRed ? "● LIVE • " : "") + signalInfo)
-                              .setContentText(trackText)
-                              .setOngoing(true)
-                              .build();
-
-                      if (Build.VERSION.SDK_INT >= 29) {
-                          startForeground(202, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-                      } else {
-                          startForeground(202, n);
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              private void refreshSongsAsync() {
-                  ioPool.execute(() -> {
-                      List<OfflineSongScanner.SongItem> list = OfflineSongScanner.getAllSongs(KeepAliveService.this);
-                      cachedSongs = list;
                   });
-              }
-
-              private void stopOfflineIfPlaying() {
-                  activePlayerRef = null;
-                  try {
-                      if (offlinePlayer != null) {
-                          if (offlinePlayer.isPlaying()) offlinePlayer.stop();
-                          offlinePlayer.release();
-                          offlinePlayer = null;
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              private void applyAudioSettingsToPlayer(MediaPlayer mp) {
-                  if (mp == null) return;
-                  try {
-                      float eff = mutedState ? 0f : volumeState;
-                      mp.setVolume(eff, eff);
-                  } catch (Exception ignored) {}
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                      try {
-                          PlaybackParams params = mp.getPlaybackParams();
-                          params.setSpeed(speedState);
-                          mp.setPlaybackParams(params);
-                      } catch (Exception ignored) {}
-                  }
-              }
-
-              private void notifyTrackListener(final int idx, final OfflineSongScanner.SongItem item, final String fallbackTitle, final String path) {
-                  final TrackChangeListener l = trackListener;
-                  if (l == null) return;
-                  final String lbl = item != null ? item.formattedLabel : (fallbackTitle != null ? fallbackTitle : "Song");
-                  final String tg = item != null ? item.tag : "AUDIO";
-                  final String ttl = item != null ? item.title : (fallbackTitle != null ? fallbackTitle : "Song");
-                  final String pth = item != null ? item.path : (path != null ? path : "");
-                  mainHandler.post(() -> {
-                      try { l.onTrackChanged(idx, lbl, tg, ttl, pth); } catch (Exception ignored) {}
-                  });
-              }
-
-              private void playLocalFile(final String path, final String title, final int index) {
-                  if (path == null || path.isEmpty()) return;
-                  activeStreamPath = path;
-                  stopOfflineIfPlaying();
-                  try {
-                      MediaPlayer mp = new MediaPlayer();
-                      mp.setAudioAttributes(new AudioAttributes.Builder()
-                              .setUsage(AudioAttributes.USAGE_MEDIA)
-                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                              .build());
-                      mp.setDataSource(this, Uri.fromFile(new File(path)));
-                      mp.prepare();
-                      applyAudioSettingsToPlayer(mp);
-                      mp.setOnCompletionListener(completed -> {
-                          List<OfflineSongScanner.SongItem> list = cachedSongs;
-                          if (list != null && !list.isEmpty()) {
-                              int nextIdx = (index + 1) % list.size();
-                              OfflineSongScanner.SongItem next = list.get(nextIdx);
-                              playLocalFile(next.path, next.formattedLabel, nextIdx);
-                          }
-                      });
-                      mp.start();
-                      offlinePlayer = mp;
-                      activePlayerRef = mp;
-                      currentSongIdx = index;
-                      isPlaying = true;
-                      signalInfo = isLiveRed ? "Signal: LIVE" : "Signal: Widget";
-                      String label = (title != null && !title.trim().isEmpty()) ? title.trim() : "Song";
-                      trackText = label + (isLiveRed ? " • LIVE" : " • Widget");
-                      OfflineSongScanner.SongItem matched = (index >= 0 && index < cachedSongs.size()) ? cachedSongs.get(index) : null;
-                      notifyTrackListener(index, matched, label, path);
-                      goForeground();
-                      LiveWidgetProvider.updateAll(this);
-                  } catch (Exception e) {
-                      signalInfo = "Signal: Auto Sync";
-                      LiveWidgetProvider.updateAll(this);
-                  }
-              }
-
-              private void stepSong(int delta) {
-                  List<OfflineSongScanner.SongItem> list = cachedSongs;
-                  if (list == null || list.isEmpty()) return;
-                  int base = currentSongIdx >= 0 ? currentSongIdx : 0;
-                  int target = ((base + delta) % list.size() + list.size()) % list.size();
-                  OfflineSongScanner.SongItem s = list.get(target);
-                  playLocalFile(s.path, s.formattedLabel, target);
-              }
-
-              private void seekByPercentInternal(float pct) {
-                  if (offlinePlayer == null) return;
-                  try {
-                      int dur = offlinePlayer.getDuration();
-                      if (dur > 0) {
-                          float clamped = Math.max(0f, Math.min(100f, pct));
-                          int targetMs = (int) ((clamped / 100f) * dur);
-                          offlinePlayer.seekTo(targetMs);
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              private void autoStartFirstSongIfNeeded() {
-                  if (cachedSongs != null && !cachedSongs.isEmpty()) {
-                      int idx = currentSongIdx >= 0 && currentSongIdx < cachedSongs.size() ? currentSongIdx : 0;
-                      OfflineSongScanner.SongItem s = cachedSongs.get(idx);
-                      playLocalFile(s.path, s.formattedLabel, idx);
-                      return;
-                  }
-                  ioPool.execute(() -> {
-                      List<OfflineSongScanner.SongItem> list = OfflineSongScanner.getAllSongs(KeepAliveService.this);
-                      cachedSongs = list;
-                      mainHandler.post(() -> {
-                          if (!list.isEmpty()) {
-                              OfflineSongScanner.SongItem s = list.get(0);
-                              playLocalFile(s.path, s.formattedLabel, 0);
-                          } else {
-                              isPlaying = true;
-                              signalInfo = "Signal: Auto Sync";
-                              trackText = "Bihar FM • Live Stream";
-                              goForeground();
-                              LiveWidgetProvider.updateAll(KeepAliveService.this);
-                          }
-                      });
-                  });
+                  mediaSession.setActive(true);
+                  setSessionToken(mediaSession.getSessionToken());
+                  updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
               }
 
               @Override
               public int onStartCommand(Intent intent, int flags, int startId) {
-                  acquireHeavyLocks();
-                  goForeground();
-
-                  if (intent != null && intent.getAction() != null) {
-                      String act = intent.getAction();
-                      if (ACT_TOGGLE.equals(act)) {
-                          if (offlinePlayer != null) {
-                              if (offlinePlayer.isPlaying()) {
-                                  offlinePlayer.pause();
-                                  isPlaying = false;
-                                  signalInfo = "Signal: Paused";
-                                  goForeground();
-                                  LiveWidgetProvider.updateAll(this);
-                              } else {
-                                  applyAudioSettingsToPlayer(offlinePlayer);
-                                  offlinePlayer.start();
-                                  isPlaying = true;
-                                  signalInfo = isLiveRed ? "Signal: LIVE" : "Signal: Widget";
-                                  goForeground();
-                                  LiveWidgetProvider.updateAll(this);
-                              }
-                          } else {
-                              autoStartFirstSongIfNeeded();
-                          }
-                      } else if (ACT_SYNC.equals(act)) {
-                          signalInfo = "Signal: Auto Sync";
-                          refreshSongsAsync();
-                          goForeground();
-                          LiveWidgetProvider.updateAll(this);
-                      } else if (ACT_PLAY_FILE.equals(act)) {
-                          int idx = intent.getIntExtra("index", -1);
-                          playLocalFile(intent.getStringExtra("path"), intent.getStringExtra("title"), idx);
-                      } else if (ACT_SEEK.equals(act)) {
-                          seekByPercentInternal(intent.getFloatExtra("percent", 0f));
-                      } else if (ACT_NEXT.equals(act)) {
-                          stepSong(1);
-                      } else if (ACT_PREV.equals(act)) {
-                          stepSong(-1);
-                      } else if (ACT_MUTE.equals(act)) {
-                          mutedState = intent.getBooleanExtra("muted", false);
-                          applyAudioSettingsToPlayer(offlinePlayer);
-                      } else if (ACT_VOLUME.equals(act)) {
-                          volumeState = intent.getFloatExtra("volume", 0.9f);
-                          applyAudioSettingsToPlayer(offlinePlayer);
-                      } else if (ACT_SPEED.equals(act)) {
-                          speedState = intent.getFloatExtra("speed", 1.0f);
-                          applyAudioSettingsToPlayer(offlinePlayer);
+                  if (intent != null) {
+                      String action = intent.getAction();
+                      if (ACTION_STOP.equals(action)) {
+                          abandonFocus();
+                          updatePlaybackState(PlaybackStateCompat.STATE_STOPPED);
+                          stopForeground(STOP_FOREGROUND_REMOVE);
+                          stopSelf();
+                          return START_NOT_STICKY;
                       }
+
+                      String title = intent.getStringExtra("title");
+                      String artist = intent.getStringExtra("artist");
+                      boolean playing = intent.getBooleanExtra("playing", true);
+
+                      if (title == null || title.isEmpty()) title = "Vidofy Live Music";
+                      if (artist == null || artist.isEmpty()) artist = "Vidofy Stream";
+
+                      if (playing) {
+                          requestFocus();
+                          updateMetadata(title, artist);
+                          updatePlaybackState(PlaybackStateCompat.STATE_PLAYING);
+                      } else {
+                          updateMetadata(title, artist);
+                          updatePlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                      }
+
+                      startForeground(NOTIF_ID, buildMediaNotification(title, artist, playing));
                   }
                   return START_STICKY;
               }
 
+              private void updateMetadata(String title, String artist) {
+                  Bitmap fallbackArt = BitmapFactory.decodeResource(getResources(), android.R.drawable.ic_media_play);
+                  MediaMetadataCompat metadata = new MediaMetadataCompat.Builder()
+                      .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+                      .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
+                      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Vidofy")
+                      .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, fallbackArt)
+                      .build();
+                  mediaSession.setMetadata(metadata);
+              }
+
+              private void updatePlaybackState(int state) {
+                  isPlayingState = (state == PlaybackStateCompat.STATE_PLAYING);
+                  PlaybackStateCompat playbackState = new PlaybackStateCompat.Builder()
+                      .setActions(
+                          PlaybackStateCompat.ACTION_PLAY |
+                          PlaybackStateCompat.ACTION_PAUSE |
+                          PlaybackStateCompat.ACTION_PLAY_PAUSE |
+                          PlaybackStateCompat.ACTION_STOP
+                      )
+                      .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, isPlayingState ? 1.0f : 0.0f)
+                      .build();
+                  mediaSession.setPlaybackState(playbackState);
+                  mediaSession.setActive(state != PlaybackStateCompat.STATE_STOPPED);
+              }
+
+              private void requestFocus() {
+                  if (audioManager == null) return;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      AudioAttributes attrs = new AudioAttributes.Builder()
+                          .setUsage(AudioAttributes.USAGE_MEDIA)
+                          .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                          .build();
+                      audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                          .setAudioAttributes(attrs)
+                          .setAcceptsDelayedFocusGain(true)
+                          .build();
+                      audioManager.requestAudioFocus(audioFocusRequest);
+                  } else {
+                      audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+                  }
+              }
+
+              private void abandonFocus() {
+                  if (audioManager == null) return;
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                      audioManager.abandonAudioFocusRequest(audioFocusRequest);
+                  } else {
+                      audioManager.abandonAudioFocus(null);
+                  }
+              }
+
+              private Notification buildMediaNotification(String title, String artist, boolean playing) {
+                  Intent openIntent = new Intent(this, MainActivity.class);
+                  PendingIntent contentIntent = PendingIntent.getActivity(
+                      this, 0, openIntent,
+                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                  );
+
+                  NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle(title)
+                      .setContentText(artist)
+                      .setSubText("Vidofy")
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                      .setContentIntent(contentIntent)
+                      .setOngoing(playing)
+                      .setOnlyAlertOnce(true)
+                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                      .setStyle(new MediaStyle()
+                          .setMediaSession(mediaSession.getSessionToken()));
+
+                  return builder.build();
+              }
+
+              private void createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel channel = new NotificationChannel(
+                          CHANNEL_ID,
+                          "Vidofy Music Playback",
+                          NotificationManager.IMPORTANCE_LOW
+                      );
+                      channel.setDescription("Active media session for Vidofy music playback");
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) {
+                          nm.createNotificationChannel(channel);
+                      }
+                  }
+              }
+
+              @Nullable
               @Override
-              public void onTaskRemoved(Intent rootIntent) {
-                  super.onTaskRemoved(rootIntent);
-                  startAction(this, ACT_START);
+              public BrowserRoot onGetRoot(@NonNull String clientPackageName, int clientUid, @Nullable Bundle rootHints) {
+                  return new BrowserRoot("vidofy_root", null);
+              }
+
+              @Override
+              public void onLoadChildren(@NonNull String parentId, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
+                  result.sendResult(new ArrayList<>());
               }
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(heartbeatLoop);
-                  stopOfflineIfPlaying();
-                  ioPool.shutdownNow();
-                  try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
-                  try { if (wifiLock != null && wifiLock.isHeld()) wifiLock.release(); } catch (Exception ignored) {}
+                  abandonFocus();
+                  if (mediaSession != null) {
+                      mediaSession.setActive(false);
+                      mediaSession.release();
+                  }
                   super.onDestroy();
               }
-
-              @Override
-              public IBinder onBind(Intent intent) { return null; }
           }
-          """)
+          EOF
 
-          write(os.path.join(pkg, "LiveWidgetProvider.java"), """
-          package com.biharfm.livewidget;
-
-          import android.app.PendingIntent;
-          import android.appwidget.AppWidgetManager;
-          import android.appwidget.AppWidgetProvider;
-          import android.content.ComponentName;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.os.Build;
-          import android.view.View;
-          import android.widget.RemoteViews;
-
-          public class LiveWidgetProvider extends AppWidgetProvider {
-
-              @Override
-              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
-                  KeepAliveService.startAction(ctx, KeepAliveService.ACT_START);
-                  for (int id : ids) render(ctx, mgr, id);
-              }
-
-              public static void updateAll(Context ctx) {
-                  try {
-                      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-                      if (mgr == null) return;
-                      int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, LiveWidgetProvider.class));
-                      if (ids != null) for (int id : ids) render(ctx, mgr, id);
-                  } catch (Exception ignored) {}
-              }
-
-              private static PendingIntent svcPi(Context ctx, String action, int code) {
-                  Intent i = new Intent(ctx, KeepAliveService.class);
-                  i.setAction(action);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return PendingIntent.getForegroundService(ctx, code, i, flags);
-                  return PendingIntent.getService(ctx, code, i, flags);
-              }
-
-              private static PendingIntent adminPi(Context ctx, int code) {
-                  Intent i = new Intent(ctx, AdminPanelActivity.class);
-                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
-                  return PendingIntent.getActivity(ctx, code, i, flags);
-              }
-
-              static void render(Context ctx, AppWidgetManager mgr, int id) {
-                  try {
-                      RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_bihar_fm);
-                      rv.setViewVisibility(R.id.tv_live_dot, KeepAliveService.isLiveRed() ? View.VISIBLE : View.GONE);
-                      rv.setTextViewText(R.id.tv_signal_info, KeepAliveService.getSignalInfo());
-                      rv.setTextViewText(R.id.tv_track, KeepAliveService.getTrackText());
-                      rv.setTextViewText(R.id.btn_toggle, KeepAliveService.isPlaying() ? "Pause" : "Play / Pause");
-
-                      rv.setOnClickPendingIntent(R.id.btn_toggle, svcPi(ctx, KeepAliveService.ACT_TOGGLE, id * 10 + 1));
-                      rv.setOnClickPendingIntent(R.id.btn_sync, svcPi(ctx, KeepAliveService.ACT_SYNC, id * 10 + 2));
-                      rv.setOnClickPendingIntent(R.id.btn_admin, adminPi(ctx, id * 10 + 3));
-                      mgr.updateAppWidget(id, rv);
-                  } catch (Exception ignored) {}
-              }
-          }
-          """)
-
-          write(os.path.join(pkg, "AdminPanelActivity.java"), """
-          package com.biharfm.livewidget;
+          cat << 'EOF' > app/src/main/java/com/vidofy/music/MainActivity.java
+          package com.vidofy.music;
 
           import android.Manifest;
-          import android.app.Activity;
-          import android.content.SharedPreferences;
+          import android.content.Intent;
           import android.content.pm.PackageManager;
-          import android.graphics.Color;
           import android.os.Build;
           import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.text.Editable;
-          import android.text.TextWatcher;
-          import android.view.View;
-          import android.view.ViewGroup;
-          import android.view.Window;
           import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import android.widget.ArrayAdapter;
-          import android.widget.Button;
-          import android.widget.EditText;
-          import android.widget.LinearLayout;
-          import android.widget.ListView;
-          import android.widget.TextView;
-          import android.widget.Toast;
-          import java.util.ArrayList;
-          import java.util.List;
-          import java.util.concurrent.ExecutorService;
-          import java.util.concurrent.Executors;
-          import org.json.JSONArray;
-          import org.json.JSONObject;
+          import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
 
-          public class AdminPanelActivity extends Activity {
-              private static final int REQ_AUDIO_PERM = 707;
-              private static final String PREF_AUTH = "biharfm_auth_v1";
-              private static final String KEY_UNLOCKED = "unlocked_session";
+          public class MainActivity extends AppCompatActivity {
 
-              private final Handler uiHandler = new Handler(Looper.getMainLooper());
-              private final ExecutorService scanPool = Executors.newSingleThreadExecutor();
-              private final List<OfflineSongScanner.SongItem> allSongs = new ArrayList<>();
-              private final List<OfflineSongScanner.SongItem> filteredSongs = new ArrayList<>();
-              private final List<String> songLabels = new ArrayList<>();
-              private ArrayAdapter<String> adapter;
-              private WebView studioWebView;
-              private LinearLayout boxSongs;
-              private LinearLayout boxPass;
-              private Button btnTabStudio;
-              private Button btnTabSongs;
-              private TextView tvTitle;
-              private boolean unlocked = false;
-              private String songsJsonCache = "[]";
-
-              private final KeepAliveService.TrackChangeListener trackChangeListener = (index, label, tag, title, path) -> {
-                  if (studioWebView == null) return;
-                  try {
-                      String qLbl = JSONObject.quote(label == null ? "" : label);
-                      String qTag = JSONObject.quote(tag == null ? "AUDIO" : tag);
-                      String qTtl = JSONObject.quote(title == null ? "" : title);
-                      String qPth = JSONObject.quote(path == null ? "" : path);
-                      studioWebView.evaluateJavascript(
-                              "window.onServiceTrackChanged && window.onServiceTrackChanged("
-                              + index + "," + qLbl + "," + qTag + "," + qTtl + "," + qPth + ");",
-                              null
-                      );
-                  } catch (Exception ignored) {}
-              };
+              private WebView webView;
+              private static final String VIDOFY_URL = "https://vidofy.vercel.app";
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Exception ignored) {}
-                  setContentView(R.layout.activity_admin_panel);
+                  setContentView(R.layout.activity_main);
 
-                  KeepAliveService.startAction(this, KeepAliveService.ACT_START);
-                  KeepAliveService.setTrackListener(trackChangeListener);
-                  uiHandler.postDelayed(this::requestAudioPermissionIfNeeded, 150L);
-
-                  TextView tvDot = findViewById(R.id.tv_panel_dot);
-                  if (tvDot != null) {
-                      tvDot.setVisibility(KeepAliveService.isLiveRed() ? View.VISIBLE : View.GONE);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                              != PackageManager.PERMISSION_GRANTED) {
+                          ActivityCompat.requestPermissions(
+                              this,
+                              new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                              101
+                          );
+                      }
                   }
 
-                  tvTitle = findViewById(R.id.tv_panel_title);
-                  btnTabStudio = findViewById(R.id.btn_tab_studio);
-                  btnTabSongs = findViewById(R.id.btn_tab_songs);
-                  Button btnBgKeep = findViewById(R.id.btn_close_panel);
-                  boxPass = findViewById(R.id.box_password_gate);
-                  boxSongs = findViewById(R.id.box_unlocked_songs);
-                  studioWebView = findViewById(R.id.wv_studio_host);
-                  EditText etPass = findViewById(R.id.et_pass);
-                  Button btnUnlock = findViewById(R.id.btn_unlock);
-                  EditText etSearch = findViewById(R.id.et_search);
-                  ListView lvSongs = findViewById(R.id.lv_songs);
+                  webView = findViewById(R.id.vidofyWebView);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-                  setupStudioWebView();
+                  webView.addJavascriptInterface(new MediaBridge(), "VidofyNativeMedia");
 
-                  adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, songLabels) {
+                  webView.setWebViewClient(new WebViewClient() {
                       @Override
-                      public View getView(int position, View convertView, ViewGroup parent) {
-                          View v = super.getView(position, convertView, parent);
-                          if (v instanceof TextView) {
-                              TextView tv = (TextView) v;
-                              tv.setTextColor(Color.WHITE);
-                              tv.setTextSize(12f);
-                              tv.setSingleLine(true);
-                              tv.setBackgroundColor(Color.parseColor("#161624"));
-                          }
-                          return v;
+                      public void onPageFinished(WebView view, String url) {
+                          String bridgeScript =
+                              "(function() {" +
+                              "  if (!window.VidofyNativeMedia) return;" +
+                              "  function syncAudio() {" +
+                              "    var aud = document.querySelector('audio');" +
+                              "    if (!aud) return;" +
+                              "    var title = document.title || 'Vidofy Music';" +
+                              "    var artist = 'Vidofy';" +
+                              "    if (navigator.mediaSession && navigator.mediaSession.metadata) {" +
+                              "      title = navigator.mediaSession.metadata.title || title;" +
+                              "      artist = navigator.mediaSession.metadata.artist || artist;" +
+                              "    }" +
+                              "    window.VidofyNativeMedia.syncTrack(title, artist, !aud.paused);" +
+                              "  }" +
+                              "  setInterval(syncAudio, 1500);" +
+                              "  document.addEventListener('play', syncAudio, true);" +
+                              "  document.addEventListener('pause', syncAudio, true);" +
+                              "})();";
+                          view.evaluateJavascript(bridgeScript, null);
                       }
-                  };
-                  lvSongs.setAdapter(adapter);
-
-                  btnBgKeep.setOnClickListener(v -> {
-                      KeepAliveService.startAction(this, KeepAliveService.ACT_START);
-                      moveTaskToBack(true);
                   });
 
-                  btnTabStudio.setOnClickListener(v -> {
-                      tvTitle.setText("Bihar FM Host Studio");
-                      studioWebView.setVisibility(View.VISIBLE);
-                      boxSongs.setVisibility(View.GONE);
-                      pushSongsToStudioJs();
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public void onPermissionRequest(final PermissionRequest request) {
+                          runOnUiThread(() -> request.grant(request.getResources()));
+                      }
                   });
 
-                  btnTabSongs.setOnClickListener(v -> {
-                      tvTitle.setText("Bihar FM Auto Songs");
-                      studioWebView.setVisibility(View.VISIBLE);
-                      boxSongs.setVisibility(View.VISIBLE);
-                      loadSongsInBackground("");
-                  });
+                  webView.loadUrl(VIDOFY_URL);
+              }
 
-                  btnUnlock.setOnClickListener(v -> {
-                      String p = etPass.getText() == null ? "" : etPass.getText().toString().trim();
-                      if ("vk007".equals(p)) {
-                          saveUnlockedState(true);
-                          applyUnlockedFullPanelUi();
+              public class MediaBridge {
+                  @JavascriptInterface
+                  public void syncTrack(String title, String artist, boolean playing) {
+                      Intent intent = new Intent(MainActivity.this, VidofyMediaService.class);
+                      intent.setAction(playing ? VidofyMediaService.ACTION_UPDATE : VidofyMediaService.ACTION_STOP);
+                      intent.putExtra("title", title);
+                      intent.putExtra("artist", artist);
+                      intent.putExtra("playing", playing);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          startForegroundService(intent);
                       } else {
-                          Toast.makeText(this, "Wrong Password", Toast.LENGTH_SHORT).show();
+                          startService(intent);
                       }
-                  });
-
-                  etSearch.addTextChangedListener(new TextWatcher() {
-                      @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                      @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                          if (unlocked) filterList(s == null ? "" : s.toString());
-                      }
-                      @Override public void afterTextChanged(Editable s) {}
-                  });
-
-                  lvSongs.setOnItemClickListener((parent, view, position, id) -> {
-                      if (position >= 0 && position < filteredSongs.size()) {
-                          OfflineSongScanner.SongItem chosen = filteredSongs.get(position);
-                          int masterIdx = allSongs.indexOf(chosen);
-                          if (masterIdx < 0) masterIdx = position;
-                          KeepAliveService.playOfflineSong(this, chosen.path, chosen.formattedLabel, masterIdx);
-                          dispatchSongToStudioJs(masterIdx, chosen);
-                          Toast.makeText(this, "Widget Playing: " + chosen.formattedLabel, Toast.LENGTH_SHORT).show();
-                      }
-                  });
-
-                  if (isPersistedUnlocked()) {
-                      applyUnlockedFullPanelUi();
                   }
-              }
-
-              private boolean isPersistedUnlocked() {
-                  SharedPreferences sp = getSharedPreferences(PREF_AUTH, MODE_PRIVATE);
-                  return sp.getBoolean(KEY_UNLOCKED, false);
-              }
-
-              private void saveUnlockedState(boolean val) {
-                  SharedPreferences sp = getSharedPreferences(PREF_AUTH, MODE_PRIVATE);
-                  sp.edit().putBoolean(KEY_UNLOCKED, val).apply();
-              }
-
-              private void applyUnlockedFullPanelUi() {
-                  unlocked = true;
-                  if (tvTitle != null) tvTitle.setText("Bihar FM Host Panel");
-                  if (boxPass != null) boxPass.setVisibility(View.GONE);
-                  if (btnTabStudio != null) btnTabStudio.setVisibility(View.VISIBLE);
-                  if (btnTabSongs != null) btnTabSongs.setVisibility(View.VISIBLE);
-                  if (studioWebView != null) studioWebView.setVisibility(View.VISIBLE);
-                  if (boxSongs != null) boxSongs.setVisibility(View.VISIBLE);
-                  loadSongsInBackground("");
-              }
-
-              private void dispatchSongToStudioJs(int index, OfflineSongScanner.SongItem item) {
-                  if (studioWebView == null || item == null) return;
-                  try {
-                      String qTitle = JSONObject.quote(item.title == null ? "" : item.title);
-                      String qPath = JSONObject.quote(item.path == null ? "" : item.path);
-                      String qTag = JSONObject.quote(item.tag == null ? "AUDIO" : item.tag);
-                      String qLabel = JSONObject.quote(item.formattedLabel == null ? item.title : item.formattedLabel);
-                      studioWebView.evaluateJavascript(
-                              "window.studioSelectOfflineSong && window.studioSelectOfflineSong("
-                              + index + "," + qTitle + "," + qPath + "," + qTag + "," + qLabel + ");",
-                              null
-                      );
-                  } catch (Exception ignored) {}
-              }
-
-              private void setupStudioWebView() {
-                  if (studioWebView == null) return;
-                  try {
-                      WebSettings s = studioWebView.getSettings();
-                      s.setJavaScriptEnabled(true);
-                      s.setDomStorageEnabled(true);
-                      s.setAllowFileAccess(true);
-                      s.setAllowFileAccessFromFileURLs(true);
-                      s.setAllowUniversalAccessFromFileURLs(true);
-                      s.setMediaPlaybackRequiresUserGesture(false);
-                      studioWebView.addJavascriptInterface(new StudioBridge(), "BiharFMBridge");
-                      studioWebView.setWebViewClient(new WebViewClient() {
-                          @Override
-                          public void onPageFinished(WebView view, String url) {
-                              pushSongsToStudioJs();
-                          }
-                      });
-                      studioWebView.setWebChromeClient(new WebChromeClient() {
-                          @Override
-                          public void onPermissionRequest(final PermissionRequest req) {
-                              runOnUiThread(() -> {
-                                  try { req.grant(req.getResources()); } catch (Exception ignored) {}
-                              });
-                          }
-                      });
-                      studioWebView.loadUrl("file:///android_asset/web/cast.html");
-                  } catch (Exception ignored) {}
-              }
-
-              private void pushSongsToStudioJs() {
-                  if (studioWebView == null) return;
-                  try {
-                      String quoted = JSONObject.quote(songsJsonCache);
-                      studioWebView.evaluateJavascript(
-                              "window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");",
-                              null
-                      );
-                  } catch (Exception ignored) {}
-              }
-
-              private void requestAudioPermissionIfNeeded() {
-                  try {
-                      if (isFinishing() || isDestroyed()) return;
-                      if (Build.VERSION.SDK_INT >= 33) {
-                          if (checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                              requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO}, REQ_AUDIO_PERM);
-                          }
-                      } else if (Build.VERSION.SDK_INT >= 23) {
-                          if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                              requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_AUDIO_PERM);
-                          }
-                      }
-                  } catch (Exception ignored) {}
               }
 
               @Override
-              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_AUDIO_PERM) {
-                      allSongs.clear();
-                      loadSongsInBackground("");
-                  }
-              }
-
-              private void loadSongsInBackground(final String query) {
-                  if (!allSongs.isEmpty()) {
-                      filterList(query);
-                      pushSongsToStudioJs();
-                      return;
-                  }
-                  scanPool.execute(() -> {
-                      try {
-                          final List<OfflineSongScanner.SongItem> found = OfflineSongScanner.getAllSongs(AdminPanelActivity.this);
-                          JSONArray arr = new JSONArray();
-                          for (OfflineSongScanner.SongItem item : found) {
-                              try {
-                                  JSONObject o = new JSONObject();
-                                  o.put("id", item.id);
-                                  o.put("title", item.title);
-                                  o.put("tag", item.tag);
-                                  o.put("path", item.path);
-                                  o.put("label", item.formattedLabel);
-                                  arr.put(o);
-                              } catch (Exception ignored) {}
-                          }
-                          final String builtJson = arr.toString();
-                          runOnUiThread(() -> {
-                              songsJsonCache = builtJson;
-                              allSongs.clear();
-                              allSongs.addAll(found);
-                              filterList(query);
-                              pushSongsToStudioJs();
-                          });
-                      } catch (Exception ignored) {}
-                  });
-              }
-
-              private void filterList(String query) {
-                  String q = query == null ? "" : query.trim().toLowerCase();
-                  filteredSongs.clear();
-                  songLabels.clear();
-                  for (OfflineSongScanner.SongItem item : allSongs) {
-                      if (q.isEmpty() || item.formattedLabel.toLowerCase().contains(q) || item.path.toLowerCase().contains(q)) {
-                          filteredSongs.add(item);
-                          songLabels.add(item.formattedLabel);
-                      }
-                  }
-                  adapter.notifyDataSetChanged();
-              }
-
-              @Override
-              protected void onDestroy() {
-                  KeepAliveService.setTrackListener(null);
-                  uiHandler.removeCallbacksAndMessages(null);
-                  scanPool.shutdownNow();
-                  if (studioWebView != null) {
-                      try {
-                          studioWebView.stopLoading();
-                          studioWebView.destroy();
-                      } catch (Exception ignored) {}
-                      studioWebView = null;
-                  }
-                  super.onDestroy();
-              }
-
-              public class StudioBridge {
-                  @JavascriptInterface
-                  public void onAdminState(boolean live, boolean mic, boolean connected) {
-                      runOnUiThread(() -> {
-                          TextView tvDot = findViewById(R.id.tv_panel_dot);
-                          if (tvDot != null) tvDot.setVisibility((live || KeepAliveService.isLiveRed()) ? View.VISIBLE : View.GONE);
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void onGoLiveChanged(boolean live, int index) {
-                      KeepAliveService.setGoLiveState(AdminPanelActivity.this, live, index);
-                      runOnUiThread(() -> {
-                          TextView tvDot = findViewById(R.id.tv_panel_dot);
-                          if (tvDot != null) tvDot.setVisibility(live ? View.VISIBLE : View.GONE);
-                      });
-                  }
-
-                  @JavascriptInterface
-                  public void onSeekPercent(float percent) {
-                      KeepAliveService.seekToPercent(AdminPanelActivity.this, percent);
-                  }
-
-                  @JavascriptInterface
-                  public float getPlaybackPercent() {
-                      return KeepAliveService.getPlaybackPercent();
-                  }
-
-                  @JavascriptInterface
-                  public void onNextSong() {
-                      KeepAliveService.nextSong(AdminPanelActivity.this);
-                  }
-
-                  @JavascriptInterface
-                  public void onPrevSong() {
-                      KeepAliveService.prevSong(AdminPanelActivity.this);
-                  }
-
-                  @JavascriptInterface
-                  public void onTogglePlay() {
-                      KeepAliveService.startAction(AdminPanelActivity.this, KeepAliveService.ACT_TOGGLE);
-                  }
-
-                  @JavascriptInterface
-                  public void onMuteChanged(boolean muted) {
-                      KeepAliveService.setMuted(AdminPanelActivity.this, muted);
-                  }
-
-                  @JavascriptInterface
-                  public void onVolumeChanged(float volume) {
-                      KeepAliveService.setVolume(AdminPanelActivity.this, volume);
-                  }
-
-                  @JavascriptInterface
-                  public void onSpeedChanged(float speed) {
-                      KeepAliveService.setSpeed(AdminPanelActivity.this, speed);
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
                   }
               }
           }
-          """)
+          EOF
 
-          write(os.path.join(pkg, "MainActivity.java"), """
-          package com.biharfm.livewidget;
-
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.os.Bundle;
-
-          public class MainActivity extends Activity {
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  KeepAliveService.startAction(this, KeepAliveService.ACT_START);
-                  try {
-                      Intent i = new Intent(this, AdminPanelActivity.class);
-                      startActivity(i);
-                  } catch (Exception ignored) {}
-                  finish();
-              }
-          }
-          """)
-
-          write(os.path.join(main_src, "AndroidManifest.xml"), """
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-
-              <application
-                  android:label="@string/app_name"
-                  android:theme="@style/AppTheme"
-                  android:usesCleartextTraffic="true">
-
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-
-                  <activity
-                      android:name=".AdminPanelActivity"
-                      android:configChanges="orientation|keyboardHidden|screenSize"
-                      android:exported="false"
-                      android:theme="@style/AppTheme" />
-
-                  <service
-                      android:name=".KeepAliveService"
-                      android:enabled="true"
-                      android:exported="false"
-                      android:foregroundServiceType="mediaPlayback" />
-
-                  <receiver
-                      android:name=".LiveWidgetProvider"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/widget_info" />
-                  </receiver>
-              </application>
-          </manifest>
-          """)
-          PY
-
-      - name: Build Debug APK
+      - name: Setup Gradle Wrapper and Build Debug APK
         run: |
-          cd android
-          gradle assembleDebug
+          gradle wrapper --gradle-version 8.5 --distribution-type all
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
 
-      - name: Upload APK Artifact
+      - name: Upload Vidofy APK
         uses: actions/upload-artifact@v4
         with:
-          name: BiharFM-Host-Studio-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: vidofy-mediasession-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
