@@ -1,4 +1,4 @@
-name: Build BiharFM Stylish Widget & Studio APK
+name: Build BiharFM Bottom-Sheet & Search APK
 
 on:
   push:
@@ -114,10 +114,11 @@ jobs:
                   <item name="android:statusBarColor">#0A0A0F</item>
                   <item name="android:navigationBarColor">#0A0A0F</item>
               </style>
-              <style name="OverlayPopupTheme" parent="android:Theme.Translucent.NoTitleBar">
-                  <item name="android:windowBackground">@android:color/transparent</item>
+              <style name="BottomHalfSheetTheme" parent="android:Theme.Translucent.NoTitleBar">
+                  <item name="android:windowBackground">#88000000</item>
                   <item name="android:windowIsTranslucent">true</item>
-                  <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+                  <item name="android:statusBarColor">#00000000</item>
+                  <item name="android:navigationBarColor">#0A0A0F</item>
               </style>
           </resources>
           """)
@@ -127,21 +128,21 @@ jobs:
               <gradient
                   android:angle="135"
                   android:endColor="#0E0E17"
-                  android:startColor="#191522" />
+                  android:startColor="#1A1422" />
               <corners android:radius="20dp" />
               <stroke
                   android:width="1dp"
-                  android:color="#33FF2B2B" />
+                  android:color="#38FF2B2B" />
           </shape>
           """)
 
           write(os.path.join(main_src, "res/drawable/pill_btn_dark.xml"), """
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1C1C2A" />
+              <solid android:color="#1C1C2B" />
               <corners android:radius="12dp" />
               <stroke
                   android:width="1dp"
-                  android:color="#2C2C40" />
+                  android:color="#2E2E44" />
           </shape>
           """)
 
@@ -149,19 +150,24 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <gradient
                   android:angle="0"
-                  android:endColor="#FF5252"
+                  android:endColor="#FF5757"
                   android:startColor="#FF2B2B" />
               <corners android:radius="12dp" />
           </shape>
           """)
 
-          write(os.path.join(main_src, "res/drawable/popup_sheet_bg.xml"), """
+          write(os.path.join(main_src, "res/drawable/bottom_sheet_bg.xml"), """
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#12121B" />
-              <corners android:radius="18dp" />
+              <gradient
+                  android:angle="180"
+                  android:endColor="#0C0C14"
+                  android:startColor="#171422" />
+              <corners
+                  android:topLeftRadius="24dp"
+                  android:topRightRadius="24dp" />
               <stroke
                   android:width="1dp"
-                  android:color="#44FF2B2B" />
+                  android:color="#48FF2B2B" />
           </shape>
           """)
 
@@ -240,7 +246,7 @@ jobs:
                       android:minWidth="0dp"
                       android:paddingLeft="10dp"
                       android:paddingRight="10dp"
-                      android:text="2 Songs"
+                      android:text="Songs"
                       android:textColor="#FFFFFF"
                       android:textSize="10sp"
                       android:textStyle="bold" />
@@ -249,12 +255,12 @@ jobs:
                       android:id="@+id/btn_admin"
                       android:layout_width="wrap_content"
                       android:layout_height="30dp"
-                      android:background="@drawable/pill_btn_dark"
+                      android:background="@drawable/pill_btn_live"
                       android:minWidth="0dp"
-                      android:paddingLeft="10dp"
-                      android:paddingRight="10dp"
+                      android:paddingLeft="11dp"
+                      android:paddingRight="11dp"
                       android:text="Admin"
-                      android:textColor="#FF5252"
+                      android:textColor="#FFFFFF"
                       android:textSize="10sp"
                       android:textStyle="bold" />
               </LinearLayout>
@@ -332,107 +338,134 @@ jobs:
 
           write(os.path.join(main_src, "res/layout/popup_songs_admin.xml"), """
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="320dp"
-              android:layout_height="wrap_content"
-              android:background="@drawable/popup_sheet_bg"
-              android:orientation="vertical"
-              android:padding="18dp">
-
-              <TextView
-                  android:id="@+id/tv_popup_title"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:text="Auto Offline Songs"
-                  android:textColor="#FFFFFF"
-                  android:textSize="16sp"
-                  android:textStyle="bold" />
-
-              <TextView
-                  android:id="@+id/tv_popup_sub"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="3dp"
-                  android:text="2 songs detected automatically from storage"
-                  android:textColor="#AAAACC"
-                  android:textSize="11sp" />
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:gravity="bottom"
+              android:orientation="vertical">
 
               <LinearLayout
-                  android:id="@+id/box_songs"
+                  android:id="@+id/sheet_container"
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="12dp"
-                  android:orientation="vertical">
-
-                  <Button
-                      android:id="@+id/btn_song_1"
-                      android:layout_width="match_parent"
-                      android:layout_height="44dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:gravity="start|center_vertical"
-                      android:paddingLeft="12dp"
-                      android:paddingRight="12dp"
-                      android:singleLine="true"
-                      android:text="Song 1 • Loading..."
-                      android:textColor="#FFFFFF"
-                      android:textSize="12sp" />
-
-                  <Button
-                      android:id="@+id/btn_song_2"
-                      android:layout_width="match_parent"
-                      android:layout_height="44dp"
-                      android:layout_marginTop="8dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:gravity="start|center_vertical"
-                      android:paddingLeft="12dp"
-                      android:paddingRight="12dp"
-                      android:singleLine="true"
-                      android:text="Song 2 • Loading..."
-                      android:textColor="#FFFFFF"
-                      android:textSize="12sp" />
-              </LinearLayout>
-
-              <LinearLayout
-                  android:id="@+id/box_admin"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:layout_marginTop="12dp"
+                  android:layout_height="380dp"
+                  android:background="@drawable/bottom_sheet_bg"
                   android:orientation="vertical"
-                  android:visibility="gone">
+                  android:padding="16dp">
 
-                  <EditText
-                      android:id="@+id/et_admin_pass"
-                      android:layout_width="match_parent"
-                      android:layout_height="44dp"
-                      android:background="@drawable/pill_btn_dark"
-                      android:hint="Enter Admin Password"
-                      android:inputType="textPassword"
-                      android:paddingLeft="12dp"
-                      android:paddingRight="12dp"
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#777788"
-                      android:textSize="13sp" />
+                  <View
+                      android:layout_width="44dp"
+                      android:layout_height="4dp"
+                      android:layout_gravity="center_horizontal"
+                      android:layout_marginBottom="10dp"
+                      android:background="#44445C" />
 
-                  <Button
-                      android:id="@+id/btn_admin_submit"
+                  <LinearLayout
                       android:layout_width="match_parent"
-                      android:layout_height="40dp"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <TextView
+                          android:id="@+id/tv_popup_title"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="Admin Studio Panel"
+                          android:textColor="#FFFFFF"
+                          android:textSize="16sp"
+                          android:textStyle="bold" />
+
+                      <Button
+                          android:id="@+id/btn_popup_close"
+                          android:layout_width="wrap_content"
+                          android:layout_height="32dp"
+                          android:background="@drawable/pill_btn_dark"
+                          android:minWidth="0dp"
+                          android:paddingLeft="12dp"
+                          android:paddingRight="12dp"
+                          android:text="Close"
+                          android:textColor="#FF6B6B"
+                          android:textSize="11sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <TextView
+                      android:id="@+id/tv_popup_sub"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="2dp"
+                      android:text="Enter password to unlock Studio &amp; All Offline Songs"
+                      android:textColor="#AAAACC"
+                      android:textSize="11sp" />
+
+                  <LinearLayout
+                      android:id="@+id/box_admin_auth"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="12dp"
+                      android:orientation="vertical">
+
+                      <EditText
+                          android:id="@+id/et_admin_pass"
+                          android:layout_width="match_parent"
+                          android:layout_height="44dp"
+                          android:background="@drawable/pill_btn_dark"
+                          android:hint="Admin Password"
+                          android:inputType="textPassword"
+                          android:paddingLeft="12dp"
+                          android:paddingRight="12dp"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#77778E"
+                          android:textSize="13sp" />
+
+                      <Button
+                          android:id="@+id/btn_admin_submit"
+                          android:layout_width="match_parent"
+                          android:layout_height="42dp"
+                          android:layout_marginTop="10dp"
+                          android:background="@drawable/pill_btn_live"
+                          android:text="Unlock &amp; Show Songs"
+                          android:textColor="#FFFFFF"
+                          android:textSize="12sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/box_songs_panel"
+                      android:layout_width="match_parent"
+                      android:layout_height="0dp"
                       android:layout_marginTop="10dp"
-                      android:background="@drawable/pill_btn_live"
-                      android:text="Unlock Studio Controls"
-                      android:textColor="#FFFFFF"
-                      android:textSize="12sp"
-                      android:textStyle="bold" />
-              </LinearLayout>
+                      android:layout_weight="1"
+                      android:orientation="vertical"
+                      android:visibility="gone">
 
-              <Button
-                  android:id="@+id/btn_popup_close"
-                  android:layout_width="match_parent"
-                  android:layout_height="38dp"
-                  android:layout_marginTop="12dp"
-                  android:background="@drawable/pill_btn_dark"
-                  android:text="Close"
-                  android:textColor="#CCCCCC"
-                  android:textSize="12sp" />
+                      <EditText
+                          android:id="@+id/et_song_search"
+                          android:layout_width="match_parent"
+                          android:layout_height="40dp"
+                          android:background="@drawable/pill_btn_dark"
+                          android:hint="Search song name..."
+                          android:inputType="text"
+                          android:paddingLeft="12dp"
+                          android:paddingRight="12dp"
+                          android:singleLine="true"
+                          android:textColor="#FFFFFF"
+                          android:textColorHint="#77778E"
+                          android:textSize="12sp" />
+
+                      <ScrollView
+                          android:layout_width="match_parent"
+                          android:layout_height="0dp"
+                          android:layout_marginTop="8dp"
+                          android:layout_weight="1">
+
+                          <LinearLayout
+                              android:id="@+id/song_list_container"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="vertical" />
+                      </ScrollView>
+                  </LinearLayout>
+              </LinearLayout>
           </LinearLayout>
           """)
 
@@ -869,7 +902,9 @@ jobs:
           import android.provider.MediaStore;
           import java.io.File;
           import java.util.ArrayList;
+          import java.util.HashSet;
           import java.util.List;
+          import java.util.Set;
 
           public class OfflineSongScanner {
               public static class SongItem {
@@ -881,54 +916,79 @@ jobs:
                   }
               }
 
-              public static List<SongItem> pickTwoSongs(Context ctx) {
+              private static boolean isExcludedRecording(String title, String path) {
+                  String p = path == null ? "" : path.toLowerCase();
+                  String t = title == null ? "" : title.toLowerCase();
+                  String combined = p + " " + t;
+                  String[] blocked = {
+                      "/call/", "/calls/", "/call_rec/", "/callrecording/", "/call recordings/",
+                      "/recordings/", "/recording/", "/voicerecorder/", "/voice recorder/",
+                      "/soundrecorder/", "/sound_recorder/", "/miui/sound_recorder/",
+                      "/acr/", "/cubecall/", "call_recording", "call recording",
+                      "rec_", "voicemail", "ptt"
+                  };
+                  for (String b : blocked) {
+                      if (combined.contains(b)) return true;
+                  }
+                  return false;
+              }
+
+              public static List<SongItem> getAllSongs(Context ctx) {
                   List<SongItem> found = new ArrayList<>();
+                  Set<String> seen = new HashSet<>();
                   try {
                       Uri uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
                       String[] proj = { MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.DATA };
-                      String sel = MediaStore.Audio.Media.IS_MUSIC + " != 0";
-                      Cursor c = ctx.getContentResolver().query(uri, proj, sel, null, MediaStore.Audio.Media.DATE_ADDED + " DESC");
+                      Cursor c = ctx.getContentResolver().query(uri, proj, null, null, MediaStore.Audio.Media.TITLE + " ASC");
                       if (c != null) {
                           int idxTitle = c.getColumnIndex(MediaStore.Audio.Media.TITLE);
                           int idxData = c.getColumnIndex(MediaStore.Audio.Media.DATA);
-                          while (c.moveToNext() && found.size() < 2) {
+                          while (c.moveToNext()) {
                               String path = idxData >= 0 ? c.getString(idxData) : null;
-                              if (path != null && new File(path).exists()) {
-                                  String t = idxTitle >= 0 ? c.getString(idxTitle) : null;
-                                  if (t == null || t.trim().isEmpty()) t = new File(path).getName();
-                                  found.add(new SongItem(t, path));
-                              }
+                              if (path == null || !isAudio(path)) continue;
+                              File f = new File(path);
+                              if (!f.exists()) continue;
+                              String t = idxTitle >= 0 ? c.getString(idxTitle) : null;
+                              if (t == null || t.trim().isEmpty()) t = stripExt(f.getName());
+                              if (isExcludedRecording(t, path)) continue;
+                              if (seen.add(path)) found.add(new SongItem(t, path));
                           }
                           c.close();
                       }
                   } catch (Exception ignored) {}
 
-                  if (found.size() < 2) {
-                      String[] dirs = { "/sdcard/Music", "/sdcard/Download", "/storage/emulated/0/Music", "/storage/emulated/0/Download" };
-                      for (String d : dirs) {
-                          File dir = new File(d);
-                          if (dir.exists() && dir.isDirectory()) {
-                              File[] files = dir.listFiles();
-                              if (files != null) {
-                                  for (File f : files) {
-                                      if (found.size() >= 2) break;
-                                      if (f.isFile() && isAudio(f.getName())) {
-                                          boolean dup = false;
-                                          for (SongItem s : found) if (s.path.equals(f.getAbsolutePath())) dup = true;
-                                          if (!dup) found.add(new SongItem(stripExt(f.getName()), f.getAbsolutePath()));
-                                      }
-                                  }
-                              }
-                          }
-                          if (found.size() >= 2) break;
-                      }
+                  String[] dirs = {
+                      "/sdcard/Music", "/sdcard/Download",
+                      "/storage/emulated/0/Music", "/storage/emulated/0/Download"
+                  };
+                  for (String d : dirs) {
+                      scanDirRecursive(new File(d), found, seen, 0);
                   }
                   return found;
               }
 
+              private static void scanDirRecursive(File dir, List<SongItem> out, Set<String> seen, int depth) {
+                  if (dir == null || !dir.exists() || !dir.isDirectory() || depth > 3) return;
+                  File[] files = dir.listFiles();
+                  if (files == null) return;
+                  for (File f : files) {
+                      String abs = f.getAbsolutePath();
+                      if (f.isDirectory()) {
+                          if (!isExcludedRecording(f.getName(), abs + "/")) {
+                              scanDirRecursive(f, out, seen, depth + 1);
+                          }
+                      } else if (f.isFile() && isAudio(f.getName())) {
+                          String title = stripExt(f.getName());
+                          if (!isExcludedRecording(title, abs) && seen.add(abs)) {
+                              out.add(new SongItem(title, abs));
+                          }
+                      }
+                  }
+              }
+
               private static boolean isAudio(String name) {
                   String n = name.toLowerCase();
-                  return n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".aac") || n.endsWith(".wav") || n.endsWith(".ogg");
+                  return n.endsWith(".mp3") || n.endsWith(".m4a") || n.endsWith(".aac") || n.endsWith(".wav") || n.endsWith(".ogg") || n.endsWith(".flac");
               }
 
               private static String stripExt(String name) {
@@ -969,8 +1029,6 @@ jobs:
               public static final String ACT_MIC = "com.biharfm.livewidget.MIC";
               public static final String ACT_GOLIVE = "com.biharfm.livewidget.GOLIVE";
               public static final String ACT_SYNC = "com.biharfm.livewidget.SYNC";
-              public static final String ACT_OPEN_SONGS = "com.biharfm.livewidget.OPEN_SONGS";
-              public static final String ACT_OPEN_ADMIN = "com.biharfm.livewidget.OPEN_ADMIN";
               public static final String ACT_PLAY_FILE = "com.biharfm.livewidget.PLAY_FILE";
               public static final String ACT_ADMIN_UNLOCKED = "com.biharfm.livewidget.ADMIN_UNLOCKED";
 
@@ -1146,9 +1204,9 @@ jobs:
                               LiveWidgetProvider.updateAll(this);
                           } else {
                               if (!isPlaying) {
-                                  List<OfflineSongScanner.SongItem> two = OfflineSongScanner.pickTwoSongs(this);
-                                  if (!two.isEmpty()) {
-                                      playLocalFile(two.get(0).path, two.get(0).title);
+                                  List<OfflineSongScanner.SongItem> all = OfflineSongScanner.getAllSongs(this);
+                                  if (!all.isEmpty()) {
+                                      playLocalFile(all.get(0).path, all.get(0).title);
                                   } else {
                                       evalJs("window.__fmCmd && window.__fmCmd('TOGGLE');");
                                   }
@@ -1161,21 +1219,9 @@ jobs:
                           LiveWidgetProvider.updateAll(this);
                           evalJs("window.__fmCmd && window.__fmCmd('RECONNECT'); window.__fmAdminCmd && window.__fmAdminCmd('RECONNECT');");
                       } else if (ACT_MIC.equals(act)) {
-                          if (adminUnlocked) {
-                              evalJs("window.__fmAdminCmd && window.__fmAdminCmd('MIC_TOGGLE');");
-                          } else {
-                              openPopup("admin");
-                          }
+                          evalJs("window.__fmAdminCmd && window.__fmAdminCmd('MIC_TOGGLE');");
                       } else if (ACT_GOLIVE.equals(act)) {
-                          if (adminUnlocked) {
-                              evalJs("window.__fmAdminCmd && window.__fmAdminCmd('GO_LIVE_TOGGLE');");
-                          } else {
-                              openPopup("admin");
-                          }
-                      } else if (ACT_OPEN_SONGS.equals(act)) {
-                          openPopup("songs");
-                      } else if (ACT_OPEN_ADMIN.equals(act)) {
-                          openPopup("admin");
+                          evalJs("window.__fmAdminCmd && window.__fmAdminCmd('GO_LIVE_TOGGLE');");
                       } else if (ACT_PLAY_FILE.equals(act)) {
                           playLocalFile(intent.getStringExtra("path"), intent.getStringExtra("title"));
                       } else if (ACT_ADMIN_UNLOCKED.equals(act)) {
@@ -1188,13 +1234,6 @@ jobs:
                       }
                   }
                   return START_STICKY;
-              }
-
-              private void openPopup(String mode) {
-                  Intent p = new Intent(this, PopupOverlayActivity.class);
-                  p.putExtra("mode", mode);
-                  p.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                  try { startActivity(p); } catch (Exception ignored) {}
               }
 
               @Override
@@ -1249,6 +1288,7 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
+          import android.graphics.Color;
           import android.os.Build;
           import android.widget.RemoteViews;
 
@@ -1277,6 +1317,14 @@ jobs:
                   return PendingIntent.getService(ctx, code, i, flags);
               }
 
+              private static PendingIntent sheetPi(Context ctx, String mode, int code) {
+                  Intent i = new Intent(ctx, PopupOverlayActivity.class);
+                  i.putExtra("mode", mode);
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+                  return PendingIntent.getActivity(ctx, code, i, flags);
+              }
+
               static void render(Context ctx, AppWidgetManager mgr, int id) {
                   RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_bihar_fm);
                   rv.setTextViewText(R.id.tv_status, KeepAliveService.getStatusText());
@@ -1288,8 +1336,8 @@ jobs:
                   rv.setOnClickPendingIntent(R.id.btn_mic, svcPi(ctx, KeepAliveService.ACT_MIC, id * 20 + 2));
                   rv.setOnClickPendingIntent(R.id.btn_golive, svcPi(ctx, KeepAliveService.ACT_GOLIVE, id * 20 + 3));
                   rv.setOnClickPendingIntent(R.id.btn_sync, svcPi(ctx, KeepAliveService.ACT_SYNC, id * 20 + 4));
-                  rv.setOnClickPendingIntent(R.id.btn_songs, svcPi(ctx, KeepAliveService.ACT_OPEN_SONGS, id * 20 + 5));
-                  rv.setOnClickPendingIntent(R.id.btn_admin, svcPi(ctx, KeepAliveService.ACT_OPEN_ADMIN, id * 20 + 6));
+                  rv.setOnClickPendingIntent(R.id.btn_songs, sheetPi(ctx, "songs", id * 20 + 5));
+                  rv.setOnClickPendingIntent(R.id.btn_admin, sheetPi(ctx, "admin", id * 20 + 6));
                   mgr.updateAppWidget(id, rv);
               }
           }
@@ -1299,79 +1347,143 @@ jobs:
           package com.biharfm.livewidget;
 
           import android.app.Activity;
+          import android.graphics.Color;
           import android.os.Bundle;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.util.DisplayMetrics;
+          import android.view.Gravity;
           import android.view.View;
+          import android.view.Window;
+          import android.view.WindowManager;
           import android.widget.Button;
           import android.widget.EditText;
           import android.widget.LinearLayout;
           import android.widget.TextView;
           import android.widget.Toast;
+          import java.util.ArrayList;
           import java.util.List;
 
           public class PopupOverlayActivity extends Activity {
+              private List<OfflineSongScanner.SongItem> allSongs = new ArrayList<>();
+              private LinearLayout listContainer;
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  requestWindowFeature(Window.FEATURE_NO_TITLE);
                   setContentView(R.layout.popup_songs_admin);
+
+                  Window w = getWindow();
+                  if (w != null) {
+                      w.setGravity(Gravity.BOTTOM);
+                      DisplayMetrics dm = getResources().getDisplayMetrics();
+                      int halfHeight = dm.heightPixels / 2;
+                      w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, halfHeight);
+                  }
+
+                  View sheet = findViewById(R.id.sheet_container);
+                  if (sheet != null) {
+                      DisplayMetrics dm = getResources().getDisplayMetrics();
+                      sheet.getLayoutParams().height = dm.heightPixels / 2;
+                      sheet.requestLayout();
+                  }
+
+                  KeepAliveService.startAction(this, KeepAliveService.ACT_START);
 
                   TextView tvTitle = findViewById(R.id.tv_popup_title);
                   TextView tvSub = findViewById(R.id.tv_popup_sub);
-                  LinearLayout boxSongs = findViewById(R.id.box_songs);
-                  LinearLayout boxAdmin = findViewById(R.id.box_admin);
-                  Button btnS1 = findViewById(R.id.btn_song_1);
-                  Button btnS2 = findViewById(R.id.btn_song_2);
+                  LinearLayout boxAuth = findViewById(R.id.box_admin_auth);
+                  LinearLayout boxSongs = findViewById(R.id.box_songs_panel);
                   EditText etPass = findViewById(R.id.et_admin_pass);
                   Button btnSubmit = findViewById(R.id.btn_admin_submit);
+                  EditText etSearch = findViewById(R.id.et_song_search);
+                  listContainer = findViewById(R.id.song_list_container);
                   Button btnClose = findViewById(R.id.btn_popup_close);
 
-                  String mode = getIntent() != null ? getIntent().getStringExtra("mode") : "songs";
-                  if ("admin".equals(mode)) {
-                      tvTitle.setText("Studio Access");
-                      tvSub.setText("Enter password to unlock Mic & Go Live");
-                      boxSongs.setVisibility(View.GONE);
-                      boxAdmin.setVisibility(View.VISIBLE);
-                  } else {
-                      tvTitle.setText("Auto Offline Songs");
-                      tvSub.setText("2 songs picked automatically from device storage");
+                  btnClose.setOnClickListener(v -> finish());
+
+                  String mode = getIntent() != null ? getIntent().getStringExtra("mode") : "admin";
+                  if ("songs".equals(mode) || KeepAliveService.isAdminUnlocked()) {
+                      tvTitle.setText("All Offline Songs");
+                      tvSub.setText("Call recordings excluded • Tap any song to play");
+                      boxAuth.setVisibility(View.GONE);
                       boxSongs.setVisibility(View.VISIBLE);
-                      boxAdmin.setVisibility(View.GONE);
-
-                      List<OfflineSongScanner.SongItem> songs = OfflineSongScanner.pickTwoSongs(this);
-                      if (songs.size() >= 1) {
-                          btnS1.setText("1. " + songs.get(0).title);
-                          btnS1.setOnClickListener(v -> {
-                              KeepAliveService.playOfflineSong(this, songs.get(0).path, songs.get(0).title);
-                              finish();
-                          });
-                      } else {
-                          btnS1.setText("1. No offline audio found");
-                          btnS1.setEnabled(false);
-                      }
-
-                      if (songs.size() >= 2) {
-                          btnS2.setText("2. " + songs.get(1).title);
-                          btnS2.setOnClickListener(v -> {
-                              KeepAliveService.playOfflineSong(this, songs.get(1).path, songs.get(1).title);
-                              finish();
-                          });
-                      } else {
-                          btnS2.setText("2. Add audio file to Music/Download");
-                          btnS2.setEnabled(false);
-                      }
+                      loadAndRenderSongs("");
+                  } else {
+                      tvTitle.setText("Admin Studio");
+                      tvSub.setText("Enter password to unlock Studio & All Songs");
+                      boxAuth.setVisibility(View.VISIBLE);
+                      boxSongs.setVisibility(View.GONE);
                   }
 
                   btnSubmit.setOnClickListener(v -> {
                       String p = etPass.getText() == null ? "" : etPass.getText().toString().trim();
                       if ("vk007".equals(p)) {
                           KeepAliveService.startAction(this, KeepAliveService.ACT_ADMIN_UNLOCKED);
-                          Toast.makeText(this, "Studio Unlocked", Toast.LENGTH_SHORT).show();
-                          finish();
+                          tvTitle.setText("All Offline Songs");
+                          tvSub.setText("Admin unlocked • Call recordings excluded");
+                          boxAuth.setVisibility(View.GONE);
+                          boxSongs.setVisibility(View.VISIBLE);
+                          loadAndRenderSongs("");
+                          Toast.makeText(this, "Unlocked", Toast.LENGTH_SHORT).show();
                       } else {
-                          Toast.makeText(this, "Invalid Password", Toast.LENGTH_SHORT).show();
+                          Toast.makeText(this, "Wrong Password", Toast.LENGTH_SHORT).show();
                       }
                   });
 
-                  btnClose.setOnClickListener(v -> finish());
+                  etSearch.addTextChangedListener(new TextWatcher() {
+                      @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                      @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                          loadAndRenderSongs(s == null ? "" : s.toString());
+                      }
+                      @Override public void afterTextChanged(Editable s) {}
+                  });
+              }
+
+              private void loadAndRenderSongs(String query) {
+                  if (allSongs.isEmpty()) {
+                      allSongs = OfflineSongScanner.getAllSongs(this);
+                  }
+                  listContainer.removeAllViews();
+                  String q = query.trim().toLowerCase();
+                  int count = 0;
+
+                  for (OfflineSongScanner.SongItem item : allSongs) {
+                      if (!q.isEmpty() && !item.title.toLowerCase().contains(q)) continue;
+                      Button row = new Button(this);
+                      row.setText(item.title);
+                      row.setAllCaps(false);
+                      row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                      row.setSingleLine(true);
+                      row.setTextColor(Color.WHITE);
+                      row.setTextSize(12f);
+                      row.setBackgroundResource(R.drawable.pill_btn_dark);
+                      row.setPadding(28, 16, 28, 16);
+
+                      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                              LinearLayout.LayoutParams.MATCH_PARENT,
+                              LinearLayout.LayoutParams.WRAP_CONTENT
+                      );
+                      lp.setMargins(0, 0, 0, 12);
+                      row.setLayoutParams(lp);
+
+                      row.setOnClickListener(v -> {
+                          KeepAliveService.playOfflineSong(this, item.path, item.title);
+                          finish();
+                      });
+                      listContainer.addView(row);
+                      count++;
+                  }
+
+                  if (count == 0) {
+                      TextView empty = new TextView(this);
+                      empty.setText(q.isEmpty() ? "No offline songs found" : "No matching song");
+                      empty.setTextColor(Color.parseColor("#AAAACC"));
+                      empty.setTextSize(12f);
+                      empty.setPadding(8, 12, 8, 12);
+                      listContainer.addView(empty);
+                  }
               }
           }
           """)
@@ -1397,7 +1509,7 @@ jobs:
                       android:name=".PopupOverlayActivity"
                       android:excludeFromRecents="true"
                       android:exported="false"
-                      android:theme="@style/OverlayPopupTheme" />
+                      android:theme="@style/BottomHalfSheetTheme" />
 
                   <service
                       android:name=".KeepAliveService"
@@ -1428,5 +1540,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BiharFM-Stylish-Widget-APK
+          name: BiharFM-BottomSheet-Search-APK
           path: android/app/build/outputs/apk/debug/*.apk
