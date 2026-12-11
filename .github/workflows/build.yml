@@ -114,8 +114,8 @@ jobs:
                   <item name="android:statusBarColor">#0A0A0F</item>
                   <item name="android:navigationBarColor">#0A0A0F</item>
               </style>
-              <style name="BottomFortyTheme" parent="android:Theme.Translucent.NoTitleBar">
-                  <item name="android:windowBackground">#66000000</item>
+              <style name="BottomFortyTheme" parent="android:Theme.Material.NoActionBar">
+                  <item name="android:windowBackground">#990A0A0F</item>
                   <item name="android:windowIsTranslucent">true</item>
                   <item name="android:statusBarColor">#00000000</item>
                   <item name="android:navigationBarColor">#0A0A0F</item>
@@ -705,7 +705,9 @@ jobs:
 
           let ws = null, pcs = new Map(), autoSongs = [], currentIndex = -1;
           let localStream = null, currentTrack = null, micStream = null, micEnabled = false, peerCount = 0;
-          let audioCtx = null, streamDest = null, qualityBitrate = 48000;
+          let audioCtx = null, streamDest = null, qualityBitrate = 48000, streamPort = 0;
+
+          window.setStreamPort = function(p) { streamPort = parseInt(p, 10) || 0; };
 
           function setConnected(ok) {
             statusDot.style.background = ok ? "var(--green)" : "var(--red)";
@@ -766,11 +768,17 @@ jobs:
             if (!autoSongs[i]) return;
             currentIndex = i;
             const item = autoSongs[i];
-            player.src = "file://" + item.path;
+            const isLiveMode = goLiveBtn.classList.contains("active");
+
+            if (isLiveMode && streamPort > 0) {
+              player.src = `http://127.0.0.1:${streamPort}/stream?idx=${i}&t=${Date.now()}`;
+            } else {
+              player.src = "file://" + item.path;
+            }
             player.playbackRate = parseFloat(speedSel.value || "1");
             await player.play().catch(()=>{});
             playPauseBtn.textContent = "Pause";
-            nowTrackEl.textContent = `Playing: ${item.title}`;
+            nowTrackEl.textContent = (isLiveMode ? "LIVE Streaming: " : "Playing: ") + item.title;
             Array.from(playlistEl.children).forEach((el, idx) => el.classList.toggle("active", idx === i));
 
             if (player.captureStream) {
@@ -778,9 +786,17 @@ jobs:
               currentTrack = localStream.getAudioTracks()[0];
               await updateAllPeersTrack();
             }
-            if (ws && ws.readyState === WebSocket.OPEN) {
+            if (isLiveMode && ws && ws.readyState === WebSocket.OPEN) {
               ws.send(JSON.stringify({ type: "metadata", payload: { title: item.title, artist: "Bihar FM" } }));
+              for (const id of Array.from(pcs.keys())) {
+                await makePeer(id).catch(()=>{});
+              }
             }
+            try {
+              if (window.BiharFMBridge && window.BiharFMBridge.onSongSelected) {
+                window.BiharFMBridge.onSongSelected(item.title || "", item.path || "", i, isLiveMode);
+              }
+            } catch (e) {}
           }
 
           player.onended = () => {
@@ -861,7 +877,10 @@ jobs:
           goLiveBtn.onclick = async () => {
             const active = goLiveBtn.classList.toggle("active");
             if (active) {
-              if (autoSongs.length && currentIndex === -1) await playSong(0);
+              if (autoSongs.length) {
+                const targetIdx = currentIndex >= 0 ? currentIndex : 0;
+                await playSong(targetIdx);
+              }
               for (const id of Array.from(pcs.keys())) await makePeer(id).catch(()=>{});
             } else {
               for (const pc of pcs.values()) { try { pc.close(); } catch {} }
@@ -1037,6 +1056,7 @@ jobs:
           import android.content.pm.ServiceInfo;
           import android.media.AudioAttributes;
           import android.media.MediaPlayer;
+          import android.net.Uri;
           import android.net.wifi.WifiManager;
           import android.os.Build;
           import android.os.Handler;
@@ -1049,6 +1069,14 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import java.io.BufferedOutputStream;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.InetAddress;
+          import java.net.ServerSocket;
+          import java.net.Socket;
           import java.util.ArrayList;
           import java.util.List;
           import java.util.concurrent.ExecutorService;
@@ -1066,14 +1094,18 @@ jobs:
               private static volatile boolean isPlaying = false;
               private static volatile boolean isLiveRed = false;
               private static volatile int currentSongIdx = -1;
+              private static volatile String activeStreamPath = null;
+              private static volatile int localServerPort = 0;
               private static List<OfflineSongScanner.SongItem> cachedSongs = new ArrayList<>();
 
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
-              private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
+              private final ExecutorService ioPool = Executors.newCachedThreadPool();
               private PowerManager.WakeLock wakeLock;
               private WifiManager.WifiLock wifiLock;
               private WebView engineWebView;
               private MediaPlayer offlinePlayer;
+              private ServerSocket loopbackServer;
+              private volatile boolean serverRunning = false;
 
               private final Runnable autoSyncLoop = new Runnable() {
                   @Override
@@ -1114,6 +1146,22 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
+              public static void setLiveBroadcastSong(Context ctx, String path, String title, int index, boolean live) {
+                  activeStreamPath = path;
+                  currentSongIdx = index;
+                  if (live) {
+                      isLiveRed = true;
+                      isPlaying = true;
+                      signalInfo = "Signal: LIVE";
+                      trackText = (title != null && !title.trim().isEmpty()) ? (title.trim() + " • LIVE") : "Bihar FM • LIVE";
+                      if (ctx != null) {
+                          startAction(ctx, ACT_START);
+                          LiveWidgetProvider.updateAll(ctx);
+                      }
+                  }
+              }
+
+              public static int getLocalServerPort() { return localServerPort; }
               public static String getSignalInfo() { return signalInfo; }
               public static String getTrackText() { return trackText; }
               public static boolean isPlaying() { return isPlaying; }
@@ -1125,10 +1173,74 @@ jobs:
                   super.onCreate();
                   acquireHeavyLocks();
                   goForeground();
+                  startLoopbackAudioServer();
                   initEngineWebView();
                   refreshSongsAsync();
                   mainHandler.removeCallbacks(autoSyncLoop);
                   mainHandler.postDelayed(autoSyncLoop, 25000L);
+              }
+
+              private void startLoopbackAudioServer() {
+                  if (serverRunning && loopbackServer != null) return;
+                  serverRunning = true;
+                  ioPool.execute(() -> {
+                      try {
+                          loopbackServer = new ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"));
+                          localServerPort = loopbackServer.getLocalPort();
+                          while (serverRunning && !loopbackServer.isClosed()) {
+                              final Socket client = loopbackServer.accept();
+                              ioPool.execute(() -> handleAudioClient(client));
+                          }
+                      } catch (Exception ignored) {}
+                  });
+              }
+
+              private void handleAudioClient(Socket client) {
+                  try (Socket sock = client;
+                       InputStream in = sock.getInputStream();
+                       OutputStream out = new BufferedOutputStream(sock.getOutputStream())) {
+                      byte[] buf = new byte[1024];
+                      int n = in.read(buf);
+                      if (n <= 0) return;
+
+                      String pathToServe = activeStreamPath;
+                      if ((pathToServe == null || pathToServe.isEmpty()) && cachedSongs != null && !cachedSongs.isEmpty()) {
+                          int idx = currentSongIdx >= 0 && currentSongIdx < cachedSongs.size() ? currentSongIdx : 0;
+                          pathToServe = cachedSongs.get(idx).path;
+                      }
+                      if (pathToServe == null || pathToServe.isEmpty()) return;
+
+                      File file = new File(pathToServe);
+                      if (!file.exists() || !file.canRead()) return;
+
+                      String mime = guessMime(pathToServe);
+                      long len = file.length();
+                      String headers = "HTTP/1.1 200 OK\\r\\n"
+                              + "Content-Type: " + mime + "\\r\\n"
+                              + "Content-Length: " + len + "\\r\\n"
+                              + "Accept-Ranges: none\\r\\n"
+                              + "Access-Control-Allow-Origin: *\\r\\n"
+                              + "Connection: close\\r\\n\\r\\n";
+                      out.write(headers.getBytes("UTF-8"));
+
+                      try (FileInputStream fis = new FileInputStream(file)) {
+                          byte[] chunk = new byte[16384];
+                          int read;
+                          while ((read = fis.read(chunk)) != -1) {
+                              out.write(chunk, 0, read);
+                          }
+                      }
+                      out.flush();
+                  } catch (Exception ignored) {}
+              }
+
+              private String guessMime(String path) {
+                  String p = path.toLowerCase();
+                  if (p.endsWith(".m4a") || p.endsWith(".aac")) return "audio/mp4";
+                  if (p.endsWith(".wav")) return "audio/wav";
+                  if (p.endsWith(".ogg") || p.endsWith(".opus")) return "audio/ogg";
+                  if (p.endsWith(".flac")) return "audio/flac";
+                  return "audio/mpeg";
               }
 
               private void acquireHeavyLocks() {
@@ -1178,9 +1290,7 @@ jobs:
                               .setOngoing(true)
                               .build();
 
-                      if (Build.VERSION.SDK_INT >= 34) {
-                          startForeground(202, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-                      } else if (Build.VERSION.SDK_INT >= 29) {
+                      if (Build.VERSION.SDK_INT >= 29) {
                           startForeground(202, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                       } else {
                           startForeground(202, n);
@@ -1237,6 +1347,7 @@ jobs:
 
               private void playLocalFile(final String path, final String title, final int index) {
                   if (path == null || path.isEmpty()) return;
+                  activeStreamPath = path;
                   stopOfflineIfPlaying();
                   try {
                       offlinePlayer = new MediaPlayer();
@@ -1244,7 +1355,7 @@ jobs:
                               .setUsage(AudioAttributes.USAGE_MEDIA)
                               .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                               .build());
-                      offlinePlayer.setDataSource(path);
+                      offlinePlayer.setDataSource(this, Uri.fromFile(new File(path)));
                       offlinePlayer.prepare();
                       offlinePlayer.setOnCompletionListener(mp -> {
                           List<OfflineSongScanner.SongItem> list = cachedSongs;
@@ -1298,6 +1409,7 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   acquireHeavyLocks();
                   goForeground();
+                  startLoopbackAudioServer();
                   if (engineWebView == null) initEngineWebView();
 
                   if (intent != null && intent.getAction() != null) {
@@ -1342,6 +1454,8 @@ jobs:
 
               @Override
               public void onDestroy() {
+                  serverRunning = false;
+                  try { if (loopbackServer != null) loopbackServer.close(); } catch (Exception ignored) {}
                   mainHandler.removeCallbacks(autoSyncLoop);
                   stopOfflineIfPlaying();
                   ioPool.shutdownNow();
@@ -1506,17 +1620,13 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  try {
-                      requestWindowFeature(Window.FEATURE_NO_TITLE);
-                  } catch (Exception ignored) {}
+                  try { requestWindowFeature(Window.FEATURE_NO_TITLE); } catch (Exception ignored) {}
                   setContentView(R.layout.activity_admin_panel);
-                  try {
-                      setFinishOnTouchOutside(false);
-                  } catch (Exception ignored) {}
+                  try { setFinishOnTouchOutside(false); } catch (Exception ignored) {}
 
                   KeepAliveService.startAction(this, KeepAliveService.ACT_START);
-                  uiHandler.postDelayed(this::applyFortyPercentHeightSafe, 60L);
-                  uiHandler.postDelayed(this::requestAudioPermissionIfNeeded, 150L);
+                  uiHandler.postDelayed(this::applyFortyPercentHeightSafe, 80L);
+                  uiHandler.postDelayed(this::requestAudioPermissionIfNeeded, 200L);
 
                   TextView tvDot = findViewById(R.id.tv_panel_dot);
                   if (tvDot != null) {
@@ -1559,7 +1669,7 @@ jobs:
                       tvTitle.setText("Bihar FM Studio");
                       studioWebView.setVisibility(View.VISIBLE);
                       boxSongs.setVisibility(View.GONE);
-                      pushSongsToStudioJs();
+                      pushSongsAndPortToStudioJs();
                   });
 
                   btnTabSongs.setOnClickListener(v -> {
@@ -1615,7 +1725,7 @@ jobs:
                       studioWebView.setWebViewClient(new WebViewClient() {
                           @Override
                           public void onPageFinished(WebView view, String url) {
-                              pushSongsToStudioJs();
+                              pushSongsAndPortToStudioJs();
                           }
                       });
                       studioWebView.setWebChromeClient(new WebChromeClient() {
@@ -1630,11 +1740,16 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
-              private void pushSongsToStudioJs() {
+              private void pushSongsAndPortToStudioJs() {
                   if (studioWebView == null) return;
                   try {
+                      int port = KeepAliveService.getLocalServerPort();
                       String quoted = JSONObject.quote(songsJsonCache);
-                      studioWebView.evaluateJavascript("window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");", null);
+                      studioWebView.evaluateJavascript(
+                              "window.setStreamPort && window.setStreamPort(" + port + ");"
+                              + "window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");",
+                              null
+                      );
                   } catch (Exception ignored) {}
               }
 
@@ -1642,7 +1757,7 @@ jobs:
                   try {
                       if (isFinishing() || isDestroyed()) return;
                       DisplayMetrics dm = getResources().getDisplayMetrics();
-                      int fortyPx = Math.max(260, (int) (dm.heightPixels * 0.40f));
+                      int fortyPx = Math.max(280, (int) (dm.heightPixels * 0.40f));
                       Window w = getWindow();
                       if (w != null) {
                           w.setGravity(Gravity.BOTTOM);
@@ -1669,7 +1784,7 @@ jobs:
               @Override
               public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
                   super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-                  if (requestCode == REQ_AUDIO_PERM && unlocked) {
+                  if (requestCode == REQ_AUDIO_PERM) {
                       allSongs.clear();
                       loadSongsInBackground("");
                   }
@@ -1678,7 +1793,7 @@ jobs:
               private void loadSongsInBackground(final String query) {
                   if (!allSongs.isEmpty()) {
                       filterList(query);
-                      pushSongsToStudioJs();
+                      pushSongsAndPortToStudioJs();
                       return;
                   }
                   scanPool.execute(() -> {
@@ -1699,7 +1814,7 @@ jobs:
                               allSongs.clear();
                               allSongs.addAll(found);
                               filterList(query);
-                              pushSongsToStudioJs();
+                              pushSongsAndPortToStudioJs();
                           });
                       } catch (Exception ignored) {}
                   });
@@ -1739,6 +1854,11 @@ jobs:
                           TextView tvDot = findViewById(R.id.tv_panel_dot);
                           if (tvDot != null) tvDot.setVisibility((live || KeepAliveService.isLiveRed()) ? View.VISIBLE : View.GONE);
                       });
+                  }
+
+                  @JavascriptInterface
+                  public void onSongSelected(String title, String path, int index, boolean live) {
+                      KeepAliveService.setLiveBroadcastSong(AdminPanelActivity.this, path, title, index, live);
                   }
               }
           }
