@@ -359,7 +359,7 @@ jobs:
                           android:minWidth="0dp"
                           android:paddingLeft="10dp"
                           android:paddingRight="10dp"
-                          android:text="Auto Songs"
+                          android:text="Offline"
                           android:textColor="#FFFFFF"
                           android:textSize="10sp"
                           android:textStyle="bold"
@@ -432,7 +432,7 @@ jobs:
                           android:layout_width="match_parent"
                           android:layout_height="36dp"
                           android:background="@drawable/pill_btn_dark"
-                          android:hint="Search auto song..."
+                          android:hint="Search offline song..."
                           android:inputType="text"
                           android:paddingLeft="12dp"
                           android:paddingRight="12dp"
@@ -630,23 +630,23 @@ jobs:
           <style>
           :root { --bg:#0a0a0f; --accent:#ff2b2b; --text:#f1f1f1; --green:#00ff80; --red:#ff4040; --card:#141420; --line:#252538; }
           *{box-sizing:border-box;margin:0;padding:0;user-select:none;}
-          html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;}
-          header{height:44px;background:#12121b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
-          header .logo{font-weight:800;font-size:0.95rem;}
+          html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden;}
+          header{height:40px;background:#12121b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 10px;}
+          header .logo{font-weight:800;font-size:0.92rem;}
           header .logo span{color:var(--accent);}
           .right{display:flex;align-items:center;gap:8px;font-size:0.75rem;}
           #statusDot{width:10px;height:10px;border-radius:50%;background:var(--red);}
-          .ctrlBar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#11111a;border-bottom:1px solid var(--line);align-items:center;}
+          .studioDeck{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;gap:8px;}
+          #nowTrack{padding:6px 10px;font-size:11px;color:#00ff80;background:#0e0e16;border:1px solid var(--line);border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+          .ctrlBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
           .btn{background:var(--card);border:1px solid var(--line);color:#fff;padding:6px 10px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;}
+          .btn.on{border-color:#00ff80;color:#00ff80;}
+          .btn.muted{border-color:#ff6b6b;color:#ff8080;background:#261419;}
           .live-btn{background:#2d2d3e;border:1px solid #44445e;color:#fff;padding:6px 12px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;}
           .live-btn.active{background:var(--accent);border-color:var(--accent);}
-          .miniSel{background:var(--card);border:1px solid var(--line);color:#fff;padding:5px 7px;border-radius:8px;font-size:11px;}
+          .miniSel{background:var(--card);border:1px solid var(--line);color:#fff;padding:4px 6px;border-radius:8px;font-size:11px;}
           .sliderWrap{display:flex;align-items:center;gap:4px;font-size:10px;color:#ccc;}
-          .sliderWrap input{width:64px;accent-color:var(--accent);}
-          #nowTrack{padding:6px 10px;font-size:11px;color:#00ff80;background:#0e0e16;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-          main{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;}
-          .song{background:var(--card);border:1px solid var(--line);padding:8px 10px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;font-size:12px;}
-          .song.active{border-left:3px solid var(--accent);background:#1f1622;}
+          .sliderWrap input{width:62px;accent-color:var(--accent);}
           </style>
           </head>
           <body>
@@ -657,39 +657,40 @@ jobs:
               <div id="statusDot"></div>
             </div>
           </header>
-          <div class="ctrlBar">
-            <div id="goLive" class="live-btn">Go Live</div>
-            <div id="micBtn" class="btn">Mic</div>
-            <div id="prevBtn" class="btn">Prev</div>
-            <div id="playPause" class="btn">Play</div>
-            <div id="nextBtn" class="btn">Next</div>
-            <div class="sliderWrap"><span>Seek</span><input id="seek" type="range" min="0" max="100" value="0" /></div>
-            <div class="sliderWrap"><span>Vol</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.9" /></div>
-            <div class="sliderWrap"><span>Speed</span>
-              <select id="speedSel" class="miniSel">
-                <option value="0.8">0.8x</option>
-                <option value="1" selected>1.0x</option>
-                <option value="1.25">1.25x</option>
-                <option value="1.5">1.5x</option>
-              </select>
+          <div class="studioDeck">
+            <div id="nowTrack">Studio Ready • Select song from Offline tab</div>
+            <div class="ctrlBar">
+              <div id="goLive" class="live-btn">Go Live</div>
+              <div id="muteBtn" class="btn">Mute</div>
+              <div id="micBtn" class="btn">Mic</div>
+              <div id="prevBtn" class="btn">Prev</div>
+              <div id="playPause" class="btn">Play</div>
+              <div id="nextBtn" class="btn">Next</div>
+              <div class="sliderWrap"><span>Seek</span><input id="seek" type="range" min="0" max="100" value="0" /></div>
+              <div class="sliderWrap"><span>Vol</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.9" /></div>
+              <div class="sliderWrap"><span>Speed</span>
+                <select id="speedSel" class="miniSel">
+                  <option value="0.8">0.8x</option>
+                  <option value="1" selected>1.0x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+              </div>
+              <div class="sliderWrap"><span>Quality</span>
+                <select id="qualitySel" class="miniSel">
+                  <option value="48000" selected>High</option>
+                  <option value="24000">Med</option>
+                  <option value="16000">Low</option>
+                </select>
+              </div>
+              <div id="reconnectBtn" class="btn">Auto Sync</div>
             </div>
-            <div class="sliderWrap"><span>Quality</span>
-              <select id="qualitySel" class="miniSel">
-                <option value="48000" selected>High</option>
-                <option value="24000">Med</option>
-                <option value="16000">Low</option>
-              </select>
-            </div>
-            <div id="reconnectBtn" class="btn">Auto Sync</div>
           </div>
-          <div id="nowTrack">Auto Songs Loading...</div>
-          <main id="playlist"></main>
           <audio id="player" crossorigin="anonymous"></audio>
           <script>
           const WS_URL = "wss://fmconnector.onrender.com";
           const statusDot = document.getElementById("statusDot");
           const listenersEl = document.getElementById("listeners");
-          const playlistEl = document.getElementById("playlist");
           const nowTrackEl = document.getElementById("nowTrack");
           const prevBtn = document.getElementById("prevBtn");
           const playPauseBtn = document.getElementById("playPause");
@@ -699,21 +700,24 @@ jobs:
           const speedSel = document.getElementById("speedSel");
           const qualitySel = document.getElementById("qualitySel");
           const goLiveBtn = document.getElementById("goLive");
+          const muteBtn = document.getElementById("muteBtn");
           const micBtn = document.getElementById("micBtn");
           const reconnectBtn = document.getElementById("reconnectBtn");
           const player = document.getElementById("player");
 
-          let ws = null, pcs = new Map(), autoSongs = [], currentIndex = -1;
-          let localStream = null, currentTrack = null, micStream = null, micEnabled = false, peerCount = 0;
+          let ws = null, pcs = new Map(), songs = [], currentIndex = -1;
+          let localStream = null, currentTrack = null, micStream = null, micEnabled = false, isMuted = false, peerCount = 0;
           let audioCtx = null, streamDest = null, qualityBitrate = 48000, streamPort = 0;
 
           window.setStreamPort = function(p) { streamPort = parseInt(p, 10) || 0; };
+
+          function isLiveOn() { return goLiveBtn.classList.contains("active"); }
 
           function setConnected(ok) {
             statusDot.style.background = ok ? "var(--green)" : "var(--red)";
             try {
               if (window.BiharFMBridge && window.BiharFMBridge.onAdminState) {
-                window.BiharFMBridge.onAdminState(goLiveBtn.classList.contains("active"), micEnabled, ok);
+                window.BiharFMBridge.onAdminState(isLiveOn(), micEnabled, ok);
               }
             } catch (e) {}
           }
@@ -724,7 +728,9 @@ jobs:
             ws.onopen = () => {
               setConnected(true);
               ws.send(JSON.stringify({ type: "register", role: "broadcaster" }));
-              for (const id of Array.from(pcs.keys())) makePeer(id).catch(()=>{});
+              if (isLiveOn()) {
+                for (const id of Array.from(pcs.keys())) makePeer(id).catch(()=>{});
+              }
             };
             ws.onclose = () => { setConnected(false); setTimeout(connectWS, 2000); };
             ws.onerror = () => setConnected(false);
@@ -732,7 +738,7 @@ jobs:
               let msg; try { msg = JSON.parse(evt.data); } catch { return; }
               if (msg.type === "listener-joined") {
                 peerCount++; listenersEl.textContent = `Listeners: ${peerCount}`;
-                if (msg.id) await makePeer(msg.id);
+                if (msg.id && isLiveOn()) await makePeer(msg.id);
               } else if (msg.type === "peer-left") {
                 peerCount = Math.max(0, peerCount - 1); listenersEl.textContent = `Listeners: ${peerCount}`;
                 if (msg.id && pcs.has(msg.id)) { try { pcs.get(msg.id).close(); } catch {} pcs.delete(msg.id); }
@@ -751,56 +757,59 @@ jobs:
             try {
               const list = typeof jsonStr === "string" ? JSON.parse(jsonStr || "[]") : (jsonStr || []);
               if (!Array.isArray(list)) return;
-              autoSongs = list;
-              playlistEl.innerHTML = "";
-              autoSongs.forEach((item, idx) => {
-                const row = document.createElement("div");
-                row.className = "song" + (idx === currentIndex ? " active" : "");
-                row.textContent = `${idx + 1}. ${item.title}`;
-                row.onclick = () => playSong(idx);
-                playlistEl.appendChild(row);
-              });
-              nowTrackEl.textContent = `Auto Songs Ready: ${autoSongs.length} tracks`;
+              songs = list;
+              if (currentIndex < 0 && songs.length > 0) {
+                nowTrackEl.textContent = `Studio Ready • ${songs.length} offline songs`;
+              }
             } catch (e) {}
           };
 
-          async function playSong(i) {
-            if (!autoSongs[i]) return;
+          async function loadAndPlayTrack(i, pushLiveNow) {
+            if (!songs[i]) return;
             currentIndex = i;
-            const item = autoSongs[i];
-            const isLiveMode = goLiveBtn.classList.contains("active");
+            const item = songs[i];
+            const liveActive = isLiveOn();
 
-            if (isLiveMode && streamPort > 0) {
+            if (liveActive && streamPort > 0) {
               player.src = `http://127.0.0.1:${streamPort}/stream?idx=${i}&t=${Date.now()}`;
             } else {
               player.src = "file://" + item.path;
             }
+            player.muted = isMuted;
             player.playbackRate = parseFloat(speedSel.value || "1");
             await player.play().catch(()=>{});
             playPauseBtn.textContent = "Pause";
-            nowTrackEl.textContent = (isLiveMode ? "LIVE Streaming: " : "Playing: ") + item.title;
-            Array.from(playlistEl.children).forEach((el, idx) => el.classList.toggle("active", idx === i));
+            nowTrackEl.textContent = (liveActive ? "LIVE: " : "Studio Only: ") + item.title;
 
             if (player.captureStream) {
               localStream = player.captureStream();
-              currentTrack = localStream.getAudioTracks()[0];
-              await updateAllPeersTrack();
+              localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+              currentTrack = localStream.getAudioTracks()[0] || null;
+              if (liveActive) await updateAllPeersTrack();
             }
-            if (isLiveMode && ws && ws.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ type: "metadata", payload: { title: item.title, artist: "Bihar FM" } }));
+
+            if (liveActive && pushLiveNow) {
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: "metadata", payload: { title: item.title, artist: "Bihar FM" } }));
+              }
               for (const id of Array.from(pcs.keys())) {
                 await makePeer(id).catch(()=>{});
               }
             }
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onSongSelected) {
-                window.BiharFMBridge.onSongSelected(item.title || "", item.path || "", i, isLiveMode);
-              }
-            } catch (e) {}
           }
 
+          window.studioSelectOfflineSong = function(index, title, path) {
+            if (!songs.length && title && path) {
+              songs = [{ title, path }];
+              index = 0;
+            }
+            if (index >= 0 && index < songs.length) {
+              loadAndPlayTrack(index, isLiveOn());
+            }
+          };
+
           player.onended = () => {
-            if (autoSongs.length > 0) playSong((currentIndex + 1) % autoSongs.length);
+            if (songs.length > 0) loadAndPlayTrack((currentIndex + 1) % songs.length, isLiveOn());
           };
 
           player.ontimeupdate = () => {
@@ -831,16 +840,29 @@ jobs:
             }
           };
 
+          muteBtn.onclick = () => {
+            isMuted = !isMuted;
+            player.muted = isMuted;
+            muteBtn.textContent = isMuted ? "Unmute" : "Mute";
+            muteBtn.classList.toggle("muted", isMuted);
+            if (localStream) {
+              localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+            }
+          };
+
           prevBtn.onclick = () => {
-            if (!autoSongs.length) return;
-            playSong((currentIndex - 1 + autoSongs.length) % autoSongs.length);
+            if (!songs.length) return;
+            loadAndPlayTrack((currentIndex - 1 + songs.length) % songs.length, isLiveOn());
           };
           nextBtn.onclick = () => {
-            if (!autoSongs.length) return;
-            playSong((currentIndex + 1) % autoSongs.length);
+            if (!songs.length) return;
+            loadAndPlayTrack((currentIndex + 1) % songs.length, isLiveOn());
           };
           playPauseBtn.onclick = async () => {
-            if (!player.src && autoSongs.length) { await playSong(0); return; }
+            if (!player.src && songs.length) {
+              await loadAndPlayTrack(currentIndex >= 0 ? currentIndex : 0, isLiveOn());
+              return;
+            }
             if (!player.src) return;
             if (player.paused) { await player.play().catch(()=>{}); playPauseBtn.textContent = "Pause"; }
             else { player.pause(); playPauseBtn.textContent = "Play"; }
@@ -859,15 +881,16 @@ jobs:
                 const gMic = audioCtx.createGain(); gMic.gain.value = 0.96;
                 audioCtx.createMediaStreamSource(micStream).connect(gMic).connect(streamDest);
                 localStream = streamDest.stream;
-                currentTrack = localStream.getAudioTracks()[0];
-                await updateAllPeersTrack();
+                localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
+                currentTrack = localStream.getAudioTracks()[0] || null;
+                if (isLiveOn()) await updateAllPeersTrack();
                 micEnabled = true;
-                micBtn.style.borderColor = "#00ff80";
+                micBtn.classList.add("on");
               } catch (e) {}
             } else {
               if (micStream) micStream.getTracks().forEach(t => t.stop());
               micEnabled = false; micStream = null;
-              micBtn.style.borderColor = "";
+              micBtn.classList.remove("on");
             }
             setConnected(ws && ws.readyState === WebSocket.OPEN);
           };
@@ -877,20 +900,30 @@ jobs:
           goLiveBtn.onclick = async () => {
             const active = goLiveBtn.classList.toggle("active");
             if (active) {
-              if (autoSongs.length) {
-                const targetIdx = currentIndex >= 0 ? currentIndex : 0;
-                await playSong(targetIdx);
+              const targetIdx = currentIndex >= 0 ? currentIndex : (songs.length > 0 ? 0 : -1);
+              if (targetIdx >= 0) {
+                await loadAndPlayTrack(targetIdx, true);
               }
-              for (const id of Array.from(pcs.keys())) await makePeer(id).catch(()=>{});
+              for (const id of Array.from(pcs.keys())) {
+                await makePeer(id).catch(()=>{});
+              }
             } else {
               for (const pc of pcs.values()) { try { pc.close(); } catch {} }
               pcs.clear();
+              if (songs[currentIndex]) {
+                nowTrackEl.textContent = "Studio Only: " + songs[currentIndex].title;
+              }
             }
+            try {
+              if (window.BiharFMBridge && window.BiharFMBridge.onGoLiveChanged) {
+                window.BiharFMBridge.onGoLiveChanged(active, currentIndex);
+              }
+            } catch (e) {}
             setConnected(ws && ws.readyState === WebSocket.OPEN);
           };
 
           async function makePeer(id) {
-            if (!id || pcs.has(id)) return;
+            if (!id || pcs.has(id) || !isLiveOn()) return;
             const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
             pcs.set(id, pc);
             try { if (currentTrack && localStream) pc.addTrack(currentTrack, localStream); } catch {}
@@ -901,19 +934,13 @@ jobs:
           }
 
           async function updateAllPeersTrack() {
-            if (!currentTrack) return;
+            if (!currentTrack || !isLiveOn()) return;
             for (const [id, pc] of pcs.entries()) {
               const s = pc.getSenders().find(x => x.track?.kind === "audio");
               if (s) { try { await s.replaceTrack(currentTrack); } catch { await makePeer(id).catch(()=>{}); } }
               else { try { pc.addTrack(currentTrack, localStream); } catch {} }
             }
           }
-
-          window.__fmAdminCmd = function(cmd) {
-            if (cmd === "GO_LIVE_TOGGLE") goLiveBtn.click();
-            else if (cmd === "MIC_TOGGLE") micBtn.click();
-            else if (cmd === "RECONNECT") reconnectBtn.click();
-          };
           </script>
           </body>
           </html>
@@ -1132,6 +1159,8 @@ jobs:
 
               public static void playOfflineSong(Context ctx, String path, String title, int index) {
                   if (ctx == null || path == null) return;
+                  activeStreamPath = path;
+                  currentSongIdx = index;
                   Intent i = new Intent(ctx.getApplicationContext(), KeepAliveService.class);
                   i.setAction(ACT_PLAY_FILE);
                   i.putExtra("path", path);
@@ -1146,19 +1175,25 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
-              public static void setLiveBroadcastSong(Context ctx, String path, String title, int index, boolean live) {
-                  activeStreamPath = path;
-                  currentSongIdx = index;
+              public static void setGoLiveState(Context ctx, boolean live, int index) {
+                  isLiveRed = live;
+                  if (index >= 0) currentSongIdx = index;
+                  if (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size()) {
+                      activeStreamPath = cachedSongs.get(currentSongIdx).path;
+                  }
                   if (live) {
-                      isLiveRed = true;
                       isPlaying = true;
                       signalInfo = "Signal: LIVE";
-                      trackText = (title != null && !title.trim().isEmpty()) ? (title.trim() + " • LIVE") : "Bihar FM • LIVE";
-                      if (ctx != null) {
-                          startAction(ctx, ACT_START);
-                          LiveWidgetProvider.updateAll(ctx);
+                      String t = (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size())
+                              ? cachedSongs.get(currentSongIdx).title : "Bihar FM";
+                      trackText = t + " • LIVE";
+                  } else {
+                      signalInfo = "Signal: Studio";
+                      if (currentSongIdx >= 0 && currentSongIdx < cachedSongs.size()) {
+                          trackText = cachedSongs.get(currentSongIdx).title + " • Studio";
                       }
                   }
+                  if (ctx != null) LiveWidgetProvider.updateAll(ctx);
               }
 
               public static int getLocalServerPort() { return localServerPort; }
@@ -1369,8 +1404,8 @@ jobs:
                       currentSongIdx = index;
                       isPlaying = true;
                       isLiveRed = false;
-                      signalInfo = "Signal: Offline";
-                      trackText = (title != null && !title.trim().isEmpty()) ? title.trim() : "Offline Song";
+                      signalInfo = "Signal: Studio";
+                      trackText = ((title != null && !title.trim().isEmpty()) ? title.trim() : "Offline Song") + " • Studio";
                       goForeground();
                       LiveWidgetProvider.updateAll(this);
                   } catch (Exception e) {
@@ -1425,7 +1460,7 @@ jobs:
                               } else {
                                   offlinePlayer.start();
                                   isPlaying = true;
-                                  signalInfo = "Signal: Offline";
+                                  signalInfo = isLiveRed ? "Signal: LIVE" : "Signal: Studio";
                                   goForeground();
                                   LiveWidgetProvider.updateAll(this);
                               }
@@ -1476,26 +1511,23 @@ jobs:
               public class EngineBridge {
                   @JavascriptInterface
                   public void onStreamState(String st, String title, String artist, boolean live) {
-                      isLiveRed = live;
-                      if (st != null && !st.isEmpty()) {
-                          signalInfo = live ? "Signal: LIVE" : ("Signal: " + st);
-                      }
                       if (live) {
-                          stopOfflineIfPlaying();
+                          isLiveRed = true;
                           isPlaying = true;
+                          signalInfo = "Signal: LIVE";
                           String combined = (title != null && !title.isEmpty())
                                   ? ((artist != null && !artist.isEmpty()) ? (title + " • " + artist) : title)
                                   : "Bihar FM • Live";
                           trackText = combined;
+                          goForeground();
+                          LiveWidgetProvider.updateAll(KeepAliveService.this);
                       }
-                      goForeground();
-                      LiveWidgetProvider.updateAll(KeepAliveService.this);
                   }
 
                   @JavascriptInterface
                   public void onAdminState(boolean live, boolean mic, boolean connected) {
-                      isLiveRed = live || isLiveRed;
-                      signalInfo = connected ? (live ? "Signal: LIVE" : "Signal: Studio") : "Signal: Auto Sync";
+                      isLiveRed = live;
+                      signalInfo = live ? "Signal: LIVE" : (connected ? "Signal: Studio" : "Signal: Auto Sync");
                       goForeground();
                       LiveWidgetProvider.updateAll(KeepAliveService.this);
                   }
@@ -1673,7 +1705,7 @@ jobs:
                   });
 
                   btnTabSongs.setOnClickListener(v -> {
-                      tvTitle.setText("Bihar FM Auto Songs");
+                      tvTitle.setText("Bihar FM Offline Songs");
                       studioWebView.setVisibility(View.GONE);
                       boxSongs.setVisibility(View.VISIBLE);
                       loadSongsInBackground("");
@@ -1707,10 +1739,27 @@ jobs:
                   lvSongs.setOnItemClickListener((parent, view, position, id) -> {
                       if (position >= 0 && position < filteredSongs.size()) {
                           OfflineSongScanner.SongItem chosen = filteredSongs.get(position);
-                          KeepAliveService.playOfflineSong(this, chosen.path, chosen.title, position);
-                          Toast.makeText(this, chosen.title, Toast.LENGTH_SHORT).show();
+                          int masterIdx = allSongs.indexOf(chosen);
+                          if (masterIdx < 0) masterIdx = position;
+                          KeepAliveService.playOfflineSong(this, chosen.path, chosen.title, masterIdx);
+                          dispatchSongToStudioJs(masterIdx, chosen.title, chosen.path);
+                          Toast.makeText(this, "Studio: " + chosen.title, Toast.LENGTH_SHORT).show();
                       }
                   });
+              }
+
+              private void dispatchSongToStudioJs(int index, String title, String path) {
+                  if (studioWebView == null) return;
+                  try {
+                      int port = KeepAliveService.getLocalServerPort();
+                      String qTitle = JSONObject.quote(title == null ? "" : title);
+                      String qPath = JSONObject.quote(path == null ? "" : path);
+                      studioWebView.evaluateJavascript(
+                              "window.setStreamPort && window.setStreamPort(" + port + ");"
+                              + "window.studioSelectOfflineSong && window.studioSelectOfflineSong(" + index + "," + qTitle + "," + qPath + ");",
+                              null
+                      );
+                  } catch (Exception ignored) {}
               }
 
               private void setupStudioWebView() {
@@ -1857,8 +1906,12 @@ jobs:
                   }
 
                   @JavascriptInterface
-                  public void onSongSelected(String title, String path, int index, boolean live) {
-                      KeepAliveService.setLiveBroadcastSong(AdminPanelActivity.this, path, title, index, live);
+                  public void onGoLiveChanged(boolean live, int index) {
+                      KeepAliveService.setGoLiveState(AdminPanelActivity.this, live, index);
+                      runOnUiThread(() -> {
+                          TextView tvDot = findViewById(R.id.tv_panel_dot);
+                          if (tvDot != null) tvDot.setVisibility(live ? View.VISIBLE : View.GONE);
+                      });
                   }
               }
           }
@@ -1906,7 +1959,7 @@ jobs:
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
+                          <category android:name="android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
 
