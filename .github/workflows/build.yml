@@ -747,7 +747,7 @@ jobs:
 
           window.setAutoSongsList = function(jsonStr) {
             try {
-              const list = JSON.parse(jsonStr || "[]");
+              const list = typeof jsonStr === "string" ? JSON.parse(jsonStr || "[]") : (jsonStr || []);
               if (!Array.isArray(list)) return;
               autoSongs = list;
               playlistEl.innerHTML = "";
@@ -1615,8 +1615,8 @@ jobs:
 
               private void pushSongsToStudioJs() {
                   if (studioWebView == null) return;
-                  String esc = songsJsonCache.replace("\\", "\\\\").replace("'", "\\'");
-                  studioWebView.evaluateJavascript("window.setAutoSongsList && window.setAutoSongsList('" + esc + "');", null);
+                  String quoted = JSONObject.quote(songsJsonCache);
+                  studioWebView.evaluateJavascript("window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");", null);
               }
 
               private void applyFortyPercentHeight() {
