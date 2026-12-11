@@ -469,12 +469,10 @@ jobs:
             <button class="play" id="playPauseBtn">Play/Pause</button>
             <button class="btn" id="autoBtn">Auto</button>
           </div>
-          <audio id="player" muted></audio>
+          <audio id="player" autoplay playsinline></audio>
           <script>
           const WS_URL = "wss://fmconnector.onrender.com";
           const player = document.getElementById("player");
-          player.muted = true;
-          player.volume = 0;
           const connText = document.getElementById("connText");
           const roomBadge = document.getElementById("roomBadge");
           const playBtn = document.getElementById("playPauseBtn");
@@ -485,25 +483,22 @@ jobs:
           const timeCounter = document.getElementById("timeCounter");
           let autoPlayOnLive = true;
 
-          function syncNative(status, title, artist, isLive) {
-            try {
-              if (window.BiharFMBridge && window.BiharFMBridge.onStreamState) {
-                window.BiharFMBridge.onStreamState(status || "", title || "", artist || "", !!isLive);
-              }
-            } catch (e) {}
-          }
+          setInterval(() => {
+            if (player && !isNaN(player.currentTime)) {
+              const t = Math.floor(player.currentTime);
+              timeCounter.textContent = `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+            }
+          }, 1000);
 
           let ws = null, pc = null;
           function connectWS() {
             if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
             ws = new WebSocket(WS_URL);
             connText.textContent = "Connecting";
-            syncNative("Connecting", songTitle.textContent, artistName.textContent, false);
 
             ws.onopen = () => {
-              connText.textContent = "Auto Sync";
+              connText.textContent = "Listening";
               ws.send(JSON.stringify({ type: "register", role: "listener" }));
-              syncNative("Auto Sync", songTitle.textContent, artistName.textContent, false);
             };
 
             ws.onmessage = async (e) => {
@@ -512,14 +507,14 @@ jobs:
                 roomBadge.textContent = msg.roomId ? `• ${msg.roomId}` : "";
               } else if (msg.type === "offer") {
                 connText.textContent = "LIVE";
-                if (pc) pc.close();
+                if (pc) { try { pc.close(); } catch {} }
                 pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
                 pc.ontrack = (ev) => {
-                  player.muted = true;
-                  player.volume = 0;
                   player.srcObject = ev.streams[0];
+                  player.muted = false;
+                  player.volume = 1.0;
+                  if (autoPlayOnLive) player.play().catch(()=>{});
                   connText.textContent = "LIVE";
-                  syncNative("LIVE", songTitle.textContent, artistName.textContent, true);
                 };
                 pc.onicecandidate = (ev) => {
                   if (ev.candidate && ws.readyState === WebSocket.OPEN) {
@@ -535,7 +530,6 @@ jobs:
               } else if (msg.type === "metadata") {
                 if (msg.title) songTitle.textContent = msg.title;
                 if (msg.artist) artistName.textContent = msg.artist;
-                syncNative(connText.textContent, songTitle.textContent, artistName.textContent, !!player.srcObject);
               }
             };
 
@@ -544,22 +538,23 @@ jobs:
           }
 
           function handleDisconnect() {
-            connText.textContent = "Auto Sync";
-            syncNative("Auto Sync", songTitle.textContent, artistName.textContent, false);
+            connText.textContent = "Reconnecting";
             if (pc) { try { pc.close(); } catch {} pc = null; }
-            setTimeout(connectWS, 2500);
+            setTimeout(connectWS, 2000);
           }
 
-          syncBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 400); };
+          syncBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 300); };
           autoBtn.onclick = () => { autoPlayOnLive = !autoPlayOnLive; autoBtn.textContent = autoPlayOnLive ? "Auto ON" : "Auto OFF"; };
-          playBtn.onclick = () => { connectWS(); };
-
-          window.__fmCmd = function(cmd) {
-            if (cmd === "TOGGLE" || cmd === "RECONNECT") {
-              if (ws) try { ws.close(); } catch {}
-              setTimeout(connectWS, 400);
+          playBtn.onclick = async () => {
+            autoPlayOnLive = true;
+            if (player.srcObject) {
+              if (player.paused) await player.play().catch(()=>{});
+              else player.pause();
+            } else {
+              connectWS();
             }
           };
+
           connectWS();
           </script>
           </body>
@@ -632,7 +627,8 @@ jobs:
               <div id="reconnectBtn" class="btn">Auto Sync</div>
             </div>
           </div>
-          <audio id="player" muted></audio>
+          <!-- Local speaker output of WebRTC cast player is strictly muted so audio only plays in Widget/Service on host phone -->
+          <audio id="castAudio" muted playsinline></audio>
           <script>
           const WS_URL = "wss://fmconnector.onrender.com";
           const statusDot = document.getElementById("statusDot");
@@ -649,16 +645,21 @@ jobs:
           const muteBtn = document.getElementById("muteBtn");
           const micBtn = document.getElementById("micBtn");
           const reconnectBtn = document.getElementById("reconnectBtn");
-          const player = document.getElementById("player");
+          const castAudio = document.getElementById("castAudio");
 
-          // Admin panel WebView audio is strictly muted so audio only plays in Widget/Service
-          player.muted = true;
-          player.volume = 0;
-          player.pause();
-          player.removeAttribute("src");
+          castAudio.muted = true;
+          castAudio.volume = 0;
 
-          let ws = null, songs = [], currentIndex = -1;
-          let micStream = null, micEnabled = false, isMuted = false, peerCount = 0;
+          let ws = null, pcs = new Map(), songs = [], currentIndex = -1, streamPort = 0;
+          let localStream = null, currentTrack = null, micStream = null, micEnabled = false, isMuted = false, peerCount = 0;
+          let audioCtx = null, streamDest = null, qualityBitrate = 48000;
+
+          window.setStreamPort = function(p) {
+            streamPort = parseInt(p, 10) || 0;
+            if (isLiveOn() && currentIndex >= 0 && streamPort > 0) {
+              startLiveAudioFeed(currentIndex, false);
+            }
+          };
 
           function isLiveOn() { return goLiveBtn.classList.contains("active"); }
 
@@ -671,21 +672,42 @@ jobs:
             } catch (e) {}
           }
 
+          function sendMeta(item) {
+            if (ws && ws.readyState === WebSocket.OPEN && item) {
+              ws.send(JSON.stringify({
+                type: "metadata",
+                payload: { title: item.label || item.title, artist: item.tag || "Bihar FM" }
+              }));
+            }
+          }
+
           function connectWS() {
             if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
             ws = new WebSocket(WS_URL);
             ws.onopen = () => {
               setConnected(true);
               ws.send(JSON.stringify({ type: "register", role: "broadcaster" }));
+              if (isLiveOn()) {
+                if (songs[currentIndex]) sendMeta(songs[currentIndex]);
+                for (const id of Array.from(pcs.keys())) makePeer(id).catch(()=>{});
+              }
             };
             ws.onclose = () => { setConnected(false); setTimeout(connectWS, 2000); };
             ws.onerror = () => setConnected(false);
-            ws.onmessage = (evt) => {
+            ws.onmessage = async (evt) => {
               let msg; try { msg = JSON.parse(evt.data); } catch { return; }
               if (msg.type === "listener-joined") {
                 peerCount++; listenersEl.textContent = `Listeners: ${peerCount}`;
+                if (msg.id && isLiveOn()) await makePeer(msg.id);
               } else if (msg.type === "peer-left") {
                 peerCount = Math.max(0, peerCount - 1); listenersEl.textContent = `Listeners: ${peerCount}`;
+                if (msg.id && pcs.has(msg.id)) { try { pcs.get(msg.id).close(); } catch {} pcs.delete(msg.id); }
+              } else if (msg.type === "answer") {
+                const pc = pcs.get(msg.from);
+                if (pc && msg.payload) await pc.setRemoteDescription(msg.payload).catch(()=>{});
+              } else if (msg.type === "candidate") {
+                const pc = pcs.get(msg.from);
+                if (pc && msg.payload) try { await pc.addIceCandidate(msg.payload); } catch {}
               }
             };
           }
@@ -702,10 +724,43 @@ jobs:
             } catch (e) {}
           };
 
-          function sendMeta(item) {
-            if (ws && ws.readyState === WebSocket.OPEN && item) {
-              ws.send(JSON.stringify({ type: "metadata", payload: { title: item.title, artist: item.tag || "Bihar FM" } }));
-            }
+          async function startLiveAudioFeed(idx, pushNow) {
+            if (!isLiveOn() || streamPort <= 0) return;
+            const item = songs[idx] || null;
+            try {
+              castAudio.muted = true;
+              castAudio.volume = 0;
+              castAudio.src = `http://127.0.0.1:${streamPort}/stream?idx=${idx}&t=${Date.now()}`;
+              castAudio.playbackRate = parseFloat(speedSel.value || "1");
+              await castAudio.play().catch(()=>{});
+
+              audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+              if (audioCtx.state === "suspended") await audioCtx.resume().catch(()=>{});
+              streamDest = audioCtx.createMediaStreamDestination();
+
+              const srcNode = audioCtx.createMediaElementSource(castAudio);
+              const musicGain = audioCtx.createGain();
+              musicGain.gain.value = isMuted ? 0 : (micEnabled ? 0.12 : 1.0);
+              srcNode.connect(musicGain).connect(streamDest);
+
+              if (micEnabled && micStream) {
+                const micGain = audioCtx.createGain();
+                micGain.gain.value = 1.0;
+                audioCtx.createMediaStreamSource(micStream).connect(micGain).connect(streamDest);
+              }
+
+              localStream = streamDest.stream;
+              currentTrack = localStream.getAudioTracks()[0] || null;
+              if (currentTrack) currentTrack.enabled = !isMuted;
+
+              await updateAllPeersTrack();
+              if (pushNow && item) {
+                sendMeta(item);
+                for (const id of Array.from(pcs.keys())) {
+                  await makePeer(id).catch(()=>{});
+                }
+              }
+            } catch (e) {}
           }
 
           window.studioSelectOfflineSong = function(index, title, path, tag, label) {
@@ -716,8 +771,28 @@ jobs:
             if (index >= 0 && index < songs.length) {
               currentIndex = index;
               const item = songs[index];
-              nowTrackEl.textContent = (isLiveOn() ? "LIVE Widget: " : "Widget: ") + (item.label || item.title);
-              if (isLiveOn()) sendMeta(item);
+              nowTrackEl.textContent = (isLiveOn() ? "LIVE Broadcast: " : "Widget: ") + (item.label || item.title);
+              if (isLiveOn()) {
+                startLiveAudioFeed(index, true);
+              }
+            }
+          };
+
+          window.onServiceTrackChanged = function(index, label, tag, title) {
+            if (index >= 0) currentIndex = index;
+            if (!songs[currentIndex] && (label || title)) {
+              songs[Math.max(0, currentIndex)] = {
+                id: currentIndex + 1,
+                title: title || label,
+                tag: tag || "AUDIO",
+                path: "",
+                label: label || title
+              };
+            }
+            const display = label || title || "Track";
+            nowTrackEl.textContent = (isLiveOn() ? "LIVE AutoNext: " : "Widget: ") + display;
+            if (isLiveOn()) {
+              startLiveAudioFeed(currentIndex, true);
             }
           };
 
@@ -754,17 +829,34 @@ jobs:
           };
 
           speedSel.onchange = () => {
+            const sp = parseFloat(speedSel.value) || 1;
+            castAudio.playbackRate = sp;
             try {
               if (window.BiharFMBridge && window.BiharFMBridge.onSpeedChanged) {
-                window.BiharFMBridge.onSpeedChanged(parseFloat(speedSel.value) || 1);
+                window.BiharFMBridge.onSpeedChanged(sp);
               }
             } catch (e) {}
+          };
+
+          qualitySel.onchange = async () => {
+            qualityBitrate = parseInt(qualitySel.value, 10) || 48000;
+            for (const pc of pcs.values()) {
+              for (const sender of pc.getSenders()) {
+                if (sender.track && sender.track.kind === "audio" && sender.getParameters) {
+                  const params = sender.getParameters();
+                  if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+                  params.encodings[0].maxBitrate = qualityBitrate;
+                  try { await sender.setParameters(params); } catch {}
+                }
+              }
+            }
           };
 
           muteBtn.onclick = () => {
             isMuted = !isMuted;
             muteBtn.textContent = isMuted ? "Unmute" : "Mute";
             muteBtn.classList.toggle("muted", isMuted);
+            if (currentTrack) currentTrack.enabled = !isMuted;
             try {
               if (window.BiharFMBridge && window.BiharFMBridge.onMuteChanged) {
                 window.BiharFMBridge.onMuteChanged(isMuted);
@@ -802,24 +894,38 @@ jobs:
                 micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 micEnabled = true;
                 micBtn.classList.add("on");
+                if (isLiveOn() && currentIndex >= 0) await startLiveAudioFeed(currentIndex, false);
               } catch (e) {}
             } else {
               if (micStream) micStream.getTracks().forEach(t => t.stop());
               micEnabled = false; micStream = null;
               micBtn.classList.remove("on");
+              if (isLiveOn() && currentIndex >= 0) await startLiveAudioFeed(currentIndex, false);
             }
             setConnected(ws && ws.readyState === WebSocket.OPEN);
           };
 
           reconnectBtn.onclick = () => { if (ws) try { ws.close(); } catch {} setTimeout(connectWS, 400); };
 
-          goLiveBtn.onclick = () => {
+          goLiveBtn.onclick = async () => {
             const active = goLiveBtn.classList.toggle("active");
-            if (active && songs[currentIndex]) {
-              nowTrackEl.textContent = "LIVE Widget: " + (songs[currentIndex].label || songs[currentIndex].title);
-              sendMeta(songs[currentIndex]);
-            } else if (songs[currentIndex]) {
-              nowTrackEl.textContent = "Widget: " + (songs[currentIndex].label || songs[currentIndex].title);
+            if (active) {
+              const idx = currentIndex >= 0 ? currentIndex : 0;
+              if (songs[idx]) {
+                nowTrackEl.textContent = "LIVE Broadcast: " + (songs[idx].label || songs[idx].title);
+              }
+              await startLiveAudioFeed(idx, true);
+              for (const id of Array.from(pcs.keys())) {
+                await makePeer(id).catch(()=>{});
+              }
+            } else {
+              for (const pc of pcs.values()) { try { pc.close(); } catch {} }
+              pcs.clear();
+              castAudio.pause();
+              castAudio.removeAttribute("src");
+              if (songs[currentIndex]) {
+                nowTrackEl.textContent = "Widget: " + (songs[currentIndex].label || songs[currentIndex].title);
+              }
             }
             try {
               if (window.BiharFMBridge && window.BiharFMBridge.onGoLiveChanged) {
@@ -828,6 +934,39 @@ jobs:
             } catch (e) {}
             setConnected(ws && ws.readyState === WebSocket.OPEN);
           };
+
+          async function makePeer(id) {
+            if (!id || !isLiveOn()) return;
+            if (pcs.has(id)) {
+              try { pcs.get(id).close(); } catch {}
+              pcs.delete(id);
+            }
+            const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+            pcs.set(id, pc);
+            try { if (currentTrack && localStream) pc.addTrack(currentTrack, localStream); } catch {}
+            pc.onicecandidate = e => {
+              if (e.candidate && ws?.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: "candidate", target: id, payload: e.candidate }));
+              }
+            };
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            if (ws?.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: "offer", target: id, payload: pc.localDescription }));
+            }
+          }
+
+          async function updateAllPeersTrack() {
+            if (!currentTrack || !isLiveOn()) return;
+            for (const [id, pc] of pcs.entries()) {
+              const s = pc.getSenders().find(x => x.track?.kind === "audio");
+              if (s) {
+                try { await s.replaceTrack(currentTrack); } catch { await makePeer(id).catch(()=>{}); }
+              } else {
+                try { pc.addTrack(currentTrack, localStream); } catch {}
+              }
+            }
+          }
           </script>
           </body>
           </html>
@@ -1005,13 +1144,14 @@ jobs:
           import android.os.IBinder;
           import android.os.Looper;
           import android.os.PowerManager;
-          import android.webkit.JavascriptInterface;
-          import android.webkit.PermissionRequest;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
+          import java.io.BufferedOutputStream;
           import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.InetAddress;
+          import java.net.ServerSocket;
+          import java.net.Socket;
           import java.util.ArrayList;
           import java.util.List;
           import java.util.concurrent.ExecutorService;
@@ -1029,6 +1169,10 @@ jobs:
               public static final String ACT_VOLUME = "com.biharfm.livewidget.VOLUME";
               public static final String ACT_SPEED = "com.biharfm.livewidget.SPEED";
 
+              public interface TrackChangeListener {
+                  void onTrackChanged(int index, String label, String tag, String title);
+              }
+
               private static final String CH_ID = "biharfm_heavy_bg";
               private static volatile String signalInfo = "Signal: Auto Sync";
               private static volatile String trackText = "Bihar FM • Auto Sync Ready";
@@ -1039,25 +1183,31 @@ jobs:
               private static volatile float speedState = 1.0f;
               private static volatile int currentSongIdx = -1;
               private static volatile String activeStreamPath = null;
+              private static volatile int localServerPort = 0;
               private static volatile MediaPlayer activePlayerRef = null;
+              private static volatile TrackChangeListener trackListener = null;
               private static List<OfflineSongScanner.SongItem> cachedSongs = new ArrayList<>();
 
               private final Handler mainHandler = new Handler(Looper.getMainLooper());
               private final ExecutorService ioPool = Executors.newCachedThreadPool();
               private PowerManager.WakeLock wakeLock;
               private WifiManager.WifiLock wifiLock;
-              private WebView engineWebView;
               private MediaPlayer offlinePlayer;
+              private ServerSocket loopbackServer;
+              private volatile boolean serverRunning = false;
 
-              private final Runnable autoSyncLoop = new Runnable() {
+              private final Runnable heartbeatLoop = new Runnable() {
                   @Override
                   public void run() {
                       acquireHeavyLocks();
-                      evalJs("window.__fmCmd && window.__fmCmd('RECONNECT');");
                       LiveWidgetProvider.updateAll(KeepAliveService.this);
                       mainHandler.postDelayed(this, 25000L);
                   }
               };
+
+              public static void setTrackListener(TrackChangeListener l) {
+                  trackListener = l;
+              }
 
               public static void startAction(Context ctx, String action) {
                   if (ctx == null) return;
@@ -1170,6 +1320,7 @@ jobs:
                   if (ctx != null) LiveWidgetProvider.updateAll(ctx);
               }
 
+              public static int getLocalServerPort() { return localServerPort; }
               public static String getSignalInfo() { return signalInfo; }
               public static String getTrackText() { return trackText; }
               public static boolean isPlaying() { return isPlaying; }
@@ -1181,10 +1332,73 @@ jobs:
                   super.onCreate();
                   acquireHeavyLocks();
                   goForeground();
-                  initEngineWebView();
+                  startLoopbackAudioServer();
                   refreshSongsAsync();
-                  mainHandler.removeCallbacks(autoSyncLoop);
-                  mainHandler.postDelayed(autoSyncLoop, 25000L);
+                  mainHandler.removeCallbacks(heartbeatLoop);
+                  mainHandler.postDelayed(heartbeatLoop, 25000L);
+              }
+
+              private void startLoopbackAudioServer() {
+                  if (serverRunning && loopbackServer != null) return;
+                  serverRunning = true;
+                  ioPool.execute(() -> {
+                      try {
+                          loopbackServer = new ServerSocket(0, 16, InetAddress.getByName("127.0.0.1"));
+                          localServerPort = loopbackServer.getLocalPort();
+                          while (serverRunning && !loopbackServer.isClosed()) {
+                              final Socket client = loopbackServer.accept();
+                              ioPool.execute(() -> handleAudioClient(client));
+                          }
+                      } catch (Exception ignored) {}
+                  });
+              }
+
+              private void handleAudioClient(Socket client) {
+                  try (Socket sock = client;
+                       InputStream in = sock.getInputStream();
+                       OutputStream out = new BufferedOutputStream(sock.getOutputStream())) {
+                      byte[] buf = new byte[1024];
+                      int n = in.read(buf);
+                      if (n <= 0) return;
+
+                      String pathToServe = activeStreamPath;
+                      if ((pathToServe == null || pathToServe.isEmpty()) && cachedSongs != null && !cachedSongs.isEmpty()) {
+                          int idx = currentSongIdx >= 0 && currentSongIdx < cachedSongs.size() ? currentSongIdx : 0;
+                          pathToServe = cachedSongs.get(idx).path;
+                      }
+                      if (pathToServe == null || pathToServe.isEmpty()) return;
+
+                      File file = new File(pathToServe);
+                      if (!file.exists() || !file.canRead()) return;
+
+                      String mime = guessMime(pathToServe);
+                      long len = file.length();
+                      String headers = "HTTP/1.1 200 OK\\r\\n"
+                              + "Content-Type: " + mime + "\\r\\n"
+                              + "Content-Length: " + len + "\\r\\n"
+                              + "Accept-Ranges: none\\r\\n"
+                              + "Access-Control-Allow-Origin: *\\r\\n"
+                              + "Connection: close\\r\\n\\r\\n";
+                      out.write(headers.getBytes("UTF-8"));
+
+                      try (FileInputStream fis = new FileInputStream(file)) {
+                          byte[] chunk = new byte[16384];
+                          int read;
+                          while ((read = fis.read(chunk)) != -1) {
+                              out.write(chunk, 0, read);
+                          }
+                      }
+                      out.flush();
+                  } catch (Exception ignored) {}
+              }
+
+              private String guessMime(String path) {
+                  String p = path.toLowerCase();
+                  if (p.endsWith(".m4a") || p.endsWith(".aac")) return "audio/mp4";
+                  if (p.endsWith(".wav")) return "audio/wav";
+                  if (p.endsWith(".ogg") || p.endsWith(".opus")) return "audio/ogg";
+                  if (p.endsWith(".flac")) return "audio/flac";
+                  return "audio/mpeg";
               }
 
               private void acquireHeavyLocks() {
@@ -1249,36 +1463,6 @@ jobs:
                   });
               }
 
-              private void initEngineWebView() {
-                  mainHandler.post(() -> {
-                      try {
-                          if (engineWebView != null) return;
-                          engineWebView = new WebView(this);
-                          WebSettings s = engineWebView.getSettings();
-                          s.setJavaScriptEnabled(true);
-                          s.setDomStorageEnabled(true);
-                          s.setMediaPlaybackRequiresUserGesture(false);
-                          engineWebView.addJavascriptInterface(new EngineBridge(), "BiharFMBridge");
-                          engineWebView.setWebViewClient(new WebViewClient());
-                          engineWebView.setWebChromeClient(new WebChromeClient() {
-                              @Override
-                              public void onPermissionRequest(final PermissionRequest req) {
-                                  mainHandler.post(() -> req.grant(req.getResources()));
-                              }
-                          });
-                          engineWebView.loadUrl("file:///android_asset/web/index.html");
-                      } catch (Exception ignored) {}
-                  });
-              }
-
-              private void evalJs(final String js) {
-                  mainHandler.post(() -> {
-                      if (engineWebView != null) {
-                          try { engineWebView.evaluateJavascript(js, null); } catch (Exception ignored) {}
-                      }
-                  });
-              }
-
               private void stopOfflineIfPlaying() {
                   activePlayerRef = null;
                   try {
@@ -1303,6 +1487,17 @@ jobs:
                           mp.setPlaybackParams(params);
                       } catch (Exception ignored) {}
                   }
+              }
+
+              private void notifyTrackListener(final int idx, final OfflineSongScanner.SongItem item, final String fallbackTitle) {
+                  final TrackChangeListener l = trackListener;
+                  if (l == null) return;
+                  final String lbl = item != null ? item.formattedLabel : (fallbackTitle != null ? fallbackTitle : "Song");
+                  final String tg = item != null ? item.tag : "AUDIO";
+                  final String ttl = item != null ? item.title : (fallbackTitle != null ? fallbackTitle : "Song");
+                  mainHandler.post(() -> {
+                      try { l.onTrackChanged(idx, lbl, tg, ttl); } catch (Exception ignored) {}
+                  });
               }
 
               private void playLocalFile(final String path, final String title, final int index) {
@@ -1334,6 +1529,8 @@ jobs:
                       signalInfo = isLiveRed ? "Signal: LIVE" : "Signal: Widget";
                       String label = (title != null && !title.trim().isEmpty()) ? title.trim() : "Song";
                       trackText = label + (isLiveRed ? " • LIVE" : " • Widget");
+                      OfflineSongScanner.SongItem matched = (index >= 0 && index < cachedSongs.size()) ? cachedSongs.get(index) : null;
+                      notifyTrackListener(index, matched, label);
                       goForeground();
                       LiveWidgetProvider.updateAll(this);
                   } catch (Exception e) {
@@ -1381,7 +1578,6 @@ jobs:
                               isPlaying = true;
                               signalInfo = "Signal: Auto Sync";
                               trackText = "Bihar FM • Live Stream";
-                              evalJs("window.__fmCmd && window.__fmCmd('TOGGLE');");
                               goForeground();
                               LiveWidgetProvider.updateAll(KeepAliveService.this);
                           }
@@ -1393,7 +1589,7 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   acquireHeavyLocks();
                   goForeground();
-                  if (engineWebView == null) initEngineWebView();
+                  startLoopbackAudioServer();
 
                   if (intent != null && intent.getAction() != null) {
                       String act = intent.getAction();
@@ -1419,7 +1615,6 @@ jobs:
                       } else if (ACT_SYNC.equals(act)) {
                           signalInfo = "Signal: Auto Sync";
                           refreshSongsAsync();
-                          evalJs("window.__fmCmd && window.__fmCmd('RECONNECT');");
                           goForeground();
                           LiveWidgetProvider.updateAll(this);
                       } else if (ACT_PLAY_FILE.equals(act)) {
@@ -1453,15 +1648,11 @@ jobs:
 
               @Override
               public void onDestroy() {
-                  mainHandler.removeCallbacks(autoSyncLoop);
+                  serverRunning = false;
+                  try { if (loopbackServer != null) loopbackServer.close(); } catch (Exception ignored) {}
+                  mainHandler.removeCallbacks(heartbeatLoop);
                   stopOfflineIfPlaying();
                   ioPool.shutdownNow();
-                  mainHandler.post(() -> {
-                      if (engineWebView != null) {
-                          try { engineWebView.destroy(); } catch (Exception ignored) {}
-                          engineWebView = null;
-                      }
-                  });
                   try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
                   try { if (wifiLock != null && wifiLock.isHeld()) wifiLock.release(); } catch (Exception ignored) {}
                   super.onDestroy();
@@ -1469,31 +1660,6 @@ jobs:
 
               @Override
               public IBinder onBind(Intent intent) { return null; }
-
-              public class EngineBridge {
-                  @JavascriptInterface
-                  public void onStreamState(String st, String title, String artist, boolean live) {
-                      if (live) {
-                          isLiveRed = true;
-                          isPlaying = true;
-                          signalInfo = "Signal: LIVE";
-                          String combined = (title != null && !title.isEmpty())
-                                  ? ((artist != null && !artist.isEmpty()) ? (title + " • " + artist) : title)
-                                  : "Bihar FM • Live";
-                          trackText = combined;
-                          goForeground();
-                          LiveWidgetProvider.updateAll(KeepAliveService.this);
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void onAdminState(boolean live, boolean mic, boolean connected) {
-                      isLiveRed = live;
-                      signalInfo = live ? "Signal: LIVE" : (connected ? "Signal: Widget" : "Signal: Auto Sync");
-                      goForeground();
-                      LiveWidgetProvider.updateAll(KeepAliveService.this);
-                  }
-              }
           }
           """)
 
@@ -1616,6 +1782,22 @@ jobs:
               private boolean unlocked = false;
               private String songsJsonCache = "[]";
 
+              private final KeepAliveService.TrackChangeListener trackChangeListener = (index, label, tag, title) -> {
+                  if (studioWebView == null) return;
+                  try {
+                      String qLbl = JSONObject.quote(label == null ? "" : label);
+                      String qTag = JSONObject.quote(tag == null ? "AUDIO" : tag);
+                      String qTtl = JSONObject.quote(title == null ? "" : title);
+                      int port = KeepAliveService.getLocalServerPort();
+                      studioWebView.evaluateJavascript(
+                              "window.setStreamPort && window.setStreamPort(" + port + ");"
+                              + "window.onServiceTrackChanged && window.onServiceTrackChanged("
+                              + index + "," + qLbl + "," + qTag + "," + qTtl + ");",
+                              null
+                      );
+                  } catch (Exception ignored) {}
+              };
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -1623,6 +1805,7 @@ jobs:
                   setContentView(R.layout.activity_admin_panel);
 
                   KeepAliveService.startAction(this, KeepAliveService.ACT_START);
+                  KeepAliveService.setTrackListener(trackChangeListener);
                   uiHandler.postDelayed(this::requestAudioPermissionIfNeeded, 150L);
 
                   TextView tvDot = findViewById(R.id.tv_panel_dot);
@@ -1669,7 +1852,7 @@ jobs:
                       tvTitle.setText("Bihar FM Host Studio");
                       studioWebView.setVisibility(View.VISIBLE);
                       boxSongs.setVisibility(View.GONE);
-                      pushSongsToStudioJs();
+                      pushSongsAndPortToStudioJs();
                   });
 
                   btnTabSongs.setOnClickListener(v -> {
@@ -1737,12 +1920,14 @@ jobs:
               private void dispatchSongToStudioJs(int index, OfflineSongScanner.SongItem item) {
                   if (studioWebView == null || item == null) return;
                   try {
+                      int port = KeepAliveService.getLocalServerPort();
                       String qTitle = JSONObject.quote(item.title == null ? "" : item.title);
                       String qPath = JSONObject.quote(item.path == null ? "" : item.path);
                       String qTag = JSONObject.quote(item.tag == null ? "AUDIO" : item.tag);
                       String qLabel = JSONObject.quote(item.formattedLabel == null ? item.title : item.formattedLabel);
                       studioWebView.evaluateJavascript(
-                              "window.studioSelectOfflineSong && window.studioSelectOfflineSong("
+                              "window.setStreamPort && window.setStreamPort(" + port + ");"
+                              + "window.studioSelectOfflineSong && window.studioSelectOfflineSong("
                               + index + "," + qTitle + "," + qPath + "," + qTag + "," + qLabel + ");",
                               null
                       );
@@ -1761,7 +1946,7 @@ jobs:
                       studioWebView.setWebViewClient(new WebViewClient() {
                           @Override
                           public void onPageFinished(WebView view, String url) {
-                              pushSongsToStudioJs();
+                              pushSongsAndPortToStudioJs();
                           }
                       });
                       studioWebView.setWebChromeClient(new WebChromeClient() {
@@ -1776,12 +1961,14 @@ jobs:
                   } catch (Exception ignored) {}
               }
 
-              private void pushSongsToStudioJs() {
+              private void pushSongsAndPortToStudioJs() {
                   if (studioWebView == null) return;
                   try {
+                      int port = KeepAliveService.getLocalServerPort();
                       String quoted = JSONObject.quote(songsJsonCache);
                       studioWebView.evaluateJavascript(
-                              "window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");",
+                              "window.setStreamPort && window.setStreamPort(" + port + ");"
+                              + "window.setAutoSongsList && window.setAutoSongsList(" + quoted + ");",
                               null
                       );
                   } catch (Exception ignored) {}
@@ -1814,7 +2001,7 @@ jobs:
               private void loadSongsInBackground(final String query) {
                   if (!allSongs.isEmpty()) {
                       filterList(query);
-                      pushSongsToStudioJs();
+                      pushSongsAndPortToStudioJs();
                       return;
                   }
                   scanPool.execute(() -> {
@@ -1838,7 +2025,7 @@ jobs:
                               allSongs.clear();
                               allSongs.addAll(found);
                               filterList(query);
-                              pushSongsToStudioJs();
+                              pushSongsAndPortToStudioJs();
                           });
                       } catch (Exception ignored) {}
                   });
@@ -1859,6 +2046,7 @@ jobs:
 
               @Override
               protected void onDestroy() {
+                  KeepAliveService.setTrackListener(null);
                   uiHandler.removeCallbacksAndMessages(null);
                   scanPool.shutdownNow();
                   if (studioWebView != null) {
