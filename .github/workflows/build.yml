@@ -310,6 +310,7 @@ jobs:
                   android:padding="12dp">
 
                   <LinearLayout
+                      android:id="@+id/panel_header_bar"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:gravity="center_vertical"
@@ -366,6 +367,20 @@ jobs:
                           android:visibility="gone" />
 
                       <Button
+                          android:id="@+id/btn_pip_panel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="28dp"
+                          android:layout_marginEnd="6dp"
+                          android:background="@drawable/pill_btn_dark"
+                          android:minWidth="0dp"
+                          android:paddingLeft="10dp"
+                          android:paddingRight="10dp"
+                          android:text="PiP"
+                          android:textColor="#00E5FF"
+                          android:textSize="10sp"
+                          android:textStyle="bold" />
+
+                      <Button
                           android:id="@+id/btn_close_panel"
                           android:layout_width="wrap_content"
                           android:layout_height="28dp"
@@ -373,7 +388,7 @@ jobs:
                           android:minWidth="0dp"
                           android:paddingLeft="10dp"
                           android:paddingRight="10dp"
-                          android:text="Close"
+                          android:text="Minimize"
                           android:textColor="#FF6B6B"
                           android:textSize="10sp" />
                   </LinearLayout>
@@ -1602,7 +1617,10 @@ jobs:
 
           import android.Manifest;
           import android.app.Activity;
+          import android.app.PictureInPictureParams;
+          import android.content.SharedPreferences;
           import android.content.pm.PackageManager;
+          import android.content.res.Configuration;
           import android.graphics.Color;
           import android.os.Build;
           import android.os.Bundle;
@@ -1611,6 +1629,7 @@ jobs:
           import android.text.Editable;
           import android.text.TextWatcher;
           import android.util.DisplayMetrics;
+          import android.util.Rational;
           import android.view.Gravity;
           import android.view.View;
           import android.view.ViewGroup;
@@ -1638,6 +1657,9 @@ jobs:
 
           public class AdminPanelActivity extends Activity {
               private static final int REQ_AUDIO_PERM = 707;
+              private static final String PREF_AUTH = "biharfm_auth_v1";
+              private static final String KEY_UNLOCKED = "unlocked_session";
+
               private final Handler uiHandler = new Handler(Looper.getMainLooper());
               private final ExecutorService scanPool = Executors.newSingleThreadExecutor();
               private final List<OfflineSongScanner.SongItem> allSongs = new ArrayList<>();
@@ -1646,6 +1668,10 @@ jobs:
               private ArrayAdapter<String> adapter;
               private WebView studioWebView;
               private LinearLayout boxSongs;
+              private LinearLayout boxPass;
+              private Button btnTabStudio;
+              private Button btnTabSongs;
+              private TextView tvTitle;
               private boolean unlocked = false;
               private String songsJsonCache = "[]";
 
@@ -1665,11 +1691,12 @@ jobs:
                       tvDot.setVisibility(KeepAliveService.isLiveRed() ? View.VISIBLE : View.GONE);
                   }
 
-                  TextView tvTitle = findViewById(R.id.tv_panel_title);
-                  Button btnTabStudio = findViewById(R.id.btn_tab_studio);
-                  Button btnTabSongs = findViewById(R.id.btn_tab_songs);
+                  tvTitle = findViewById(R.id.tv_panel_title);
+                  btnTabStudio = findViewById(R.id.btn_tab_studio);
+                  btnTabSongs = findViewById(R.id.btn_tab_songs);
+                  Button btnPip = findViewById(R.id.btn_pip_panel);
                   Button btnClose = findViewById(R.id.btn_close_panel);
-                  LinearLayout boxPass = findViewById(R.id.box_password_gate);
+                  boxPass = findViewById(R.id.box_password_gate);
                   boxSongs = findViewById(R.id.box_unlocked_songs);
                   studioWebView = findViewById(R.id.wv_studio_host);
                   EditText etPass = findViewById(R.id.et_pass);
@@ -1695,7 +1722,13 @@ jobs:
                   };
                   lvSongs.setAdapter(adapter);
 
-                  btnClose.setOnClickListener(v -> finish());
+                  btnPip.setOnClickListener(v -> enterPipSafe());
+
+                  btnClose.setOnClickListener(v -> {
+                      if (!enterPipSafe()) {
+                          moveTaskToBack(true);
+                      }
+                  });
 
                   btnTabStudio.setOnClickListener(v -> {
                       tvTitle.setText("Bihar FM Studio");
@@ -1714,15 +1747,8 @@ jobs:
                   btnUnlock.setOnClickListener(v -> {
                       String p = etPass.getText() == null ? "" : etPass.getText().toString().trim();
                       if ("vk007".equals(p)) {
-                          unlocked = true;
-                          applyFortyPercentHeightSafe();
-                          tvTitle.setText("Bihar FM Studio");
-                          boxPass.setVisibility(View.GONE);
-                          btnTabStudio.setVisibility(View.VISIBLE);
-                          btnTabSongs.setVisibility(View.VISIBLE);
-                          studioWebView.setVisibility(View.VISIBLE);
-                          boxSongs.setVisibility(View.GONE);
-                          loadSongsInBackground("");
+                          saveUnlockedState(true);
+                          applyUnlockedUi();
                       } else {
                           Toast.makeText(this, "Wrong Password", Toast.LENGTH_SHORT).show();
                       }
@@ -1746,6 +1772,61 @@ jobs:
                           Toast.makeText(this, "Studio: " + chosen.title, Toast.LENGTH_SHORT).show();
                       }
                   });
+
+                  if (isPersistedUnlocked()) {
+                      applyUnlockedUi();
+                  }
+              }
+
+              private boolean isPersistedUnlocked() {
+                  SharedPreferences sp = getSharedPreferences(PREF_AUTH, MODE_PRIVATE);
+                  return sp.getBoolean(KEY_UNLOCKED, false);
+              }
+
+              private void saveUnlockedState(boolean val) {
+                  SharedPreferences sp = getSharedPreferences(PREF_AUTH, MODE_PRIVATE);
+                  sp.edit().putBoolean(KEY_UNLOCKED, val).apply();
+              }
+
+              private void applyUnlockedUi() {
+                  unlocked = true;
+                  applyFortyPercentHeightSafe();
+                  if (tvTitle != null) tvTitle.setText("Bihar FM Studio");
+                  if (boxPass != null) boxPass.setVisibility(View.GONE);
+                  if (btnTabStudio != null) btnTabStudio.setVisibility(View.VISIBLE);
+                  if (btnTabSongs != null) btnTabSongs.setVisibility(View.VISIBLE);
+                  if (studioWebView != null) studioWebView.setVisibility(View.VISIBLE);
+                  if (boxSongs != null) boxSongs.setVisibility(View.GONE);
+                  loadSongsInBackground("");
+              }
+
+              private boolean enterPipSafe() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !isInPictureInPictureMode()) {
+                              PictureInPictureParams.Builder b = new PictureInPictureParams.Builder()
+                                      .setAspectRatio(new Rational(16, 9));
+                              return enterPictureInPictureMode(b.build());
+                          }
+                      }
+                  } catch (Exception ignored) {}
+                  return false;
+              }
+
+              @Override
+              public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+                  super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+                  if (isInPictureInPictureMode) {
+                      if (boxPass != null) boxPass.setVisibility(View.GONE);
+                      if (boxSongs != null) boxSongs.setVisibility(View.GONE);
+                      if (btnTabSongs != null) btnTabSongs.setVisibility(View.GONE);
+                      if (studioWebView != null && unlocked) studioWebView.setVisibility(View.VISIBLE);
+                  } else {
+                      applyFortyPercentHeightSafe();
+                      if (unlocked) {
+                          applyUnlockedUi();
+                      }
+                  }
               }
 
               private void dispatchSongToStudioJs(int index, String title, String path) {
@@ -1805,6 +1886,7 @@ jobs:
               private void applyFortyPercentHeightSafe() {
                   try {
                       if (isFinishing() || isDestroyed()) return;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode()) return;
                       DisplayMetrics dm = getResources().getDisplayMetrics();
                       int fortyPx = Math.max(280, (int) (dm.heightPixels * 0.40f));
                       Window w = getWindow();
@@ -1965,8 +2047,9 @@ jobs:
 
                   <activity
                       android:name=".AdminPanelActivity"
-                      android:configChanges="orientation|keyboardHidden|screenSize"
+                      android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
                       android:exported="false"
+                      android:supportsPictureInPicture="true"
                       android:theme="@style/BottomFortyTheme" />
 
                   <service
