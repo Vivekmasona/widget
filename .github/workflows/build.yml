@@ -39,7 +39,7 @@ jobs:
             yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: Setup Capacitor Project
+      - name: Initialize or Install Capacitor Project
         run: |
           if [ ! -f package.json ]; then
             npm init -y
@@ -64,8 +64,11 @@ jobs:
           fi
 
           mkdir -p dist
+          if [ ! -f dist/index.html ]; then
+            printf '<!doctype html><html><body>Vidofy</body></html>\n' > dist/index.html
+          fi
 
-      - name: Write Vidofy Web App
+      - name: Write Vidofy HTML (Clean Header + Search + Curved Footer + PiP)
         run: |
           mkdir -p dist
           cat << 'EOF' > dist/index.html
@@ -104,7 +107,7 @@ jobs:
               header {
                 position: fixed;
                 top: 0; left: 0; right: 0;
-                height: 56px;
+                height: 54px;
                 background: rgba(14, 14, 20, 0.94);
                 backdrop-filter: blur(14px);
                 border-bottom: 1px solid var(--border);
@@ -115,34 +118,16 @@ jobs:
                 z-index: 30;
               }
 
-              .brand {
-                display: inline-flex;
-                align-items: center;
-                gap: 9px;
+              .brand-title {
+                display: inline-flex; align-items: center; gap: 8px;
+                font-weight: 900; font-size: 1.16rem; letter-spacing: 0.2px;
               }
               .brand-badge {
                 width: 28px; height: 28px; border-radius: 9px;
                 background: linear-gradient(135deg, #ff2b2b, #b80f0f);
                 display: inline-flex; align-items: center; justify-content: center;
-                box-shadow: 0 0 14px rgba(255, 43, 43, 0.4);
+                box-shadow: 0 0 14px rgba(255, 43, 43, 0.42);
                 font-size: 0.8rem; color: #fff;
-              }
-              .brand-name {
-                font-weight: 850;
-                font-size: 1.15rem;
-                letter-spacing: -0.2px;
-                color: #fff;
-              }
-              .brand-tag {
-                font-size: 0.62rem;
-                font-weight: 700;
-                letter-spacing: 0.6px;
-                text-transform: uppercase;
-                color: var(--muted);
-                background: rgba(255,255,255,0.06);
-                border: 1px solid var(--border);
-                padding: 2px 6px;
-                border-radius: 999px;
               }
 
               .header-actions { display: flex; align-items: center; gap: 8px; }
@@ -152,11 +137,11 @@ jobs:
                 color: var(--text); font-size: 0.74rem; font-weight: 700;
                 display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
               }
-              .pill-btn:active { border-color: var(--accent); background: var(--accent-soft); color: #ff7373; }
+              .pill-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #ff7373; }
 
               .search-wrap {
                 position: fixed;
-                top: 56px; left: 0; right: 0;
+                top: 54px; left: 0; right: 0;
                 height: 54px;
                 background: rgba(10, 10, 15, 0.95);
                 backdrop-filter: blur(12px);
@@ -191,7 +176,7 @@ jobs:
 
               main {
                 position: fixed;
-                top: 110px; bottom: var(--footer-h); left: 0; right: 0;
+                top: 108px; bottom: var(--footer-h); left: 0; right: 0;
                 overflow-y: auto; overflow-x: hidden;
                 padding: 12px 12px 24px;
               }
@@ -240,7 +225,9 @@ jobs:
               #playerStage.docked .player-title { font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
               #playerStage.docked .player-sub { display: none; }
 
-              .player-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+              .player-controls {
+                display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+              }
               .ctrl-btn {
                 height: 32px; padding: 0 10px; border-radius: 10px;
                 border: 1px solid var(--border); background: var(--card);
@@ -340,6 +327,7 @@ jobs:
                 display: flex; flex-direction: column; align-items: center; gap: 3px;
                 font-size: 0.65rem; font-weight: 700; cursor: pointer;
                 padding: 6px 10px; border-radius: 14px;
+                transition: color 0.16s ease, transform 0.16s ease;
               }
               .nav-btn i { font-size: 1.06rem; }
               .nav-btn.active { color: #ff5959; transform: translateY(-2px); }
@@ -357,10 +345,9 @@ jobs:
           </head>
           <body>
             <header>
-              <div class="brand">
+              <div class="brand-title">
                 <span class="brand-badge"><i class="fa-solid fa-play"></i></span>
-                <span class="brand-name">Vidofy</span>
-                <span class="brand-tag">Pro</span>
+                <span>Vidofy</span>
               </div>
               <div class="header-actions">
                 <button id="pipBtn" class="pill-btn" type="button" title="Picture in Picture">
@@ -434,7 +421,7 @@ jobs:
               const VIDO_API_BASE = "https://self-lac.vercel.app/v3-api";
               const CACHE_KEY = "vidofy_feed_cache_v1";
               const HISTORY_KEY = "vidofy_history_v1";
-              const PipControl = window.Capacitor?.Plugins?.PipControl;
+              const { PipControl } = window.Capacitor?.Plugins || {};
 
               const searchInput = document.getElementById("searchInput");
               const clearBtn = document.getElementById("clearBtn");
@@ -478,11 +465,6 @@ jobs:
                 }[m]));
               }
 
-              function syncNativePipEligibility() {
-                const eligible = Boolean(activeVideoId && isPlaying);
-                PipControl?.setYtPipEligible?.({ eligible }).catch(() => {});
-              }
-
               function renderSkeletons(count = 6) {
                 feedGrid.innerHTML = Array.from({ length: count }, () => `
                   <div class="skeleton-card">
@@ -502,7 +484,7 @@ jobs:
                   seen.add(videoId);
                   const sn = raw?.snippet || {};
                   const title = decodeHtml(sn?.title || raw?.title || "Untitled Video").trim();
-                  const channel = decodeHtml(sn?.channelTitle || raw?.channelTitle || raw?.author || "Creator").trim();
+                  const channel = decodeHtml(sn?.channelTitle || raw?.channelTitle || raw?.author || "Vidofy").trim();
                   const thumbs = sn?.thumbnails || {};
                   const thumb = thumbs?.high?.url || thumbs?.medium?.url || thumbs?.default?.url || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
                   out.push({ videoId, title, channel, thumb, query });
@@ -518,7 +500,8 @@ jobs:
                   const res = await fetch(`${VIDO_API_BASE}?q=${encodeURIComponent(q)}`);
                   if (!res.ok) throw new Error(`HTTP ${res.status}`);
                   const data = await res.json();
-                  items = normalizeApiItems(data?.items || data?.results || data?.data || [], q);
+                  const list = normalizeApiItems(data?.items || data?.results || data?.data || [], q);
+                  items = list;
                   localStorage.setItem(CACHE_KEY, JSON.stringify({ q, items, ts: Date.now() }));
                   renderFeed(items, "Recommended");
                 } catch (err) {
@@ -527,14 +510,14 @@ jobs:
                     items = cached.items;
                     renderFeed(items, "Cached");
                   } else {
-                    feedGrid.innerHTML = `<div class="empty-state">Unable to load feed right now. Try again.</div>`;
+                    feedGrid.innerHTML = `<div class="empty-state">API load nahi ho paayi. Thodi der baad dubara try karein.</div>`;
                   }
                 }
               }
 
               function renderFeed(list, badgeLabel = "Recommended") {
                 if (!list.length) {
-                  feedGrid.innerHTML = `<div class="empty-state">No videos found.</div>`;
+                  feedGrid.innerHTML = `<div class="empty-state">Koi video nahi mila.</div>`;
                   return;
                 }
                 feedGrid.innerHTML = list.map((v) => `
@@ -592,7 +575,6 @@ jobs:
                         const S = window.YT.PlayerState;
                         isPlaying = ev.data === S.PLAYING;
                         fabIcon.className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
-                        syncNativePipEligibility();
                       }
                     }
                   });
@@ -601,16 +583,20 @@ jobs:
                 }
               }
 
+              function syncNativePipFlag() {
+                PipControl?.setPipEligible?.({ eligible: !!activeVideoId }).catch(() => {});
+              }
+
               function openVideo(video) {
                 activeVideoId = video.videoId;
                 saveHistory(video);
+                syncNativePipFlag();
                 playerStage.classList.add("open");
                 playerStage.classList.remove("docked");
                 playerTitle.textContent = video.title;
                 playerChannel.textContent = video.channel;
                 isPlaying = true;
                 fabIcon.className = "fa-solid fa-pause";
-                syncNativePipEligibility();
 
                 if ("mediaSession" in navigator) {
                   navigator.mediaSession.metadata = new MediaMetadata({
@@ -628,6 +614,11 @@ jobs:
               }
 
               async function triggerPip() {
+                if (PipControl?.enterPip) {
+                  wasDockedBeforePip = playerStage.classList.contains("docked");
+                  PipControl.enterPip().catch(() => {});
+                  return;
+                }
                 try {
                   if (document.pictureInPictureElement) {
                     await document.exitPictureInPicture();
@@ -643,19 +634,21 @@ jobs:
                 playerStage.classList.add("open", "docked");
               }
 
-              document.addEventListener("leavepictureinpicture", () => {
-                fallbackVideo.style.display = "none";
-                if (activeVideoId) {
+              window.addEventListener("pipModeChanged", (e) => {
+                const inPip = !!e?.detail?.inPip;
+                if (!inPip && activeVideoId) {
                   playerStage.classList.add("open");
                   playerStage.classList.toggle("docked", wasDockedBeforePip);
                   if (ytReady || window.YT?.Player) mountYtPlayer(activeVideoId);
                 }
               });
 
-              window.addEventListener("pipModeChanged", (e) => {
-                const inPip = Boolean(e?.detail?.inPip);
-                if (!inPip && activeVideoId) {
-                  playerStage.classList.add("open", "docked");
+              document.addEventListener("leavepictureinpicture", () => {
+                fallbackVideo.style.display = "none";
+                if (activeVideoId) {
+                  playerStage.classList.add("open");
+                  playerStage.classList.toggle("docked", wasDockedBeforePip);
+                  if (ytReady || window.YT?.Player) mountYtPlayer(activeVideoId);
                 }
               });
 
@@ -698,7 +691,7 @@ jobs:
               closePlayerBtn.addEventListener("click", () => {
                 activeVideoId = "";
                 isPlaying = false;
-                syncNativePipEligibility();
+                syncNativePipFlag();
                 fabIcon.className = "fa-solid fa-play";
                 playerStage.classList.remove("open", "docked");
                 try { ytPlayer?.stopVideo?.(); } catch (_) {}
@@ -709,7 +702,6 @@ jobs:
                 if (!ytPlayer) return;
                 if (isPlaying) { ytPlayer.pauseVideo?.(); isPlaying = false; fabIcon.className = "fa-solid fa-play"; }
                 else { ytPlayer.playVideo?.(); isPlaying = true; fabIcon.className = "fa-solid fa-pause"; }
-                syncNativePipEligibility();
               });
 
               function setNav(activeBtn) {
@@ -726,7 +718,7 @@ jobs:
           </html>
           EOF
 
-      - name: Configure Native PiP & Manifest
+      - name: Write Native PiP Plugin & Patch MainActivity + Manifest
         run: |
           MAIN_ACTIVITY_JAVA=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           PKG_DIR=$(dirname "$MAIN_ACTIVITY_JAVA")
@@ -734,6 +726,7 @@ jobs:
 
           cat << EOF > "$PKG_DIR/PipControlPlugin.java"
           package $PKG_NAME;
+
           import android.app.Activity;
           import android.app.PictureInPictureParams;
           import android.os.Build;
@@ -746,10 +739,10 @@ jobs:
           @CapacitorPlugin(name = "PipControl")
           public class PipControlPlugin extends Plugin {
               @PluginMethod
-              public void setYtPipEligible(PluginCall call) {
-                  final boolean eligible = Boolean.TRUE.equals(call.getBoolean("eligible", false));
-                  MainActivity.setYtPipEligibleState(eligible);
-                  final Activity act = getActivity();
+              public void setPipEligible(PluginCall call) {
+                  boolean eligible = Boolean.TRUE.equals(call.getBoolean("eligible", false));
+                  MainActivity.setPipEligibleState(eligible);
+                  Activity act = getActivity();
                   if (act != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                       act.runOnUiThread(() -> {
                           try {
@@ -764,61 +757,50 @@ jobs:
                   }
                   call.resolve();
               }
+
+              @PluginMethod
+              public void enterPip(PluginCall call) {
+                  Activity act = getActivity();
+                  if (act != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      act.runOnUiThread(() -> {
+                          try {
+                              PictureInPictureParams.Builder b = new PictureInPictureParams.Builder()
+                                  .setAspectRatio(new Rational(16, 9));
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) b.setAutoEnterEnabled(true);
+                              act.enterPictureInPictureMode(b.build());
+                          } catch (Exception ignored) {}
+                      });
+                  }
+                  call.resolve();
+              }
           }
           EOF
 
           cat << EOF > "$MAIN_ACTIVITY_JAVA"
           package $PKG_NAME;
+
           import android.app.PictureInPictureParams;
           import android.content.res.Configuration;
-          import android.graphics.Color;
           import android.os.Build;
           import android.os.Bundle;
           import android.util.Rational;
-          import android.view.Window;
-          import android.view.WindowManager;
-          import androidx.core.view.WindowCompat;
-          import androidx.core.view.WindowInsetsCompat;
-          import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
-              private static volatile boolean ytPipEligible = false;
+              private static volatile boolean pipEligible = false;
 
-              public static void setYtPipEligibleState(boolean eligible) {
-                  ytPipEligible = eligible;
+              public static void setPipEligibleState(boolean eligible) {
+                  pipEligible = eligible;
               }
 
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(PipControlPlugin.class);
                   super.onCreate(savedInstanceState);
-                  applyImmersiveFullScreen();
               }
 
-              @Override
-              public void onResume() {
-                  super.onResume();
-                  applyImmersiveFullScreen();
-                  dispatchPipStateToWeb(Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode());
-              }
-
-              private void applyImmersiveFullScreen() {
-                  Window window = getWindow();
-                  if (window == null) return;
-                  window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                  window.setStatusBarColor(Color.TRANSPARENT);
-                  window.setNavigationBarColor(Color.TRANSPARENT);
-                  WindowCompat.setDecorFitsSystemWindows(window, false);
-                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-                  if (controller != null) {
-                      controller.hide(WindowInsetsCompat.Type.systemBars());
-                      controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                  }
-              }
-
-              private boolean enterYtPipIfEligible() {
-                  if (!ytPipEligible || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
+              private boolean enterPipNow() {
+                  if (!pipEligible || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
                   if (isInPictureInPictureMode()) return true;
                   try {
                       PictureInPictureParams.Builder b = new PictureInPictureParams.Builder()
@@ -833,19 +815,22 @@ jobs:
               @Override
               public void onUserLeaveHint() {
                   super.onUserLeaveHint();
-                  enterYtPipIfEligible();
+                  enterPipNow();
               }
 
               @Override
               public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
                   super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
-                  dispatchPipStateToWeb(isInPictureInPictureMode);
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      final String js = "window.dispatchEvent(new CustomEvent('pipModeChanged',{detail:{inPip:" + (isInPictureInPictureMode ? "true" : "false") + "}}));";
+                      getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
+                  }
               }
 
-              private void dispatchPipStateToWeb(boolean inPip) {
-                  if (getBridge() == null || getBridge().getWebView() == null) return;
-                  final String js = "window.dispatchEvent(new CustomEvent('pipModeChanged',{detail:{inPip:" + (inPip ? "true" : "false") + "}}));";
-                  getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
+              @Override
+              public void onBackPressed() {
+                  if (enterPipNow()) return;
+                  super.onBackPressed();
               }
           }
           EOF
@@ -853,15 +838,14 @@ jobs:
           python3 - << 'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+
           manifest_path = Path("android/app/src/main/AndroidManifest.xml")
           ANDROID_NS = "http://schemas.android.com/apk/res/android"
           ET.register_namespace("android", ANDROID_NS)
           A = f"{{{ANDROID_NS}}}"
+
           tree = ET.parse(manifest_path)
           root = tree.getroot()
-          existing_perms = {el.attrib.get(f"{A}name") for el in root.findall("uses-permission")}
-          if "android.permission.INTERNET" not in existing_perms:
-              root.insert(0, ET.Element("uses-permission", {f"{A}name": "android.permission.INTERNET"}))
           app = root.find("application")
           if app is not None:
               for act in app.findall("activity"):
